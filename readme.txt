@@ -1,0 +1,79 @@
+=== WP Social Reviews ===
+Contributors: devutpol, gutendev, chntito, codemonksuvro, kawsar007
+Tags: social review, google reviews, review plugin, user review
+Requires at least: 4.7
+Tested up to: 5.3.2
+Requires PHP: 5.7
+
+Using WP Social Reviews plugin, you can add user's reviews on your WordPress site from Google, Facebook, Yelp, Zomato and so on. We are working everyday to add more social sites with our plugin. You can also use the freedom to add feeds from different social network sites and you can also add live chats on your sites using our plugin.
+
+== Description ==
+Have you ever thought about your business’s improvement? If yes, then you might know the power of real and authentic testimonials on your site. On social sites like Facebook, Google Map, Yelp, Zomato, or Trustpilot, you can have lots of reviews, but you are struggling with how you can add them to your site.
+
+WP Social Reviews is your solution. WP Social Reviews allows you to add all the reviews from different social networking sites on your WordPress site more quickly and efficiently. WP Social Reviews is all in one solution to add reviews form different social platforms, add social feeds, or even add chats on your WordPress site. WP Social Reviews is the most efficient plugin to gather all your reviews and recommendations on your website and boost your business. If you are an individual, you can even use WP Social Reviews to showcase your social feeds like showing Facebook Posts, Twitter Tweets, Instagram Feeds, Pinterest Pins, etc. You can also add your page’s messenger on your site by using WP Social Reviews.
+
+This is the very first release of WP Social Reviews, and we will release the next version very soon, including the premium version too.
+
+== WP Social Reviews Features ==
+- Freemium
+- Easy to integrate social platforms
+- 100% SEO friendly
+- Shortcode support
+- Trim the text of your review
+- Support most of the page builders, including Elementor, Divi, King Composer, Visual Composer, WP-Bakery, Beaver Builder, etc.
+- Sort your reviews by the rating
+- Show or hide the reviewers’ image
+- Display up to five reviews for your Google Business reviews
+- You can keep all your reviews and recommendations on your WordPress Database
+- Sync your reviews realtime
+- Close to zero load time
+- Supports most of the themes
+- You can create multiple templates and save them
+- You can edit any saved template anytime
+- Use custom CSS
+- Hide Google Reviews if they do not include text
+- You can use Grid, Slider, Masonry on your site
+- No need to use multiple plugins for reviews
+
+== Awesome Support ==
+Get dedicated support from our excellent happiness managers and developers. And Yes! It’s completely free.
+
+If you have any suggestions or queries, feel free to open a ticket [here](https://gutendev.com/submit-ticket/).
+
+== Request Feature ==
+You can also request any features you want to come with the installation of the WP Social Reviews. You may also suggest if you wish to have any social site to be integrated or you can submit the bug reports too.
+
+= Liked WP Social Reviews? =
+- You can find us on the following social networks: [Facebook](https://www.facebook.com/GutenDev), [Twitter](https://twitter.com/GutenDev), [Instagram](https://www.instagram.com/gutendev/), [Pinterest](https://www.pinterest.ca/gutendev/)
+- Learn from our tutorials on [YouTube Channel.](https://www.youtube.com/channel/UCqWjKW7OXzmQz9V3px1zgaQ?view_as=subscriber)
+- Subscribe out [Newsletter](https://gutendev.com/)
+- Review our plugin at [WordPress.org](https://wordpress.org/support/plugin/wp-social-reviews/reviews/)
+
+== Installation ==
+This section describes how to install the plugin and get it working.
+Install From WordPress Admin Panel:
+
+1. Login to your WordPress Admin Area
+2. Go to Plugins -> Add New
+3. Type "WP Social Reviews" into the Search and hit Enter.
+4. Find this plugin Click "install now"
+5. Activate The Plugin
+6. Use Guten Post Layout block on your next page or post.
+
+= Manual Installation =
+1. Download the plugin from WordPress.org repository
+2. On your WordPress admin dashboard, go to Plugins -> Add New -> Upload Plugin
+3. Upload the downloaded plugin file (wp-social-reviews.zip) and click Install Now
+4. Activate "WP Social Reviews" from your Plugins page.
+5. Use WP Social Reviews on your site form the dashboard.
+
+== Screenshots ==
+1. Google Review Template
+2. WP Social Reviews Editor
+3. WP Social Reviews Platforms
+4. Social Platforms Authentication
+5. WP Social Reviews Setting Panel
+
+== Changelog ==
+1.0.0
+init the first release
