@@ -10,6 +10,8 @@ if (!defined('ABSPATH')) {
 }
 
 include 'global_functions.php';
+include 'template-functions.php';
+include 'template-hooks.php';
 
 if (!function_exists('WPSocialReviewsAutoload')) {
     /**
@@ -20,7 +22,7 @@ if (!function_exists('WPSocialReviewsAutoload')) {
      *  'includes/subdir.../class-name.php' or '...classname.php'
      *
      * @param $class
-     * @since 3.0.0
+     * @since 1.0.0
      *
      */
     function WPSocialReviewsAutoload($class)

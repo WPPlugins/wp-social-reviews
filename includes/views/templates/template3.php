@@ -3,14 +3,15 @@ use WPSocialReviews\Classes\Helper;
 
 if( !empty($reviews) && is_array($reviews) ){
 	foreach ($reviews as $index => $review ){
-	    if( isset($template_meta['totalReviewsVal']) && intval($template_meta['totalReviewsVal']) >= ($index+1) ) {
+		$numberOfReviews = isset( $template_meta['totalReviewsVal'] ) && intval( $template_meta['totalReviewsVal'] ) >= ( $index + 1 );
+
+		$filterByRating = $review->rating >= $template_meta['starFilterVal'] || $template_meta['starFilterVal'] === '6';
+
+		if (  ( $numberOfReviews ) && ($filterByRating) ) {
 		    ?>
             <div class="wpsr-col-<?php echo esc_attr( $template_meta['column'] ) ?>">
-                <div class="wpsr-review-template-three <?php echo $review->platform_name ? 'wpsr-review-template-'
-			                                                                               . $review->platform_name
-				    : '';
-			    echo $template_meta['equal_height'] === 'true' ? ' wpsr-equal-height' : ''; ?>">
-
+                <div class="wpsr-review-template-three <?php echo $review->platform_name ? 'wpsr-review-template-'. $review->platform_name: '';
+			        echo $template_meta['equal_height'] === 'true' ? ' wpsr-equal-height' : ''; ?>">
 
 				    <?php if ( $template_meta['isPlatformIcon'] === 'true' ) { ?>
                         <div class="wpsr-review-platform">
@@ -19,72 +20,57 @@ if( !empty($reviews) && is_array($reviews) ){
 				    <?php } ?>
 
 
-				    <?php if ( $template_meta['reviewerrating'] === 'true' ) { ?>
+                    <?php
+                    /**
+                    * reviewer_rating hook.
+                    *
+                    * @hooked wpsr_render_reviewer_rating_html 10
+                    **/
+                    do_action('wpsocialreviews/reviewer_rating', $template_meta['reviewerrating'], $template_meta['rating_style'], $review->rating );
+                    ?>
 
-                        <div class="wpsr-rating-wrapper">
-						    <?php if ( $template_meta['rating_style'] === 'default' ) { ?>
-                                <div class="wpsr-rating"><?php Helper::reviewIcon( $review->rating ); ?></div>
-						    <?php } ?>
+                    <?php
+                    /**
+                    * review_content hook.
+                    *
+                    * @hooked wpsr_render_review_content_html 10
+                    **/
+                    do_action('wpsocialreviews/review_content', $template_meta['isReviewerText'], $template_meta['content_length'], $template_meta['showContentLength'], $review->reviewer_text, $review->reviewer_url, $review->source_id );
 
-						    <?php if ( $template_meta['rating_style'] === 'style1' ) { ?>
-                                <div class="wpsr-rating-style-1">
-								    <?php echo __( 'Rated', 'wpsocialreviews' ); ?>
-                                    <span><?php echo number_format( floatval( $review->rating ), 1 ); ?></span>
-                                </div>
-						    <?php } ?>
-
-						    <?php if ( $template_meta['rating_style'] === 'style2' ) { ?>
-                                <div class="wpsr-rating-style-2">
-                                    <span class="wpsr-rating-float"><?php echo number_format( floatval( $review->rating ),
-										    1 ); ?></span>
-                                    <div class="wpsr-rating"><?php Helper::reviewIcon( $review->rating ); ?></div>
-                                </div>
-						    <?php } ?>
-
-                        </div>
-				    <?php } ?>
-
-				    <?php if ( $template_meta['isReviewerText'] === 'true' ) { ?>
-                        <div class="wpsr-review-content">
-						    <?php if ( $template_meta['content_length']
-						               && $template_meta['showContentLength'] === 'true'
-						    ) { ?>
-                                <p><?php echo substr( esc_html( $review->reviewer_text ), 0,
-										    $template_meta['content_length'] ) . '...'; ?></p>
-                                <a target="_blank" href="<?php echo esc_url( $review->reviewer_url ); ?>"
-                                   class="wpsr-read-more"><?php _e( 'Read More', 'wpsocialreviews' ); ?></a>
-						    <?php } else { ?>
-                                <p><?php echo esc_html( $review->reviewer_text ); ?></p>
-						    <?php } ?>
-                        </div>
-				    <?php } ?>
+                    ?>
 
                     <div class="wpsr-review-header">
 
-					    <?php if ( $template_meta['reviewer_image'] === 'true' ) { ?>
-                            <div class="wpsr-reviewer-image">
-                                <a href="<?php echo esc_url( $review->reviewer_url ); ?>"><img
-                                            src="<?php echo esc_html( $review->reviewer_img ); ?>"/></a>
-                            </div>
-					    <?php } ?>
+                        <?php
+                        /**
+                         * reviewer_image hook.
+                         *
+                         * @hooked wpsr_render_reviewer_image_html 10
+                         * */
+                        do_action('wpsocialreviews/reviewer_image', $template_meta['reviewer_image'], $review->reviewer_url, $review->reviewer_img);
+                        ?>
 
                         <div class="wpsr-review-info">
 
-						    <?php if ( $template_meta['reviewer_name'] === 'true' ) { ?>
-                                <a href="<?php echo esc_url( $review->reviewer_url ); ?>">
-                                    <h4><?php echo esc_html( $review->reviewer_name ); ?></h4></a>
-						    <?php } ?>
+                            <?php
+                            /**
+	                        * reviewer_name hook.
+	                        *
+	                        * @hooked wpsr_render_reviewer_name_html 10
+	                        **/
+	                        do_action('wpsocialreviews/reviewer_name', $template_meta['reviewer_name'], $review->reviewer_url, $review->reviewer_name);
+                            ?>
 
-						    <?php if ( $template_meta['timestamp'] === 'true' ) { ?>
-                                <span class="wpsr-review-date">
-                        <?php
-                        $date = new \DateTime( $review->review_time );
-                        echo $date->format( 'd-m-Y' );
-                        ?>
-                    </span>
-						    <?php } ?>
+                            <?php
+                            /**
+	                        * review_date hook.
+	                        *
+	                        * @hooked wpsr_render_review_date_html 10
+	                        **/
+	                        do_action('wpsocialreviews/review_date', $template_meta['timestamp'], $review->review_time );
+
+	                        ?>
                         </div>
-
 
                     </div>
 

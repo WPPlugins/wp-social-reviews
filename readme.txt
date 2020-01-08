@@ -58,7 +58,7 @@ Install From WordPress Admin Panel:
 3. Type "WP Social Reviews" into the Search and hit Enter.
 4. Find this plugin Click "install now"
 5. Activate The Plugin
-6. Use Guten Post Layout block on your next page or post.
+6. Use [wpsocialreviews="template_id"] Shortcode on your next page or post.
 
 = Manual Installation =
 1. Download the plugin from WordPress.org repository
@@ -75,5 +75,15 @@ Install From WordPress Admin Panel:
 5. WP Social Reviews Setting Panel
 
 == Changelog ==
+1.0.1
+New - Added Rigel and Procyon Template
+New - Added few filter and action hooks for developers.
+New - Google Structured Data Format
+New - SEO Friendly
+Improve - Read More URL
+Improve - Configuration Modal UI and Validation
+Fixed: Front-end rating filter by rating value
+Fixed: Remove all admin notices from wp social reviews pages
+
 1.0.0
 init the first release

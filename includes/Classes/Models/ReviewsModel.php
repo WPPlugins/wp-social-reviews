@@ -13,8 +13,9 @@ if (!defined('ABSPATH')) {
 class ReviewsModel
 {
     /**
+     * insert new reviews
      * @param $reviews
-     * @return array|string
+     * @return boolean
      */
     public static function create($reviews)
     {
@@ -22,6 +23,21 @@ class ReviewsModel
             ->insert($reviews);
     }
 
+
+    public static function getReviewsByPlatforms($platforms)
+    {
+        return wpSocialReviewsDB()
+            ->table('wpsr_reviews')
+            ->whereIn('platform_name', $platforms)
+            ->get();
+    }
+
+    /**
+     * Check is platform reviews exists or not
+     * @param $platform
+     * @param $source_id
+     * @return object
+     */
     public static function existData($platform, $source_id)
     {
         return wpSocialReviewsDB()->table('wpsr_reviews')
@@ -29,13 +45,46 @@ class ReviewsModel
             ->first();
     }
 
-    public static function getReviews($platform, $source_id)
+    /**
+     * Check is platform reviews exists or not
+     * @param $platform
+     * @param $source_id
+     * @return object
+     */
+    public static function getReviewByPlatformSource($platform, $source_id)
     {
         return wpSocialReviewsDB()->table('wpsr_reviews')
             ->where('platform_name', $platform)
-            ->get();
+            ->where('source_id', $source_id)
+            ->first();
     }
 
+    /**
+     * Return all reviews
+     *
+     * @param $platform
+     * @param $source_id
+     *
+     * @return array
+     * @throws \WpFluent\Exception
+     */
+    public static function getReviews($platform, $source_id)
+    {
+        $reviews = wpSocialReviewsDB()->table('wpsr_reviews')
+            ->where('platform_name', $platform)
+            ->get();
+        return $reviews;
+    }
+
+    /**
+     * Update old reviews while found new reviews
+     *
+     * @param $id
+     * @param $reviews
+     *
+     * @return boolean
+     * @throws \WpFluent\Exception
+     */
     public static function updateReviews($id, $reviews)
     {
         return wpSocialReviewsDB()->table('wpsr_reviews')
@@ -43,26 +92,42 @@ class ReviewsModel
             ->update($reviews);
     }
 
+    /**
+     * Return Platform Name For single Platform
+     * @param $platform
+     * @param
+     * @return object|string
+     */
     public static function getPlatformName($platform)
     {
-        return wpSocialReviewsDB()->table('wpsr_reviews')
+        $platform = wpSocialReviewsDB()->table('wpsr_reviews')
             ->select('platform_name')
             ->where('platform_name', $platform)
             ->first();
+        return $platform;
     }
+
+    /**
+     * Return multiple reviews for multiple platforms
+     *
+     * @param $platforms
+     *
+     * @return array
+     * @throws \WpFluent\Exception
+     */
 
     public static function getMultipleReviews($platforms)
     {
-        $formsQuery = wpSocialReviewsDB()->table('wpsr_reviews');
-
+        $reviewsQuery = wpSocialReviewsDB()->table('wpsr_reviews');
         foreach ($platforms as $key => $where) {
             if ($key == 0) {
-                $formsQuery->where('platform_name', $where);
+	            $reviewsQuery->where('platform_name', $where);
             } else {
-                $formsQuery->Orwhere('platform_name', $where);
+	            $reviewsQuery->Orwhere('platform_name', $where);
             }
         }
+        $reviews = $reviewsQuery->get();
 
-        return $formsQuery->get();
+        return $reviews;
     }
 }

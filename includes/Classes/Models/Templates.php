@@ -14,11 +14,21 @@ if (!defined('ABSPATH')) {
  */
 class Templates
 {
+
+	/**
+	 *
+	 * get all templates from posts table
+	 * @param $args
+	 * @return array
+	 * @throws \WpFluent\Exception
+	 * @since 1.0.0
+	 *
+	 **/
     public static function getTemplates($args)
     {
         $whereArgs = array(
             'post_type'   => PostType::$CPTName,
-            'post_status' => 'publish'
+            'post_status' => 'publish',
         );
 
         $whereArgs = apply_filters(
@@ -26,40 +36,59 @@ class Templates
             $whereArgs
         );
 
-        $formsQuery = wpSocialReviewsDB()->table('posts')
+        $templateQuery = wpSocialReviewsDB()->table('posts')
             ->orderBy('ID', 'DESC')
             ->offset($args['offset'])
             ->limit($args['posts_per_page']);
 
         foreach ($whereArgs as $key => $where) {
-            $formsQuery->where($key, $where);
+            $templateQuery->where($key, $where);
         }
 
         if (!empty($args['s'])) {
-            $formsQuery->where(function ($q) use ($args) {
+            $templateQuery->where(function ($q) use ($args) {
                 $q->where('post_title', 'LIKE', "%{$args['s']}%");
                 $q->orWhere('ID', 'LIKE', "%{$args['s']}%");
             });
         }
 
-        $total = $formsQuery->count();
-        $forms = $formsQuery->get();
-        $templates = apply_filters('social_reviews/get_all_templates', $forms);
+        $total = $templateQuery->count();
+        $templates = $templateQuery->get();
+        $templates = apply_filters('wpsocialreviews/get_all_templates', $templates);
+
         $lastPage = ceil($total / $args['posts_per_page']);
 
         return array(
-            'templates' => $templates,
-            'total'     => $total,
-            'last_page' => $lastPage
+	        'templates' => $templates,
+	        'total'     => $total,
+	        'last_page' => $lastPage
         );
     }
 
+	/**
+	 *
+	 * Delete template and meta from posts, postmeta table
+	 * @param $templateId
+	 * @return boolean
+	 * @since 1.0.0
+	 *
+	 **/
     public static function deleteTemplate($templateId)
     {
         wp_delete_post($templateId, true);
         delete_post_meta($templateId, '_wpsr_template_config');
     }
 
+
+	/**
+	 *
+	 * save and update template title on post table
+	 * @param $templateId
+	 * @param $templateTitle
+	 * @return boolean
+	 * @since 1.0.0
+	 *
+	 **/
     public static function saveTitle($templateId, $templateTitle)
     {
         $updateArgs = array(
@@ -67,9 +96,20 @@ class Templates
             'post_title' => $templateTitle,
         );
 
-        return wp_update_post($updateArgs);
+	    $args = apply_filters('wpsocialreviews/template_title', $updateArgs);
+
+        return wp_update_post( $args );
     }
 
+
+	/**
+	 *
+	 * get single template by templateId from posts table
+	 * @param $templateId
+	 * @return array
+	 * @since 1.0.0
+	 *
+	 **/
     public static function getTemplate($templateId)
     {
         $template = get_post($templateId, 'ARRAY_A');
@@ -84,10 +124,18 @@ class Templates
         return $template;
     }
 
+	/**
+	 *
+	 * Create single template on posts table and save template meta by post id on postmeta table
+	 * @param $template
+	 * @return array
+	 * @since 1.0.0
+	 *
+	 **/
     public static function createNewTemplateData($template)
     {
-        // Create the form post type
-        $postId = wp_insert_post(array(
+        // Create the template post
+        $post = wp_insert_post(array(
             'post_title'   => $template['post_title'],
             'post_content' => $template['post_content'],
             'post_type'    => PostType::$CPTName,
@@ -97,8 +145,8 @@ class Templates
 
         $metaValue = $template['template_meta'];
 
-        update_post_meta($postId, '_wpsr_template_config', $metaValue);
+        update_post_meta($post, '_wpsr_template_config', $metaValue);
 
-        return static::getTemplate($postId);
+        return static::getTemplate($post);
     }
 }

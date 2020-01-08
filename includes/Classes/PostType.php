@@ -14,6 +14,12 @@ class PostType
 {
     public static $CPTName = 'wp_social_reviews';
 
+	/**
+	 *
+	 * register custom post type using args
+	 * @since 1.0.0
+	 *
+	 **/
     public static function register()
     {
         $cptArgs = array(

@@ -6,8 +6,20 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+/**
+ * Register and initialize Helper for getting advantage of a function or to use same function for multiple file
+ * @since 1.0.0
+ */
+
 class Helper
 {
+	/**
+	 * Http Call for fetching api data
+	 *
+	 * @param $url
+	 * @return mixed
+     * @since 1.0.0
+	 */
     public static function httpDataFetch($url)
     {
         $response = wp_remote_get($url);
@@ -15,11 +27,25 @@ class Helper
         return $data;
     }
 
+	/**
+	 * Json Success Message
+	 *
+	 * @param $data
+	 * @return string
+	 * @since 1.0.0
+	 */
     public static function sendSuccess($data)
     {
         wp_send_json_success($data, 200);
     }
 
+	/**
+	 * Generate rating SVG icon based on rating value
+	 *
+	 * @param $rating
+	 * @return string
+	 * @since 1.0.0
+	 */
     public static function reviewIcon($rating)
     {
         foreach (array(1, 2, 3, 4, 5) as $val) {
@@ -37,4 +63,35 @@ class Helper
             }
         }
     }
+
+	/**
+	 * Get Meta PlaformName from meta values
+	 *
+	 * @param $meta_key
+	 * @param $post_type
+	 * @param $args
+	 * @return array
+	 * @since 1.0.0
+	 */
+	public static function getPlatformNameFromMeta( $meta_key,  $post_type = 'post', $args ) {
+
+		$post_args = array(
+			'post_type' => $post_type,
+			'meta_key' => $meta_key,
+		);
+		$args = array_merge($post_args, $args);
+
+		$posts = get_posts(
+			$args
+		);
+
+		$meta_values = array();
+		foreach( $posts as $post ) {
+			$platforms = get_post_meta( $post->ID, $meta_key, true );
+			$meta_values[] = array( 'platform_name' => implode(', ', $platforms['platform']), 'post_id' => $post->ID );
+		}
+
+		return $meta_values;
+
+	}
 }

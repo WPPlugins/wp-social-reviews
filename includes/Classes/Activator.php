@@ -50,10 +50,10 @@ class Activator
 
     public function migrate()
     {
-        $this->createSubmissionsTable();
+        $this->createReviewsTable();
     }
 
-    public function createSubmissionsTable()
+    public function createReviewsTable()
     {
         global $wpdb;
         $charset_collate = $wpdb->get_charset_collate();
