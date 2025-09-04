@@ -14,46 +14,42 @@ class ReviewsModel
 {
 
     //all filtered reviews
+    public static function getFilteredReviewsByPlatforms($platforms, $filters)
+    {
+        $reviews = array();
 
-    public static function getFilteredReviewsByPlatforms($platforms,$filters){
+        $includeIds = isset($filters['selectedIncList']) ? $filters['selectedIncList'] : array();
+        $excludeIds = isset($filters['selectedExcList']) ? $filters['selectedExcList'] : array();
 
-        $data = [];
-
-        $includeIds = isset( $filters['includeIds'] ) ? $filters['includeIds'] : [];
-	    $excludeIds = isset( $filters['excludeIds'] ) ? $filters['excludeIds'] : [];
-
-        $totalReviews = isset( $filters['totalReviews'] ) ? $filters['totalReviews'] : '-1';
-        $filterByTitleType = $filters['filterByTitleType'];
+        $totalReviews = isset($filters['totalReviewsVal']) ? intval($filters['totalReviewsVal']) : -1;
+        $starFilterVal = isset($filters['starFilterVal']) ? intval($filters['starFilterVal']) : 6;
+        $filterByTitle = isset($filters['filterByTitle']) ? $filters['filterByTitle'] : 'all';
 
         $reviews = wpSocialReviewsDB()
             ->table('wpsr_reviews')
             ->whereIn('platform_name', $platforms);
 
-        //filter by included or excluded
-        if( isset($filters['rating']) && $filters['rating'] < 6 ){
-            $reviews = $reviews->where('rating','>=',$filters['rating']);
+        //filter by star rating
+        if ($starFilterVal < 6) {
+            $reviews = $reviews->where('rating', '>=', $filters['starFilterVal']);
         }
 
-        $data['byRating'] = $reviews->get();
-
         //filter by included or excluded
-        if( $filterByTitleType === 'include' && count($includeIds) ){
-            $reviews =  $reviews->whereIn('id', $includeIds);
+        if ($filterByTitle === 'include' && count($includeIds)) {
+            $reviews = $reviews->whereIn('id', $includeIds);
         }
 
-        if( count($excludeIds) && $filterByTitleType === 'exclude' ){
-            $reviews =  $reviews->whereNotIn('id', $excludeIds);
+        if (count($excludeIds) && $filterByTitle === 'exclude') {
+            $reviews = $reviews->whereNotIn('id', $excludeIds);
         }
 
         //filtered by total reviews
-        if( $totalReviews !== '-1' ){
+        if ($totalReviews > -1) {
             $reviews = $reviews->limit($totalReviews);
         }
 
-        $data['filtered'] = $reviews->get();
-
-        return $data;
-
+        $reviews = $reviews->get();
+        return $reviews;
     }
 
     /**
@@ -67,13 +63,12 @@ class ReviewsModel
             ->insert($reviews);
     }
 
-    public static function isCustomFound(){
-
+    public static function isCustomFound()
+    {
         return wpSocialReviewsDB()->table('wpsr_reviews')
             ->select('*')
-            ->where('platform_name','custom')
+            ->where('platform_name', 'custom')
             ->count();
-
     }
 
     public function getAllReviews()
@@ -84,83 +79,63 @@ class ReviewsModel
             ->count();
     }
 
-//    public static function getReviewsByPlatforms($platforms,$ratingValue=false)
-//    {
-//        $reviews = wpSocialReviewsDB()
-//            ->table('wpsr_reviews')
-//            ->whereIn('platform_name', $platforms);
-//        if($ratingValue && $ratingValue < 6 ){
-//            $reviews = $reviews->where('rating','>=',$ratingValue);
-//        }
-//        return $reviews->get();
-//    }
+    public static function getPaginatedFilteredReviewsByPlatforms($platforms, $filters = array(), $page = 1)
+    {
+        $reviews = array();
 
-	public static function getReviewsByPlatforms( $platforms, $filters = [], $page = 1)
-	{
-		$paginate = isset( $filters['paginate'] ) ? $filters['paginate'] : 6;
-		$offset = (intval($paginate) * $page) - intval($paginate);
+        $paginate = isset($filters['paginate']) ? intval($filters['paginate']) : 6;
+        $offset = ($paginate * $page) - $paginate;
 
-		$rating = isset( $filters['starFilterVal'] ) ? $filters['starFilterVal'] : 6;
-		$includeIds = isset( $filters['selectedIncList'] ) ? $filters['selectedIncList'] : [];
-		$excludeIds = isset( $filters['selectedExcList'] ) ? $filters['selectedExcList'] : [];
-		$totalReviews = isset( $filters['totalReviewsVal'] ) ? $filters['totalReviewsVal'] : '-1';
-		$filterByTitleType = isset( $filters['filterByReviewsValue'] ) ? $filters['filterByReviewsValue'] : '';
-		$paginationType = isset( $filters['pagination_type'] ) ? $filters['pagination_type'] : '';
-		$templateType = isset( $filters['templateType'] ) ? $filters['templateType'] : 'grid';
+        $includeIds = isset($filters['selectedIncList']) ? $filters['selectedIncList'] : array();
+        $excludeIds = isset($filters['selectedExcList']) ? $filters['selectedExcList'] : array();
 
-		$reviews = wpSocialReviewsDB()
-			->table('wpsr_reviews')
-			->whereIn('platform_name', $platforms);
+        $totalReviews = isset($filters['totalReviewsVal']) ? intval($filters['totalReviewsVal']) : -1;
+        $starFilterVal = isset($filters['starFilterVal']) ? intval($filters['starFilterVal']) : 6;
+        $filterByTitle = isset($filters['filterByTitle']) ? $filters['filterByTitle'] : 'all';
 
-		if($rating && $rating < 6 ){
-			$reviews = $reviews->where('rating','>=',$rating);
-		}
+        $paginationType = isset($filters['pagination_type']) ? $filters['pagination_type'] : '';
+        $templateType = isset($filters['templateType']) ? $filters['templateType'] : 'grid';
 
+        $reviews = wpSocialReviewsDB()
+            ->table('wpsr_reviews')
+            ->whereIn('platform_name', $platforms);
 
-		//filter by included
-		if( $filterByTitleType === 'include' && count($includeIds) ){
-			$reviews =  $reviews->whereIn('id', $includeIds);
-		}
+        //filter by star rating
+        if ($starFilterVal < 6) {
+            $reviews = $reviews->where('rating', '>=', $filters['starFilterVal']);
+        }
 
-		//filter by excluded
-		if( count($excludeIds) && $filterByTitleType === 'exclude' ){
-			$reviews =  $reviews->whereNotIn('id', $excludeIds);
-		}
+        //filter by included or excluded
+        if ($filterByTitle === 'include' && count($includeIds)) {
+            $reviews = $reviews->whereIn('id', $includeIds);
+        }
 
-		//filtered by total reviews
-		if( $totalReviews !== '-1' ){
-			$reviews = $reviews->limit($totalReviews);
-		}
+        if (count($excludeIds) && $filterByTitle === 'exclude') {
+            $reviews = $reviews->whereNotIn('id', $excludeIds);
+        }
 
-		// activate pagination
-		if( $paginationType === 'load_more' && $templateType !== 'slider' ){
-			$reviews = $reviews->orderby('id','asc')
-			                   ->offset( $offset )
-			                   ->limit($paginate);
-		}
+        //filtered by total reviews
+        if ($totalReviews > -1) {
+            $reviews = $reviews->limit($totalReviews);
+        }
 
-		return $reviews->get();
-	}
+        $totalReviews = $reviews->count();
 
-//    public static function getAjaxReviewsByPlatforms($platforms, $ratingValue)
-//    {
-//        $offset = ($paginate * $page)-$paginate;
-//
-//        $reviews = wpSocialReviewsDB()
-//            ->table('wpsr_reviews')
-//            ->whereIn('platform_name', $platforms);
-//
-//        if( $ratingValue && $ratingValue < 6 ){
-//            $reviews = $reviews->where('rating','>=',$ratingValue);
-//        }
-//
-//        $reviews = $reviews->orderby('id','asc')
-//            ->offset( $offset )
-//            ->limit($paginate)
-//            ->get();
-//
-//        return $reviews;
-//    }
+        // activate pagination
+        if ($paginationType === 'load_more' && $templateType !== 'slider') {
+            $reviews = $reviews->orderby('id', 'asc')
+                ->offset($offset)
+                ->limit($paginate);
+        }
+
+        $reviews = $reviews->get();
+
+        $data = array(
+            'total_reviews' => $totalReviews,
+            'reviews' => $reviews
+        );
+        return $data;
+    }
 
     /**
      * Check is platform reviews exists or not
@@ -189,8 +164,8 @@ class ReviewsModel
             ->first();
     }
 
-    public static function getAllQueryReviews($args = array()){
-
+    public static function getAllQueryReviews($args = array())
+    {
         $templateQuery = wpSocialReviewsDB()->table('wpsr_reviews')
             ->orderBy('id', 'DESC')
             ->offset($args['offset'])
@@ -211,55 +186,51 @@ class ReviewsModel
         $total = $templateQuery->count();
         $templates = $templateQuery->get();
 
-	    //$templates = apply_filters('wpsocialreviews/get_all_templates', $templates);
+        //$templates = apply_filters('wpsocialreviews/get_all_templates', $templates);
 
         $lastPage = ceil($total / $args['posts_per_page']);
 
         return array(
-	        'templates' => $templates,
-	        'total'     => $total,
-	        'last_page' => $lastPage
+            'templates' => $templates,
+            'total' => $total,
+            'last_page' => $lastPage
         );
-
     }
 
-    public static function getReviewById($reviewId){
-
-        $review =    wpSocialReviewsDB()->table('wpsr_reviews')
-                    ->where('id',$reviewId)
-                    ->first();
+    public static function getReviewById($reviewId)
+    {
+        $review = wpSocialReviewsDB()->table('wpsr_reviews')
+            ->where('id', $reviewId)
+            ->first();
 
         return $review;
-
     }
 
-    public static function updateReview( $reviewId,$reviewData ){
-
+    public static function updateReview($reviewId, $reviewData)
+    {
         $review = wpSocialReviewsDB()->table('wpsr_reviews')
-                ->where('id',$reviewId)
-                ->update([
+            ->where('id', $reviewId)
+            ->update([
 
-                    'platform_name' => $reviewData['review_platform'],
-                    'reviewer_name' => $reviewData['reviewer_name'],
-                    'reviewer_text' => $reviewData['reviewer_text'],
-                    'review_time'   => $reviewData['review_time'],
-                    'rating'        => $reviewData['reviewer_rating'],
-                    'reviewer_img'  => $reviewData['reviewer_image'],
+                'platform_name' => $reviewData['review_platform'],
+                'reviewer_name' => $reviewData['reviewer_name'],
+                'reviewer_text' => $reviewData['reviewer_text'],
+                'review_time' => $reviewData['review_time'],
+                'rating' => $reviewData['reviewer_rating'],
+                'reviewer_img' => $reviewData['reviewer_image'],
 
-                ]);
+            ]);
 
         return $reviewData;
-
     }
 
-    public static function deleteReview($reviewData){
-        
+    public static function deleteReview($reviewData)
+    {
         $review = wpSocialReviewsDB()->table('wpsr_reviews')
-                    ->where('id',$reviewData['id'])
-                    ->delete();
+            ->where('id', $reviewData['id'])
+            ->delete();
 
         return $review;
-
     }
 
     /**
@@ -324,37 +295,96 @@ class ReviewsModel
         $reviewsQuery = wpSocialReviewsDB()->table('wpsr_reviews');
         foreach ($platforms as $key => $where) {
             if ($key == 0) {
-	            $reviewsQuery->where('platform_name', $where);
+                $reviewsQuery->where('platform_name', $where);
             } else {
-	            $reviewsQuery->Orwhere('platform_name', $where);
+                $reviewsQuery->Orwhere('platform_name', $where);
             }
         }
         $reviews = $reviewsQuery->get();
-
         return $reviews;
     }
 
-    public static function duplicateReview($review){
-
-        $duplicate =  [
-            'platform_name' =>  $review['platform_name'],
-            'source_id'     =>  'custom',
-            'reviewer_name' =>  $review['reviewer_name'],
-            'review_title'  =>  '(Duplicate)'. $review['review_title'].' (#'.$review['id'].')',
-            'reviewer_url'  =>  $review['reviewer_url'],
-            'reviewer_img'  =>  $review['reviewer_img'],
-            'reviewer_text' =>  $review['reviewer_text'],
-            'rating'        =>  $review['rating'],
-            'review_time'   =>  $review['review_time'],
-            'recommendation_type'   => 'positive',
-            'updated_at'    =>  date('Y-m-d H:i:s'),
+    public static function duplicateReview($review)
+    {
+        $duplicate = [
+            'platform_name' => $review['platform_name'],
+            'source_id' => 'custom',
+            'reviewer_name' => $review['reviewer_name'],
+            'review_title' => '(Duplicate)' . $review['review_title'] . ' (#' . $review['id'] . ')',
+            'reviewer_url' => $review['reviewer_url'],
+            'reviewer_img' => $review['reviewer_img'],
+            'reviewer_text' => $review['reviewer_text'],
+            'rating' => $review['rating'],
+            'review_time' => $review['review_time'],
+            'recommendation_type' => 'positive',
+            'updated_at' => date('Y-m-d H:i:s'),
         ];
 
         $insertReview = wpSocialReviewsDB()->table('wpsr_reviews')->insert($duplicate);
 
         return $insertReview;
-
     }
 
-    
+    public static function formattedTemplateMeta($settings)
+    {
+
+        $meta = array(
+
+            //source
+            'platform' => isset($settings['platform']) ? $settings['platform'] : array(),
+
+            //template
+            'platformType' => isset($settings['platformType']) ? $settings['platformType'] : 'single',
+            'template' => isset($settings['template']) ? $settings['template'] : 'grid1',
+            'templateType' => isset($settings['templateType']) ? $settings['templateType'] : 'grid',
+            'column' => isset($settings['column']) ? intval($settings['column']) : 4,
+
+            //settings
+            'reviewer_name' => isset($settings['reviewer_name']) ? $settings['reviewer_name'] : 'true',
+            'rating_style' => isset($settings['rating_style']) ? $settings['rating_style'] : 'default',
+            'reviewer_image' => isset($settings['reviewer_image']) ? $settings['reviewer_image'] : 'true',
+            'timestamp' => isset($settings['timestamp']) ? $settings['timestamp'] : 'true',
+            'reviewerrating' => isset($settings['reviewerrating']) ? $settings['reviewerrating'] : 'true',
+
+            'equal_height' => isset($settings['equal_height']) ? $settings['equal_height'] : 'false',
+            'equalHeightLen' => isset($settings['equalHeightLen']) ? intval($settings['equalHeightLen']) : 250,
+            'content_length' => isset($settings['content_length']) ? intval($settings['content_length']) : 100,
+            'showContentLength' => isset($settings['showContentLength']) ? $settings['showContentLength'] : 'true',
+
+            'isReviewerText' => isset($settings['isReviewerText']) ? $settings['isReviewerText'] : 'true',
+            'isPlatformIcon' => isset($settings['isPlatformIcon']) ? $settings['isPlatformIcon'] : 'true',
+            'current_template_type' => isset($settings['current_template_type']) ? $settings['current_template_type'] : 'grid',
+
+            //carousel
+            'autoplay' => isset($settings['autoplay']) ? $settings['autoplay'] : 'false',
+            'autoplay_speed' => isset($settings['autoplay_speed']) ? intval($settings['autoplay_speed']) : 2000,
+            'slides_to_show' => isset($settings['slides_to_show']) ? intval($settings['slides_to_show']) : 3,
+            'slides_to_scroll' => isset($settings['slides_to_scroll']) ? intval($settings['slides_to_scroll']) : 3,
+            'slider_navigation_type' => isset($settings['slider_navigation_type']) ? $settings['slider_navigation_type'] : 'dot',
+
+            //filters
+            'totalReviewsVal' => isset($settings['totalReviewsVal']) ? intval($settings['totalReviewsVal']) : 10,
+            'starFilterVal' => isset($settings['starFilterVal']) ? intval($settings['starFilterVal']) : 6,
+            'filterByTitle' => isset($settings['filterByTitle']) ? $settings['filterByTitle'] : 'all',
+            'selectedIncList' => isset($settings['selectedIncList']) ? $settings['selectedIncList'] : [],
+            'selectedExcList' => isset($settings['selectedExcList']) ? $settings['selectedExcList'] : [],
+
+            //header
+            'show_header' => isset($settings['show_header']) ? $settings['show_header'] : 'false',
+            'display_header_business_name' => isset($settings['display_header_business_name']) ? (bool)$settings['display_header_business_name'] : true,
+            'display_header_rating' => isset($settings['display_header_rating']) ? (bool)$settings['display_header_rating'] : true,
+            'display_header_reviews' => isset($settings['display_header_reviews']) ? (bool)$settings['display_header_reviews'] : true,
+            'display_header_write_review' => isset($settings['display_header_write_review']) ? (bool)$settings['display_header_write_review'] : true,
+
+            //pagination
+            'pagination_type' => isset($settings['pagination_type']) ? $settings['pagination_type'] : 'none',
+            'paginate' => (isset($settings['paginate']) && !empty($settings['paginate'])) ? intval($settings['paginate']) : 6,
+
+            //styles
+            'template_width' => isset($settings['template_width']) ? $settings['template_width'] : 'initial',
+            'template_height' => isset($settings['template_height']) ? $settings['template_height'] : 'auto',
+        );
+
+        return $meta;
+    }
 }

@@ -15,14 +15,14 @@ if (!defined('ABSPATH')) {
 class Airbnb extends BaseReview
 {
     private $remoteBaseUrl = 'https://www.airbnb.com/api/v2/';
-    private $curUrl        = 'https://www.airbnb.com';
+    private $curUrl = 'https://www.airbnb.com';
 
     private $optionKey = 'social_review_airbnb_settings';
 
     public function __construct()
     {
         parent::__construct('airbnb');
-        ini_set('memory_limit','600M');
+        ini_set('memory_limit', '600M');
     }
 
     public function handleCredentialSave()
@@ -32,7 +32,7 @@ class Airbnb extends BaseReview
             $businessInfo = $this->verifyCredential($downloadUrl);
             update_option('social_review_airbnb_business_info', $businessInfo, 'no');
             wp_send_json_success([
-                'message'       => __('Airbnb Reviews successfully saved', 'wpsocialreviews'),
+                'message' => __('Airbnb Reviews successfully saved', 'wpsocialreviews'),
                 'business_info' => $businessInfo
             ], 200);
         } catch (\Exception $exception) {
@@ -60,9 +60,9 @@ class Airbnb extends BaseReview
     }
 
     //for using curl instead of fopen
-    public function wpsr_file_get_contents_curl_browser($url,$cookieval)
+    public function wpsr_file_get_contents_curl_browser($url, $cookieval)
     {
-        $agent= 'Mozilla/5.0 (Windows NT 6.1; Win64; x64; rv:60.0) Gecko/20100101 Firefox/60.0';
+        $agent = 'Mozilla/5.0 (Windows NT 6.1; Win64; x64; rv:60.0) Gecko/20100101 Firefox/60.0';
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_VERBOSE, true);
@@ -78,10 +78,10 @@ class Airbnb extends BaseReview
             'user-agent: Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/75.0.3770.100 Safari/537.36',
             'accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3', 'accept-encoding: gzip, deflate, br',
             'accept-language: en-US,en;q=0.9',
-            'cookie: '.$cookieval.''
+            'cookie: ' . $cookieval . ''
         ));
-        curl_setopt($ch, CURLOPT_URL,$url);
-        $result=curl_exec($ch);
+        curl_setopt($ch, CURLOPT_URL, $url);
+        $result = curl_exec($ch);
         curl_close($ch);
         return $result;
     }
@@ -95,11 +95,11 @@ class Airbnb extends BaseReview
         }
 
         if (filter_var($downloadUrl, FILTER_VALIDATE_URL)) {
-            $this->curUrl   = $downloadUrl;
+            $this->curUrl = $downloadUrl;
             //start: find api key and place id
-        
+
             $business_listing_url = strtok($downloadUrl, '?');
-            $listing_id = (int) filter_var($business_listing_url, FILTER_SANITIZE_NUMBER_INT);
+            $listing_id = (int)filter_var($business_listing_url, FILTER_SANITIZE_NUMBER_INT);
 
             $response = wp_remote_get($business_listing_url);
 
@@ -111,13 +111,13 @@ class Airbnb extends BaseReview
                 ], 423);
             }
 
-            $dom  = new \DOMDocument();
+            $dom = new \DOMDocument();
             libxml_use_internal_errors(1);
             $dom->loadHTML($html_content);
             $xpath = new \DOMXpath($dom);
-        
+
             $items = $xpath->query('//meta/@content');
-    
+
             $key = '';
             $locale = '';
 
@@ -137,12 +137,12 @@ class Airbnb extends BaseReview
                     }
                 }
             }
-    
+
             if ($key === "") {
                 $find_api_config = '","api_config":';
                 $position = strpos($html_content, $find_api_config);
 
-                $api_locale_string = substr($html_content, $position-20, 200);
+                $api_locale_string = substr($html_content, $position - 20, 200);
 
                 $find_api_config = 'api","key":"';
                 $position = strpos($api_locale_string, $find_api_config);
@@ -150,12 +150,12 @@ class Airbnb extends BaseReview
                 //find api key
                 $tempendstring = substr($api_locale_string, $position, 100);
                 $end = strpos($tempendstring, '"},');
-                $key = substr($api_locale_string, $position+12, $end-12);
+                $key = substr($api_locale_string, $position + 12, $end - 12);
 
                 //find locale
                 $find_api_config = '"locale":"';
                 $locale_pos = strpos($api_locale_string, $find_api_config);
-                $locale = substr($api_locale_string, $locale_pos+10, 2);
+                $locale = substr($api_locale_string, $locale_pos + 10, 2);
             }
 
             if ((!$key || empty($key)) && (!$listing_id || empty($listing_id))) {
@@ -169,10 +169,10 @@ class Airbnb extends BaseReview
 
             $offset = 0;
 
-            $fetchInfoUrl = $this->remoteBaseUrl.'/listings/'.$listing_id.'?key='.$key.'&_format=for_mobile_inbox';
+            $fetchInfoUrl = $this->remoteBaseUrl . '/listings/' . $listing_id . '?key=' . $key . '&_format=for_mobile_inbox';
 
-            $experiences    = strpos($downloadUrl, '/experiences/') !== false ? true : false;
-        
+            $experiences = strpos($downloadUrl, '/experiences/') !== false ? true : false;
+
             $fetchUrl = '';
             if ($experiences == 'true') {
                 $fetchUrl = add_query_arg([
@@ -183,31 +183,31 @@ class Airbnb extends BaseReview
                     'role' => 'guest',
                     '_limit' => $limit,
                     '_format' => 'for_p3'
-                ], $this->remoteBaseUrl.'/reviews');
+                ], $this->remoteBaseUrl . '/reviews');
             } else {
                 $fetchUrl = add_query_arg([
-                    'key'=>$key,
-                    '_order'=> 'language_country',
-                    'listing_id'=> $listing_id,
-                    'role'=> 'guest',
-                    '_limit'=> $limit,
+                    'key' => $key,
+                    '_order' => 'language_country',
+                    'listing_id' => $listing_id,
+                    'role' => 'guest',
+                    '_limit' => $limit,
                     '_format' => 'for_p3'
-                ], $this->remoteBaseUrl.'/reviews');
+                ], $this->remoteBaseUrl . '/reviews');
             }
 
             $formated_business_info = false;
 
-            $business_info  = array();
+            $business_info = array();
 
-            $fileurlcontents    = $this->wpsr_file_get_contents_curl_browser($downloadUrl, '');//file_get_contents($downloadUrl);
-            $html               = wpsr_str_get_html($fileurlcontents);
+            $fileurlcontents = $this->wpsr_file_get_contents_curl_browser($downloadUrl, '');//file_get_contents($downloadUrl);
+            $html = wpsr_str_get_html($fileurlcontents);
 
             if ($experiences) {
 
                 //find experience name
                 $experienceName = '';
                 if ($html->find('div._1r93ihzp')) {
-                    $experienceName =  $html->find('div._1r93ihzp', 0);
+                    $experienceName = $html->find('div._1r93ihzp', 0);
                 }
 
                 if (!$experienceName) {
@@ -245,7 +245,7 @@ class Airbnb extends BaseReview
                         $totalReviews = strip_tags($html->find('span._pog3hg', 0));
                     }
                 }
- 
+
                 if (!$totalReviews) {
                     if ($html->find('span._krjbj', 0)) {
                         $totalReviewsText = strip_tags($html->find('span._krjbj', 0));
@@ -261,11 +261,11 @@ class Airbnb extends BaseReview
                         }
                     }
                 }
-            
-                $totalReviews   =   (int) filter_var(trim(strip_tags($totalReviews)), FILTER_SANITIZE_NUMBER_INT);
 
-                $business_info['name']          = trim(strip_tags($experienceName));
-                $business_info['star_rating']   = trim(strip_tags($averageRating));
+                $totalReviews = (int)filter_var(trim(strip_tags($totalReviews)), FILTER_SANITIZE_NUMBER_INT);
+
+                $business_info['name'] = trim(strip_tags($experienceName));
+                $business_info['star_rating'] = trim(strip_tags($averageRating));
                 $business_info['reviews_count'] = $totalReviews;
                 $formated_business_info = $this->getBusinessInfo($business_info);
             } else {
@@ -282,7 +282,7 @@ class Airbnb extends BaseReview
                 $totalReviews = '';
                 if ($html->find('span._1sqnphj', 0)) {
                     $totalReviewsText = strip_tags(trim($html->find('span._1sqnphj', 0)));
-                    $totalReviews     = str_replace(array( '(', ')' ), '', $totalReviewsText); // str_replace(array( '(', ')' ), '', $totalReviewsText);
+                    $totalReviews = str_replace(array('(', ')'), '', $totalReviewsText); // str_replace(array( '(', ')' ), '', $totalReviewsText);
                 }
 
                 if ($html->find('span._krjbj', 0)) {
@@ -290,7 +290,7 @@ class Airbnb extends BaseReview
                     $reviewsArray = explode(" ", $totalReviewsText);
                     $arrLen = count($reviewsArray);
 
-                    if ($arrLen>=6) {
+                    if ($arrLen >= 6) {
                         if (!$totalReviews) {
                             $totalReviews = $reviewsArray[6];
                         }
@@ -301,10 +301,10 @@ class Airbnb extends BaseReview
                     }
                 }
 
-                $business_info['name']          = $roomName;
-                $business_info['star_rating']   = $averageReview;
+                $business_info['name'] = $roomName;
+                $business_info['star_rating'] = $averageReview;
                 $business_info['reviews_count'] = $totalReviews;
-            
+
                 $formated_business_info = $this->getBusinessInfo($business_info);
 
             }
@@ -324,9 +324,9 @@ class Airbnb extends BaseReview
 
             if ($data['reviews']) {
                 $this->saveApiSettings([
-                    'api_key'  => $key,
+                    'api_key' => $key,
                     'place_id' => $listing_id,
-                    'url_value'=> $downloadUrl
+                    'url_value' => $downloadUrl
                 ]);
                 //add cron event schedule here
                 $this->doCronEvent();
@@ -336,10 +336,10 @@ class Airbnb extends BaseReview
                 // clear cron event schedule
                 // wp_clear_scheduled_hook( 'wpsr_daily_event_'.$this->platform );
                 wp_send_json_error([
-                    'message' =>  __('No reviews Found!', 'wpsocialreviews'),
+                    'message' => __('No reviews Found!', 'wpsocialreviews'),
                 ], 423);
             }
-        }else {
+        } else {
             wp_send_json_error([
                 'message' => __('Please enter a valid url!', 'wpsocialreviews'),
             ], 423);
@@ -348,20 +348,20 @@ class Airbnb extends BaseReview
 
     public function formatData($review, $index)
     {
-        $apiSettings = $this->getApiSettings();     
+        $apiSettings = $this->getApiSettings();
         $reviewDate = $review['created_at'];
         return [
             'platform_name' => $this->platform,
-            'source_id'     => ArrayHelper::get($apiSettings, 'place_id'),
+            'source_id' => ArrayHelper::get($apiSettings, 'place_id'),
             'reviewer_name' => $review['reviewer']['first_name'],
-            'review_title'  => $this->platform.'_'.($index+1),
-            'reviewer_url'  => 'https://www.airbnb.com'.$review['reviewer']['profile_path'],
-            'reviewer_img'  => $review['reviewer']['picture_url'],
+            'review_title' => $this->platform . '_' . ($index + 1),
+            'reviewer_url' => 'https://www.airbnb.com' . $review['reviewer']['profile_path'],
+            'reviewer_img' => $review['reviewer']['picture_url'],
             'reviewer_text' => ArrayHelper::get($review, 'comments'),
-            'rating'        => ArrayHelper::get($review, 'rating'),
-            'review_time'   => date('Y-m-d H:i:s', strtotime($reviewDate)),
-            'updated_at'    => date('Y-m-d H:i:s'),
-            'created_at'    => date('Y-m-d H:i:s')
+            'rating' => ArrayHelper::get($review, 'rating'),
+            'review_time' => date('Y-m-d H:i:s', strtotime($reviewDate)),
+            'updated_at' => date('Y-m-d H:i:s'),
+            'created_at' => date('Y-m-d H:i:s')
         ];
     }
 
@@ -369,37 +369,37 @@ class Airbnb extends BaseReview
     {
         $info = get_option('social_review_airbnb_business_info');
         $businessInfo = [
-            'name'           => '',
-            'url'            => '',
-            'address'        => '',
+            'name' => '',
+            'url' => '',
+            'address' => '',
             'average_rating' => '',
-            'total_rating'   => '',
-            'phone'          => '',
-            'platform_name'  => '',
-            'status'         => false
+            'total_rating' => '',
+            'phone' => '',
+            'platform_name' => '',
+            'status' => false
         ];
         if ($data && is_array($data)) {
             $businessInfo = [
-                'name'           => ArrayHelper::get($data, 'name'),
-                'url'            => $this->curUrl,
-                'address'        => '',
+                'name' => ArrayHelper::get($data, 'name'),
+                'url' => $this->curUrl,
+                'address' => '',
                 'average_rating' => ArrayHelper::get($data, 'star_rating'),
-                'total_rating'   => ArrayHelper::get($data, 'reviews_count'),
-                'phone'          => '',
-                'platform_name'  => $this->platform,
-                'status'         => true
+                'total_rating' => ArrayHelper::get($data, 'reviews_count'),
+                'phone' => '',
+                'platform_name' => $this->platform,
+                'status' => true
             ];
         }
         if ($info && is_array($info)) {
             $businessInfo = [
-                'name'          => ArrayHelper::get($info, 'name'),
-                'url'           => ArrayHelper::get($info, 'url'),
-                'address'       => ArrayHelper::get($info, 'address'),
-                'average_rating'=> ArrayHelper::get($info, 'average_rating'),
-                'total_rating'  => ArrayHelper::get($info, 'total_rating'),
-                'phone'         => ArrayHelper::get($info, 'phone'),
+                'name' => ArrayHelper::get($info, 'name'),
+                'url' => ArrayHelper::get($info, 'url'),
+                'address' => ArrayHelper::get($info, 'address'),
+                'average_rating' => ArrayHelper::get($info, 'average_rating'),
+                'total_rating' => ArrayHelper::get($info, 'total_rating'),
+                'phone' => ArrayHelper::get($info, 'phone'),
                 'platform_name' => $this->platform,
-                'status'        => true
+                'status' => true
             ];
         }
         return $businessInfo;
@@ -415,9 +415,9 @@ class Airbnb extends BaseReview
         $settings = get_option($this->optionKey);
         if (!$settings || empty($settings['api_key'])) {
             $settings = [
-                'api_key'  => '',
+                'api_key' => '',
                 'place_id' => '',
-                'url_value'=> ''
+                'url_value' => ''
             ];
         }
         return $settings;
@@ -437,35 +437,35 @@ class Airbnb extends BaseReview
     public function getAdvanceSettings()
     {
         //if main settings is configured then do advance settings .. check url,api,place id exists
-        $urlSettings = get_option($this->optionKey,false);
-        $settings    = false;
+        $urlSettings = get_option($this->optionKey, false);
+        $settings = false;
         if ($urlSettings || !empty($urlSettings['url_value'])) {
             $settings = get_option('airbnb_global_settings', false);
             if (!$settings) {
                 $settings = get_option('wpsr_airbnb_global_settings', false);
             }
-            if(!$settings) {
+            if (!$settings) {
                 $settings = array(
                     'global_settings' => array(
-                        'auto_syncing'              => 'false',
-                        'fetch_review_recurrence'   => 'daily'
+                        'auto_syncing' => 'false',
+                        'fetch_review_recurrence' => 'daily'
                     )
                 );
             }
         }
         wp_send_json_success([
-            'message'   => __('Settings Found Successfully', 'wpsocialreviews'),
-            'settings'   => $settings
+            'message' => __('Settings Found Successfully', 'wpsocialreviews'),
+            'settings' => $settings
         ], 200);
     }
 
     public function saveAdvanceSettings()
     {
-        $args = wp_unslash( $_REQUEST['args'] );
+        $args = wp_unslash($_REQUEST['args']);
         update_option('wpsr_airbnb_global_settings', $args);
         $this->doCronEvent();
         wp_send_json_success([
-            'message'   => __('Settings Saved Successfully', 'wpsocialreviews'),
+            'message' => __('Settings Saved Successfully', 'wpsocialreviews'),
         ], 200);
     }
 
@@ -475,17 +475,17 @@ class Airbnb extends BaseReview
         if (!$settings) {
             $settings = get_option('wpsr_airbnb_global_settings', false);
         }
-        if( $settings ) {
+        if ($settings) {
             //check sync is on or off, if off clear cron event
-            $sync = isset(  $settings['global_settings']['auto_syncing']  )?$settings['global_settings']['auto_syncing']:'true';
-            $recurrence   = isset( $settings['global_settings']['fetch_review_recurrence'] ) ? $settings['global_settings']['fetch_review_recurrence'] : 'daily';
-            if( $sync === 'false' ) {
+            $sync = isset($settings['global_settings']['auto_syncing']) ? $settings['global_settings']['auto_syncing'] : 'true';
+            $recurrence = isset($settings['global_settings']['fetch_review_recurrence']) ? $settings['global_settings']['fetch_review_recurrence'] : 'daily';
+            if ($sync === 'false') {
                 // clear cron event
-                wp_clear_scheduled_hook( 'wpsr_daily_event_'.$this->platform );
-            }else if ( $sync === 'true' ) {
+                wp_clear_scheduled_hook('wpsr_daily_event_' . $this->platform);
+            } else if ($sync === 'true') {
                 //clear the existing cron event
-                wp_clear_scheduled_hook( 'wpsr_daily_event_'.$this->platform );
-                wp_schedule_event( time(), $recurrence, 'wpsr_daily_event_'.$this->platform );
+                wp_clear_scheduled_hook('wpsr_daily_event_' . $this->platform);
+                wp_schedule_event(time(), $recurrence, 'wpsr_daily_event_' . $this->platform);
             }
         }
     }

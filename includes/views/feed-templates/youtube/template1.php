@@ -1,9 +1,10 @@
 <?php
-if( !empty($feeds) && is_array($feeds) ) {
+if (!empty($feeds) && is_array($feeds)) {
 
     $column = isset($template_meta['column_number']) ? $template_meta['column_number'] : 4;
     $columnClass = 'wpsr-col-' . $column;
     $layout_type = isset($template_meta['layout_type']) ? $template_meta['layout_type'] : 'grid';
+    $layout_type = $layout_type !== 'grid' && !defined('WPSOCIALREVIEWS_PRO') ? 'grid' : $layout_type;
 
     foreach ($feeds as $index => $feed) {
         if ($index >= $sinceId && $index <= $maxId) {
@@ -21,7 +22,7 @@ if( !empty($feeds) && is_array($feeds) ) {
                  *
                  * @hooked wpsr_render_youtube_feed_preview_image_html 10
                  **/
-                do_action('wpsocialreviews/youtube_feed_preview_image', $feed, $template_meta, $index, $templateId,$feed_info);
+                do_action('wpsocialreviews/youtube_feed_preview_image', $feed, $template_meta, $index, $templateId, $feed_info);
                 ?>
 
                 <div class="wpsr-yt-video-info">

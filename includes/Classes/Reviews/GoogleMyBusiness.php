@@ -16,11 +16,11 @@ class GoogleMyBusiness extends BaseReview
 {
     private $remoteBaseUrl = 'https://mybusiness.googleapis.com/v4/';
 
-    private $optionKey      = 'social_review_google_my_business_settings';
+    private $optionKey = 'social_review_google_my_business_settings';
 
-    private $redirect       = 'urn:ietf:wg:oauth:2.0:oob';
-    private $clientId       = '1066221839285-ckecknkno31o1ma3ti37lv4fb3vlidhi.apps.googleusercontent.com';
-    private $clientSecret   = 'mkhMmZ-0T2VEYuwEkfn5umqm';
+    private $redirect = 'urn:ietf:wg:oauth:2.0:oob';
+    private $clientId = '1066221839285-ckecknkno31o1ma3ti37lv4fb3vlidhi.apps.googleusercontent.com';
+    private $clientSecret = 'mkhMmZ-0T2VEYuwEkfn5umqm';
 
     public function __construct()
     {
@@ -29,7 +29,7 @@ class GoogleMyBusiness extends BaseReview
 
     public function makeRequest($url, $bodyArgs, $type = 'GET', $headers = false)
     {
-        if(!$headers) {
+        if (!$headers) {
             $headers = array(
                 'Content-Type' => 'application/http',
                 'Content-Transfer-Encoding' => 'binary',
@@ -40,7 +40,7 @@ class GoogleMyBusiness extends BaseReview
         $args = [
             'headers' => $headers
         ];
-        if($bodyArgs) {
+        if ($bodyArgs) {
             $args['body'] = json_encode($bodyArgs);
         }
 
@@ -48,18 +48,18 @@ class GoogleMyBusiness extends BaseReview
         $args['method'] = $type;
         $request = wp_remote_request($url, $args);
 
-        if(is_wp_error($request)) {
+        if (is_wp_error($request)) {
             $message = $request->get_error_message();
             return new \WP_Error(423, $message);
         }
 
         $body = json_decode(wp_remote_retrieve_body($request), true);
 
-        if(!empty($body['error'])) {
+        if (!empty($body['error'])) {
             $error = 'Unknown Error';
-            if(isset($body['error_description'])) {
+            if (isset($body['error_description'])) {
                 $error = $body['error_description'];
-            } else if(!empty($body['error']['message'])) {
+            } else if (!empty($body['error']['message'])) {
                 $error = $body['error']['message'];
             }
             return new \WP_Error(423, $error);
@@ -71,10 +71,10 @@ class GoogleMyBusiness extends BaseReview
     public function generateAccessKey($token)
     {
         $body = [
-            'code'          => $token,
-            'grant_type'    => 'authorization_code',
-            'redirect_uri'  => $this->redirect,
-            'client_id'     => $this->clientId,
+            'code' => $token,
+            'grant_type' => 'authorization_code',
+            'redirect_uri' => $this->redirect,
+            'client_id' => $this->clientId,
             'client_secret' => $this->clientSecret
         ];
         return $this->makeRequest('https://accounts.google.com/o/oauth2/token', $body, 'POST');
@@ -82,9 +82,9 @@ class GoogleMyBusiness extends BaseReview
 
     public function getAccessToken()
     {
-        $tokens = get_option('google_api_settings',false);
-        if(!$tokens) {
-            $tokens = get_option('wpsr_google_api_settings',false);
+        $tokens = get_option('google_api_settings', false);
+        if (!$tokens) {
+            $tokens = get_option('wpsr_google_api_settings', false);
         }
         if (!$tokens) {
             return false;
@@ -110,28 +110,28 @@ class GoogleMyBusiness extends BaseReview
         $settings = get_option($this->optionKey);
         //find api key and place id 
         $apiKey = $this->getAccessToken();
-        $this->verifyCredential($apiKey , $settings['place_id']);
+        $this->verifyCredential($apiKey, $settings['place_id']);
     }
 
     private function refreshToken($tokens)
     {
         $args = [
-            'client_id'     => $this->clientId,
+            'client_id' => $this->clientId,
             'client_secret' => $this->clientSecret,
             'refresh_token' => $tokens['refresh_token'],
-            'grant_type'    => 'refresh_token'
+            'grant_type' => 'refresh_token'
         ];
         return $this->makeRequest('https://accounts.google.com/o/oauth2/token', $args, 'POST');
     }
 
     public function handleCredentialSave()
     {
-        $apiKey     = sanitize_text_field($_REQUEST['api_key']);
-        $placeId    = sanitize_text_field($_REQUEST['source_id']);
+        $apiKey = sanitize_text_field($_REQUEST['api_key']);
+        $placeId = sanitize_text_field($_REQUEST['source_id']);
         try {
             $businessInfo = $this->verifyCredential($apiKey, $placeId);
             wp_send_json_success([
-                'message'       => __('Google Business Reviews successfully saved', 'wpsocialreviews'),
+                'message' => __('Google Business Reviews successfully saved', 'wpsocialreviews'),
                 'business_info' => $businessInfo
             ], 200);
         } catch (\Exception $exception) {
@@ -161,7 +161,7 @@ class GoogleMyBusiness extends BaseReview
             $this->deletePlatformReviews();
         }
         $this->saveApiSettings([
-            'api_key'  => $apiKey,
+            'api_key' => $apiKey,
             'place_id' => $placeId
         ]);
         $business_info = $this->getBusinessInfo($data);
@@ -173,13 +173,13 @@ class GoogleMyBusiness extends BaseReview
 
     public function fetchRemoteReviews($apiKey, $placeId)
     {
-        $fetchUrl = $this->remoteBaseUrl.$placeId.'/reviews';
+        $fetchUrl = $this->remoteBaseUrl . $placeId . '/reviews';
         $args = array(
-            'headers'    => array(
-                'Authorization' => 'Bearer '.$apiKey,
+            'headers' => array(
+                'Authorization' => 'Bearer ' . $apiKey,
             ),
         );
-        $response = wp_remote_get($fetchUrl,$args);
+        $response = wp_remote_get($fetchUrl, $args);
         if (is_wp_error($response)) {
             $response;
         }
@@ -192,17 +192,17 @@ class GoogleMyBusiness extends BaseReview
 
     public function converRating($ratingStrVal)
     {
-        if($ratingStrVal === 'FIVE'){
+        if ($ratingStrVal === 'FIVE') {
             return 5;
-        }else if($ratingStrVal === 'FOUR'){
+        } else if ($ratingStrVal === 'FOUR') {
             return 4;
-        }else if($ratingStrVal === 'THREE'){
+        } else if ($ratingStrVal === 'THREE') {
             return 3;
-        }else if($ratingStrVal === 'TWO'){
+        } else if ($ratingStrVal === 'TWO') {
             return 2;
-        }else if($ratingStrVal === 'ONE'){
+        } else if ($ratingStrVal === 'ONE') {
             return 1;
-        }else {
+        } else {
             return 0;
         }
     }
@@ -215,22 +215,22 @@ class GoogleMyBusiness extends BaseReview
 
     public function formatData($review, $index)
     {
-        $apiSettings = $this->getApiSettings();  
-        $reviewDate =  ArrayHelper::get($review, 'createTime');
-        $placeId    = $this->placeIdSplit(ArrayHelper::get($apiSettings, 'place_id'));
+        $apiSettings = $this->getApiSettings();
+        $reviewDate = ArrayHelper::get($review, 'createTime');
+        $placeId = $this->placeIdSplit(ArrayHelper::get($apiSettings, 'place_id'));
         $locationId = get_option('google-my-business-location-key');
         return [
             'platform_name' => $this->platform,
-            'source_id'     => $placeId,
+            'source_id' => $placeId,
             'reviewer_name' => ArrayHelper::get($review['reviewer'], 'displayName'),
-            'review_title'  => 'google_'.($index+1),
-            'reviewer_url'  => 'http://search.google.com/local/reviews?placeid='.$locationId,
-            'reviewer_img'  => ArrayHelper::get($review['reviewer'], 'profilePhotoUrl'),
+            'review_title' => 'google_' . ($index + 1),
+            'reviewer_url' => 'http://search.google.com/local/reviews?placeid=' . $locationId,
+            'reviewer_img' => ArrayHelper::get($review['reviewer'], 'profilePhotoUrl'),
             'reviewer_text' => ArrayHelper::get($review, 'comment'),
-            'rating'        => $this->converRating(ArrayHelper::get($review, 'starRating')),
-            'review_time'   => date('Y-m-d H:i:s', strtotime($reviewDate)),
-            'updated_at'    => date('Y-m-d H:i:s'),
-            'created_at'    => date('Y-m-d H:i:s')
+            'rating' => $this->converRating(ArrayHelper::get($review, 'starRating')),
+            'review_time' => date('Y-m-d H:i:s', strtotime($reviewDate)),
+            'updated_at' => date('Y-m-d H:i:s'),
+            'created_at' => date('Y-m-d H:i:s')
         ];
     }
 
@@ -238,55 +238,55 @@ class GoogleMyBusiness extends BaseReview
     {
         $info = get_option('social_review_google_my_business_business_info');
         $businessInfo = [
-            'name'           => '',
-            'url'            => '',
-            'address'        => '',
+            'name' => '',
+            'url' => '',
+            'address' => '',
             'average_rating' => '',
-            'total_rating'   => '',
-            'phone'          => '',
-            'platform_name'  => '',
-            'status'         => false
+            'total_rating' => '',
+            'phone' => '',
+            'platform_name' => '',
+            'status' => false
         ];
         if ($info && is_array($info)) {
             $businessInfo = [
 
-                'name'          => ArrayHelper::get($info, 'name'),
-                'url'           => ArrayHelper::get($info, 'url'),
-                'address'       => ArrayHelper::get($info, 'address'),
-                'average_rating'=> ArrayHelper::get($info, 'average_rating'),
-                'total_rating'  => ArrayHelper::get($info, 'total_rating'),
-                'phone'         => ArrayHelper::get($info, 'phone'),
+                'name' => ArrayHelper::get($info, 'name'),
+                'url' => ArrayHelper::get($info, 'url'),
+                'address' => ArrayHelper::get($info, 'address'),
+                'average_rating' => ArrayHelper::get($info, 'average_rating'),
+                'total_rating' => ArrayHelper::get($info, 'total_rating'),
+                'phone' => ArrayHelper::get($info, 'phone'),
                 'platform_name' => $this->platform,
-                'status'        => true
+                'status' => true
             ];
-        }else{
+        } else {
 
-            $settings   = $this->getApiSettings();
-            $apiKey     = $settings['api_key'];
-            $placeId    = $settings['place_id'];
+            $settings = $this->getApiSettings();
+            $apiKey = $settings['api_key'];
+            $placeId = $settings['place_id'];
             $args = array(
-                'headers'    => array(
-                    'Authorization' => 'Bearer '.$apiKey,
+                'headers' => array(
+                    'Authorization' => 'Bearer ' . $apiKey,
                 ),
             );
-            $fetchUrl   = "https://mybusiness.googleapis.com/v4/".$placeId;
-            $response   = wp_remote_get($fetchUrl,$args);
-            $locationInfo       = json_decode(wp_remote_retrieve_body($response), true);
+            $fetchUrl = "https://mybusiness.googleapis.com/v4/" . $placeId;
+            $response = wp_remote_get($fetchUrl, $args);
+            $locationInfo = json_decode(wp_remote_retrieve_body($response), true);
 
-            if( $locationInfo && isset($locationInfo['locationKey'])){
-                update_option('google-my-business-location-key',$locationInfo['locationKey']['placeId']);
+            if ($locationInfo && isset($locationInfo['locationKey'])) {
+                update_option('google-my-business-location-key', $locationInfo['locationKey']['placeId']);
             }
 
-            if ( ($data && is_array($data)) && ( !empty($locationInfo) && is_array($locationInfo) )) {
+            if (($data && is_array($data)) && (!empty($locationInfo) && is_array($locationInfo))) {
                 $businessInfo = [
-                    'name'           => isset($locationInfo['locationName']) ? $locationInfo['locationName'] : '',
-                    'url'            => isset($locationInfo['metadata']) ? $locationInfo['metadata']['newReviewUrl'] : '',//$locationInfo['websiteUrl'],
-                    'address'        => isset($locationInfo['address']) ? $locationInfo['address'] : '',
+                    'name' => isset($locationInfo['locationName']) ? $locationInfo['locationName'] : '',
+                    'url' => isset($locationInfo['metadata']) ? $locationInfo['metadata']['newReviewUrl'] : '',//$locationInfo['websiteUrl'],
+                    'address' => isset($locationInfo['address']) ? $locationInfo['address'] : '',
                     'average_rating' => ArrayHelper::get($data, 'averageRating'),
-                    'total_rating'   => ArrayHelper::get($data, 'totalReviewCount'),
-                    'phone'          => isset($locationInfo['primaryPhone']) ? $locationInfo['primaryPhone'] : '',
-                    'platform_name'  => $this->platform,
-                    'status'         => true
+                    'total_rating' => ArrayHelper::get($data, 'totalReviewCount'),
+                    'phone' => isset($locationInfo['primaryPhone']) ? $locationInfo['primaryPhone'] : '',
+                    'platform_name' => $this->platform,
+                    'status' => true
                 ];
             }
         }
@@ -303,7 +303,7 @@ class GoogleMyBusiness extends BaseReview
         $settings = get_option($this->optionKey);
         if (!$settings || empty($settings['api_key'])) {
             $settings = [
-                'api_key'  => '',
+                'api_key' => '',
                 'place_id' => ''
             ];
         }
@@ -316,14 +316,14 @@ class GoogleMyBusiness extends BaseReview
 
             $accessCode = sanitize_text_field($_REQUEST['verificationData']);
 
-            if(empty($accessCode) || !$accessCode) {
+            if (empty($accessCode) || !$accessCode) {
 
                 wp_send_json_error([
-    
-                    'message' =>  __('Access code should not be empty', 'wpsocialreviews')
-    
-                ],423);
-    
+
+                    'message' => __('Access code should not be empty', 'wpsocialreviews')
+
+                ], 423);
+
             }
 
             $body = $this->generateAccessKey($accessCode);
@@ -332,36 +332,36 @@ class GoogleMyBusiness extends BaseReview
                 throw new \Exception($body->get_error_message());
             }
 
-            $body['created_at'] = time(); 
-            update_option('wpsr_google_api_settings',$body);
+            $body['created_at'] = time();
+            update_option('wpsr_google_api_settings', $body);
 
             $accessToken = $body['access_token'];
 
             $args = array(
-                'headers'    => array(
-                    'Authorization' => 'Bearer '.$accessToken,
+                'headers' => array(
+                    'Authorization' => 'Bearer ' . $accessToken,
                 ),
             );
 
             //get account
-            $fetchUrl   = "https://mybusiness.googleapis.com/v4/accounts";
-            $response   = wp_remote_get($fetchUrl,$args);
-            $data       = json_decode(wp_remote_retrieve_body($response), true);
-            $account    = substr($data['accounts'][0]['name'], 9);
+            $fetchUrl = "https://mybusiness.googleapis.com/v4/accounts";
+            $response = wp_remote_get($fetchUrl, $args);
+            $data = json_decode(wp_remote_retrieve_body($response), true);
+            $account = substr($data['accounts'][0]['name'], 9);
 
-            if( !$account || empty( $account ) ) {
+            if (!$account || empty($account)) {
                 wp_send_json_error([
                     'message' => __('Account not found', 'wpsocialreviews')
                 ], 423);
             }
 
             //get locations
-            $fetchUrl   = "https://mybusiness.googleapis.com/v4/accounts/".$account."/locations";
-            $response   = wp_remote_get($fetchUrl,$args);
-            $data       = json_decode(wp_remote_retrieve_body($response), true);
-            $locations  = $data['locations'];
+            $fetchUrl = "https://mybusiness.googleapis.com/v4/accounts/" . $account . "/locations";
+            $response = wp_remote_get($fetchUrl, $args);
+            $data = json_decode(wp_remote_retrieve_body($response), true);
+            $locations = $data['locations'];
 
-            if( !$locations || empty( $locations ) ) {
+            if (!$locations || empty($locations)) {
                 wp_send_json_error([
                     'message' => __('We didn\'t find any business location from this email address', 'wpsocialreviews')
                 ], 423);
@@ -372,12 +372,12 @@ class GoogleMyBusiness extends BaseReview
 
             wp_send_json_success(
                 [
-                    'settings'      => 'Successfully added user info',
-                    'locations'     => $locationsLists,
-                    'access_token'  => $accessToken
+                    'settings' => 'Successfully added user info',
+                    'locations' => $locationsLists,
+                    'access_token' => $accessToken
                 ]
             );
-        }catch (\Exception $exception) {
+        } catch (\Exception $exception) {
             wp_send_json_error([
                 'message' => $exception->getMessage()
             ], 423);
@@ -394,35 +394,35 @@ class GoogleMyBusiness extends BaseReview
     public function getAdvanceSettings()
     {
         //if main settings is configured then do advance settings .. check url,api,place id exists
-        $apiSettings = get_option($this->optionKey,false);
-        $settings    = false;
+        $apiSettings = get_option($this->optionKey, false);
+        $settings = false;
         if ($apiSettings || !empty($apiSettings['api_key'])) {
             $settings = get_option('google_global_settings', false);
-            if(!$settings) {
-                $settings = get_option('wpsr_google_global_settings', false); 
+            if (!$settings) {
+                $settings = get_option('wpsr_google_global_settings', false);
             }
-            if(!$settings) {
+            if (!$settings) {
                 $settings = array(
                     'global_settings' => array(
-                        'auto_syncing'              => 'false',
-                        'fetch_review_recurrence'   => 'daily'
+                        'auto_syncing' => 'false',
+                        'fetch_review_recurrence' => 'daily'
                     )
                 );
             }
         }
         wp_send_json_success([
-            'message'    => __('Settings Found Successfully', 'wpsocialreviews'),
-            'settings'   => $settings,
+            'message' => __('Settings Found Successfully', 'wpsocialreviews'),
+            'settings' => $settings,
         ], 200);
     }
 
     public function saveAdvanceSettings()
     {
-        $args = wp_unslash( $_REQUEST['args'] );
+        $args = wp_unslash($_REQUEST['args']);
         update_option('wpsr_google_global_settings', $args);
         $this->doCronEvent();
         wp_send_json_success([
-            'message'   => __('Settings Saved Successfully', 'wpsocialreviews'),
+            'message' => __('Settings Saved Successfully', 'wpsocialreviews'),
         ], 200);
     }
 
@@ -432,18 +432,18 @@ class GoogleMyBusiness extends BaseReview
         if (!$settings) {
             $settings = get_option('wpsr_google_global_settings', false);
         }
-        if( $settings ) {
+        if ($settings) {
             //check sync is on or off, if off clear cron event
-            $sync = isset(  $settings['global_settings']['auto_syncing']  )?$settings['global_settings']['auto_syncing']:'true';
-            $recurrence   = isset( $settings['global_settings']['fetch_review_recurrence'] ) ? $settings['global_settings']['fetch_review_recurrence'] : 'daily';
-            
-            if( $sync === 'false' ) {
+            $sync = isset($settings['global_settings']['auto_syncing']) ? $settings['global_settings']['auto_syncing'] : 'true';
+            $recurrence = isset($settings['global_settings']['fetch_review_recurrence']) ? $settings['global_settings']['fetch_review_recurrence'] : 'daily';
+
+            if ($sync === 'false') {
                 // clear cron event
-                wp_clear_scheduled_hook( 'wpsr_daily_event_'.$this->platform );
-            }else if ( $sync === 'true' ) {
+                wp_clear_scheduled_hook('wpsr_daily_event_' . $this->platform);
+            } else if ($sync === 'true') {
                 //clear the existing cron event
-                wp_clear_scheduled_hook( 'wpsr_daily_event_'.$this->platform );
-                wp_schedule_event( time(), $recurrence, 'wpsr_daily_event_'.$this->platform );
+                wp_clear_scheduled_hook('wpsr_daily_event_' . $this->platform);
+                wp_schedule_event(time(), $recurrence, 'wpsr_daily_event_' . $this->platform);
             }
         }
     }

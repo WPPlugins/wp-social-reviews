@@ -1,14 +1,19 @@
 <?php
 
 namespace WPSocialReviews\Classes\Builder;
+
 use WPSocialReviews\Classes\Helper;
 use WPSocialReviews\Classes\ArrayHelper;
 use WPSocialReviews\Classes\Models\ReviewsModel;
 use WPSocialReviews\Classes\Feeds\Twitter\TwitterFeed;
 use WPSocialReviews\Classes\Feeds\Youtube\YoutubeFeed;
 
+//for instagram configs
+use WPSocialReviews\Classes\Feeds\Instagram\InstagramFeed;
+use WPSocialReviews\Classes\Feeds\Common\FeedFilters;
+
 if (!defined('ABSPATH')) {
-	exit;
+    exit;
 }
 
 /**
@@ -18,47 +23,59 @@ if (!defined('ABSPATH')) {
 class Render
 {
 
-	/**
-	 *  Render template by template id
-	 *
-	 * @param $templateId
-	 *
-	 * @return string
-	 * @throws /Exception
-	 */
-	public function render($templateId, $platform )
-	{
-		if( empty($platform) && $templateId ){
-			return __( 'Please, set a template platform on your shortcode', 'wpsocialreviews' );
-		}
-		else if( $platform === 'reviews' ) {
-			return self::renderReviewsTemplates($templateId);
-		} else if( $platform === 'twitter' ){
-			return $this->renderTwitterTemplates($templateId);
-		}else if( $platform === 'youtube' ){
-			return $this->renderYoutubeTemplates($templateId);
-		}
-	}
+    public $feedJson;
+    public $popupSettings;
+    public $additionalSettings;
+    public $uniqueId;
 
-	public static function renderReviewsTemplates($templateId,$page=1)
+    /**
+     *  Render template by template id
+     *
+     * @param $templateId
+     *
+     * @return string
+     * @throws /Exception
+     */
+    public function render($templateId, $platform)
+    {
+        if (empty($platform) && $templateId) {
+            return __('Please, set a template platform on your shortcode', 'wpsocialreviews');
+        } else {
+            $methodName = str_replace('_', ucfirst($platform), 'render_Templates');
+            return self::$methodName($templateId);
+        }
+    }
+
+    public static function renderReviewsTemplates($templateId, $page = 1)
     {
 
-		$template_meta = get_post_meta( $templateId, '_wpsr_template_config', true );
+        $template_meta = get_post_meta($templateId, '_wpsr_template_config', true);
+        if (!$template_meta || empty($template_meta)) {
+            $template_meta = array();
+        }
+        $template_meta = ReviewsModel::formattedTemplateMeta($template_meta);
 
         if ($template_meta) {
             if (empty($template_meta['platform'])) {
                 return __('Sorry! We could not get any reviews', 'wpsocialreviews');
             }
 
-            $business_info = isset($template_meta['platform']) ? get_option('social_review_'.$template_meta['platform'][0].'_business_info') : [];
+            //$business_info = isset($template_meta['platform']) ? get_option('social_review_'.$template_meta['platform'][0].'_business_info') : [];
+            $validTemplatePlatforms = isset($template_meta['platform']) ? $template_meta['platform'] : array();
+            $key = array_keys($validTemplatePlatforms)[0];
+            $business_info = array();
+            if (isset($validTemplatePlatforms[$key])) {
+                $business_info = get_option('social_review_' . $validTemplatePlatforms[$key] . '_business_info');
+            }
 
             $multi_business_info = Helper::getMultiBusinessInfo($template_meta['platform']);
 
             $business_info = sizeof($template_meta['platform']) > 1 ? $multi_business_info : $business_info;
 
-            $reviews = [];
+            $reviews = array();
+            $totalReviews = 0;
 
-            $platforms = isset($template_meta['platform']) ? $template_meta['platform']:[];
+            $platforms = isset($template_meta['platform']) ? $template_meta['platform'] : [];
             $activePlatforms = apply_filters('wpsocialreviews/available_valid_platforms', []);
             $validTemplatePlatforms = array_intersect($platforms, array_keys($activePlatforms));
 
@@ -70,7 +87,9 @@ class Render
             }
 
             if (!empty($validTemplatePlatforms)) {
-                $reviews = ReviewsModel::getReviewsByPlatforms($validTemplatePlatforms, $template_meta, $page);
+                $data = ReviewsModel::getPaginatedFilteredReviewsByPlatforms($validTemplatePlatforms, $template_meta);
+                $reviews = $data['reviews'];
+                $totalReviews = $data['total_reviews'];
             }
 
             $templateMapping = apply_filters(
@@ -84,27 +103,27 @@ class Render
                 ]
             );
 
-            if (empty($template_meta['template']) || ! $reviews) {
+            if (empty($template_meta['template']) || empty($reviews)) {
                 return __('Sorry! We could not get any reviews', 'wpsocialreviews');
             }
 
             $template = $template_meta['template'];
 
-            if (! isset($templateMapping[ $template ])) {
+            if (!isset($templateMapping[$template])) {
                 return __('No Templates found!! Please save and try again', 'wpsocialreviews');
             }
 
-            $file = $templateMapping[ $template ];
+            $file = $templateMapping[$template];
 
             $html = '';
             $sliderData = [];
             if ($template_meta['templateType'] === 'slider') {
                 $sliderData = array(
-                    'autoplay' => $template_meta['autoplay'] ,
-                    'autoplay_speed' => $template_meta['autoplay_speed'] ,
-                    'slides_to_show' => $template_meta['slides_to_show'] ,
-                    'slides_to_scroll' => $template_meta['slides_to_scroll'] ,
-                    'slider_navigation_type' => $template_meta['slider_navigation_type'] ,
+                    'autoplay' => $template_meta['autoplay'],
+                    'autoplay_speed' => $template_meta['autoplay_speed'],
+                    'slides_to_show' => $template_meta['slides_to_show'],
+                    'slides_to_scroll' => $template_meta['slides_to_scroll'],
+                    'slider_navigation_type' => $template_meta['slider_navigation_type'],
                 );
             }
 
@@ -112,24 +131,24 @@ class Render
 
             $fixed_height = isset($template_meta['show_header']) && $template_meta['show_header'] === 'true' ? 'wpsr-fixed-height' : '';
             $html .= '<div class="wpsr-reviews-wrapper">';
-            $html .= '<div class="wpsr-container '.esc_attr($fixed_height).'" style="max-width:'. esc_attr($template_meta['template_width']) .'" >';
+            $html .= '<div class="wpsr-container ' . esc_attr($fixed_height) . '" style="max-width:' . esc_attr($template_meta['template_width']) . '" >';
 
-            if ((isset($template_meta['show_header']) && $template_meta['show_header'] === 'true') && !empty($business_info)) {
+            if ((isset($template_meta['show_header']) && $template_meta['show_header'] === 'true') && !empty($business_info) && defined('WPSOCIALREVIEWS_PRO')) {
                 $html .= self::loadView('reviews-templates/header', array(
-                    'reviews' 		=> $reviews,
+                    'reviews' => $reviews,
                     'business_info' => $business_info,
                     'template_meta' => $template_meta
                 ));
             }
 
-            $html .= isset($template_meta['show_header']) && $template_meta['show_header'] === 'true' ? '<div class="wpsr-row" style="height:'. esc_attr($template_meta['template_height']) .'">' : '';
+            $html .= isset($template_meta['show_header']) && $template_meta['show_header'] === 'true' ? '<div class="wpsr-row" style="height:' . esc_attr($template_meta['template_height']) . '">' : '';
 
             do_action('wpsocialreviews/reviews_template_wrapper_start');
 
             $has_header = isset($template_meta['show_header']) && $template_meta['show_header'] === 'true' ? 'wpsr-review-fixed-height-wrap' : 'wpsr-row';
 
-            $html .= ($template_meta['templateType'] === 'slider') ? '<div class="wpsr-reviews-slider" id="wpsr-reviews-slider'.esc_attr($templateId).'" data-slider_settings='.json_encode($sliderData).' >'
-            : '<div class="'.esc_attr($has_header).' '.esc_attr($masonry).'" id="wpsr-reviews-grid-'.esc_attr($templateId).'" data-column="'.esc_attr($template_meta['column']).'">';
+            $html .= ($template_meta['templateType'] === 'slider') ? '<div class="wpsr-reviews-slider" id="wpsr-reviews-slider' . esc_attr($templateId) . '" data-slider_settings=' . json_encode($sliderData) . ' >'
+                : '<div class="' . esc_attr($has_header) . ' ' . esc_attr($masonry) . '" id="wpsr-reviews-grid-' . esc_attr($templateId) . '" data-column="' . esc_attr($template_meta['column']) . '">';
 
             $html .= self::loadView($file, array(
                 'reviews' => $reviews,
@@ -140,8 +159,8 @@ class Render
 
             do_action('wpsocialreviews/reviews_template_wrapper_end');
 
-            if (($template_meta['templateType'] !== 'slider' && $template_meta['pagination_type'] === 'load_more') && ($template_meta['reviewsLength'] > $template_meta['paginate'])) {
-                $html .= '<div class="wpsr-reviews-loadmore" id="wpsr-reviews-load-more-btn'.esc_attr($templateId).'" data-paginate="'.esc_attr($template_meta['paginate']).'" data-template-id="'.esc_attr($templateId).'" data-template-type="'.$template_meta['templateType'].'" data-total="'.esc_attr(isset($template_meta['reviewsLength']) ? $template_meta['reviewsLength'] : 0).'"><span>'.__('More Reviews', 'wpsocialreviews').'</span></div>';
+            if (($template_meta['templateType'] !== 'slider' && $template_meta['pagination_type'] === 'load_more') && ($totalReviews > $template_meta['paginate'])) {
+                $html .= '<div class="wpsr-reviews-loadmore" id="wpsr-reviews-load-more-btn' . esc_attr($templateId) . '" data-paginate="' . esc_attr($template_meta['paginate']) . '" data-template-id="' . esc_attr($templateId) . '" data-template-type="' . $template_meta['templateType'] . '" data-total="' . $totalReviews . '"><span>' . __('More Reviews', 'wpsocialreviews') . '</span></div>';
             }
 
             $html .= $template_meta['show_header'] === 'true' ? '</div>' : '';
@@ -150,303 +169,548 @@ class Render
             $html .= '</div>';
 
             return apply_filters('wpsocialreviews/rendered_reviews_template_html', $html, $reviews, $template_meta);
-        }else{
-			$html = '<p>No template is available for this shortcode!!</p>';
-			return $html;
-		}
+        } else {
+            $html = '<p>' . __('No template is available for this shortcode!!', 'wpsocialreviews') . '</p>';
+            return $html;
+        }
 
-	}
+    }
 
-	public function renderYoutubeTemplates($templateId)
+    public function renderYoutubeTemplates($templateId)
     {
 
-		$youtube_feed_template_meta = get_post_meta($templateId, '_wpsr_youtube_template_config', true);
+        $feed_template_meta = get_post_meta($templateId, '_wpsr_youtube_template_config', true);
 
-        if ($youtube_feed_template_meta) {
-            $youtube_feed 	= new YoutubeFeed();
-            $apiSettings 	= isset($youtube_feed_template_meta['feed_settings']['source_settings']) ? $youtube_feed_template_meta['feed_settings']['source_settings'] : array();
-        
-            $response 		= $youtube_feed->apiConnection($apiSettings,$templateId);
+        if ($feed_template_meta) {
 
-            $configs = isset($youtube_feed_template_meta['feed_settings']) ? $youtube_feed_template_meta['feed_settings'] : array();
+            $obj = new YoutubeFeed();
 
-            $formatted_youtube_feed_template_meta = $youtube_feed->formatYoutubeConfig($configs, $response);
+            //get formatted data
+            $configs = isset($feed_template_meta['feed_settings']) ? $feed_template_meta['feed_settings'] : array();
+            $formatted_feed_template_meta = $obj->formatYoutubeConfig($configs, array());
 
-            $header 	= isset($formatted_youtube_feed_template_meta['dynamic']['channel_info']) ? $formatted_youtube_feed_template_meta['dynamic']['channel_info'] : array();
-            $feeds 	  	= isset($formatted_youtube_feed_template_meta['dynamic']['items']) ? $formatted_youtube_feed_template_meta['dynamic']['items'] : array();
+            //feed settings to simplify repetitive use
+            $feed_settings = isset($formatted_feed_template_meta['feed_settings']) ? $formatted_feed_template_meta['feed_settings'] : array();
 
-            $layout_type = isset($formatted_youtube_feed_template_meta['feed_settings']['layout_type']) ? $formatted_youtube_feed_template_meta['feed_settings']['layout_type'] : 'grid';
+            //get dynamic response
+            $apiSettings = isset($feed_settings['source_settings']) ? $feed_settings['source_settings'] : array();
+            $response = $obj->apiConnection($apiSettings, $templateId);
 
-            $feed_info = isset($formatted_youtube_feed_template_meta['feed_info']) ? $formatted_youtube_feed_template_meta['feed_info'] : array();
-            //  var_dump($layout_type);
+            //filter the feeds
+            $filterSettings = isset($feed_settings['filters']) ? $feed_settings['filters'] : array();
+            $filterResponse = array();
 
+            if (isset($response['error_message'])) {
+                $filterResponse = $response;
+            } else {
+                $filterResponse = (new FeedFilters)->filterFeedResponse('youtube', $filterSettings, $response);
+            }
+
+            //template mapping
             $templateMapping = apply_filters(
                 'wpsocialreviews/add_youtube_template',
                 [
                     'template1' => 'feed-templates/youtube/template1',
-                    'template2' => 'feed-templates/youtube/template2',
-                    'template3' => 'feed-templates/youtube/template3',
+                    'template2' => 'feed-templates/youtube/template1',
+                    'template3' => 'feed-templates/youtube/template1',
                 ]
             );
 
-            $template = isset($youtube_feed_template_meta['feed_settings']['template']) ? $youtube_feed_template_meta['feed_settings']['template'] : '';
-
+            $template = isset($feed_settings['template']) ? $feed_settings['template'] : '';
             // render template 1, template 2, template 3 from template 1
-            $template = $template === 'template2' || $template === 'template3' ? 'template1' : $template;
+            $template = !defined('WPSOCIALREVIEWS_PRO') && ($template === 'template2' || $template === 'template3') ? 'template1' : $template;
 
-            if (! isset($templateMapping[ $template ])) {
+            if (!isset($templateMapping[$template])) {
                 return __('No Templates found!! Please save and try again', 'wpsocialreviews');
             }
 
-            $file = $templateMapping[ $template ];
+            if (isset($filterResponse['error_message'])) {
+                return '<p>' . __($filterResponse['error_message'], 'wpsocialreviews') . '</p>';
+            }
 
+            $file = $templateMapping[$template];
+
+            //carousel
+            $layout_type = isset($feed_settings['layout_type']) ? $feed_settings['layout_type'] : 'grid';
+
+            $dataAttrs = array();
+            $sliderData = array();
+            if ($layout_type === 'carousel') {
+                $sliderData = array(
+                    'autoplay' => $feed_settings['carousel_settings']['autoplay'],
+                    'autoplay_speed' => $feed_settings['carousel_settings']['autoplay_speed'],
+                    'rows' => $feed_settings['carousel_settings']['rows'],
+                    'slides_to_show' => $feed_settings['carousel_settings']['slides_to_show'],
+                    'slides_to_scroll' => $feed_settings['carousel_settings']['slides_to_scroll'],
+                    'slider_navigation_type' => $feed_settings['carousel_settings']['navigation'],
+                    'vertical' => $feed_settings['carousel_settings']['vertical'],
+                );
+            }
+            $dataAttrs[] = $layout_type === 'carousel' ? 'data-slider_settings="' . esc_attr(json_encode($sliderData)) . '"' : '';
+
+            //header and feeds 
+            $header = isset($filterResponse['channel_info']) ? $filterResponse['channel_info'] : array();
+            $feeds = isset($filterResponse['items']) ? $filterResponse['items'] : array();
+
+            //pagination settings
+            $sinceId = 0;
+            $paginate = isset($feed_settings['pagination_settings']) ? intval($feed_settings['pagination_settings']['paginate']) : 6;
+            $maxId = ($sinceId + $paginate) - 1;
+
+            $total = isset($feed_settings['filters']) ? $feed_settings['filters']['total_posts'] : 10;
+            $pagination_type = isset($feed_settings['pagination_settings']) ? $feed_settings['pagination_settings']['pagination_type'] : 'none';
+            if ($layout_type === 'carousel' || $pagination_type === 'none') {
+                $sinceId = 0;
+                $maxId = count($feeds);
+            }
+
+            // wrapper classes
+            $classes = array('wpsr-yt-feed-wrapper');
+            $classes[] = 'wpsr-yt-feed-' . esc_attr($template) . '';
+            $classes[] = $layout_type === 'carousel' ? 'wpsr-youtube-slider-activate' : '';
+            $column_gaps = isset($feed_settings['column_gaps']) ? $feed_settings['column_gaps'] : 'default';
+
+            //specific for youtube
+            $feed_info = isset($formatted_feed_template_meta['feed_info']) ? $formatted_feed_template_meta['feed_info'] : array();
+
+            //render html
             $html = '';
-            // load all feed templates
-            if (isset($formatted_youtube_feed_template_meta['feed_settings'])) {
-                $sinceId 	= 0;
-                $paginate = isset($formatted_youtube_feed_template_meta['feed_settings']['pagination_settings']) ? intval($formatted_youtube_feed_template_meta['feed_settings']['pagination_settings']['paginate']) : 6;
-                $maxId		= ($sinceId + $paginate) - 1;
-                $total = isset($formatted_youtube_feed_template_meta['feed_settings']['source_settings']) ? $formatted_youtube_feed_template_meta['feed_settings']['source_settings']['feed_count'] : 10;
-                $pagination_type = isset($formatted_youtube_feed_template_meta['feed_settings']['pagination_settings']) ? $formatted_youtube_feed_template_meta['feed_settings']['pagination_settings']['pagination_type'] : 'none';
+            do_action('wpsocialreviews/youtube_template_wrapper_start');
 
-                if ($layout_type === 'carousel' || $pagination_type === 'none') {
-                    $sinceId 	= 0;
-                    $maxId		= count($feeds);
-                }
+            $html .= '<div id="wpsr-yt-feed-' . esc_attr($templateId) . '" class="' . implode(' ', $classes) . '" ' . implode(' ', $dataAttrs) . '>';
+            $html .= '<div class="wpsr-container">';
 
-                $dataAttrs = array();
-                $sliderData = array();
+            //render header
+            if ((isset($feed_settings['header_settings']) && $feed_settings['header_settings']['display_header'] === 'true')) {
 
-                if ($layout_type === 'carousel') {
-                    $sliderData = array(
-                        'autoplay' => $formatted_youtube_feed_template_meta['feed_settings']['carousel_settings']['autoplay'],
-                        'autoplay_speed' => $formatted_youtube_feed_template_meta['feed_settings']['carousel_settings']['autoplay_speed'],
-                        'rows' => $formatted_youtube_feed_template_meta['feed_settings']['carousel_settings']['rows'],
-                        'slides_to_show' => $formatted_youtube_feed_template_meta['feed_settings']['carousel_settings']['slides_to_show'],
-                        'slides_to_scroll' => $formatted_youtube_feed_template_meta['feed_settings']['carousel_settings']['slides_to_scroll'],
-                        'slider_navigation_type' => $formatted_youtube_feed_template_meta['feed_settings']['carousel_settings']['navigation'],
-                        'vertical' => $formatted_youtube_feed_template_meta['feed_settings']['carousel_settings']['vertical'],
-                    );
-                }
-
-                $dataAttrs[] = $layout_type === 'carousel'  ? 'data-slider_settings="'.esc_attr(json_encode($sliderData)).'"' : '';
-
-                $classes = array('wpsr-yt-feed-wrapper');
-                $classes[] = 'wpsr-yt-feed-'.esc_attr($youtube_feed_template_meta['feed_settings']['template']).'';
-                $classes[] = $layout_type === 'carousel' ? 'wpsr-youtube-slider-activate' : '';
-
-                $column_gaps = isset($youtube_feed_template_meta['feed_settings']['column_gaps']) ? $youtube_feed_template_meta['feed_settings']['column_gaps'] : 'default';
-
-                do_action('wpsocialreviews/youtube_template_wrapper_start');
-
-                $html .= '<div id="wpsr-yt-feed-'.esc_attr($templateId).'" class="'.implode(' ', $classes).'" '.implode(' ', $dataAttrs).'>';
-                $html .= '<div class="wpsr-container">';
-
-                if ((isset($formatted_youtube_feed_template_meta['feed_settings']['header_settings']) && $formatted_youtube_feed_template_meta['feed_settings']['header_settings']['display_header'] === 'true')) {
+                if (!empty($header)) {
                     $html .= self::loadView('feed-templates/youtube/header', array(
                         'header' => $header,
-                        'template_header_meta' => $formatted_youtube_feed_template_meta['feed_settings'],
+                        'template_header_meta' => $feed_settings,
                     ));
                 }
 
-                if (isset($formatted_youtube_feed_template_meta['feed_settings']['video_settings']) && $formatted_youtube_feed_template_meta['feed_settings']['video_settings']['play_mode'] === 'gallery') {
-                    $videoId = null;
-
-                    if (!empty($feeds[0]) && isset($feeds[0]['snippet']['resourceId'])) {
-                        $videoId = $feeds[0]['snippet']['resourceId']['videoId'];
-                    } elseif (!empty($feeds[0]) && isset($feeds[0]['video_statistics'])) {
-                        $videoId = $feeds[0]['video_statistics']['items'][0]['id'];
-                    }
-
-                    $html .= '<div class="wpsr-row">';
-                    $html .= '<div class="wpsr-col-12">';
-                    $html .= '<div class="wpsr-yt-video wpsr-yt-video-player-gallery">';
-                    $html .= '<iframe src="https://www.youtube.com/embed/' . esc_attr($videoId) . '?autoplay=0" frameborder="0" allowfullscreen></iframe>';
-                    $html .= '</div>';
-                    $html .= '</div>';
-                    $html .= '</div>';
-                }
-
-                if (($layout_type !== 'carousel' && $pagination_type === 'prev_next') && (isset($formatted_youtube_feed_template_meta['feed_settings']['video_settings']) && $formatted_youtube_feed_template_meta['feed_settings']['video_settings']['play_mode'] === 'gallery')) {
-                    $html .= apply_filters('wpsocialreviews/render_youtube_prev_next_pagination', $templateId, $paginate, $total, 'gallery');
-                }
-
-                $html .= '<div class="wpsr-row wpsr-yt-all-feed wpsr-column-gap-'.esc_attr($column_gaps).'">';
-
-                if (isset($formatted_youtube_feed_template_meta['dynamic']['error_message'])) {
-                    $html .= $formatted_youtube_feed_template_meta['dynamic']['error_message'];
-                }
-
-                $html .= self::loadView($file, array(
-                    'templateId'	=> $templateId,
-                    'feeds' 		=> $feeds,
-                    'template_meta' => $formatted_youtube_feed_template_meta['feed_settings'],
-                    'total' 		=> $total,
-                    'sinceId'		=> $sinceId,
-                    'maxId'			=> $maxId,
-                    'feed_info'		=> $feed_info
-                ));
-
-                $html .= '</div>'; // row end
-
-                if ($layout_type !== 'carousel' && $pagination_type === 'load_more') {
-                    $html .= '<div class="wpsr-row"><div class="wpsr-yt-load-more wpsr-load-more-default"
-                    id="wpsr-yt-load-more-btn-'.esc_attr($templateId).'"
-                    data-paginate="'.esc_attr($paginate).'"
-                    data-template-id="'.esc_attr($templateId).'"
-                    data-total="'.esc_attr($total).'">
-                    '.__('Load More', 'wpsocialreviews').'
-                    <div class="wpsr-load-icon-wrapper"><span></span></div>
-                </div></div>';
-                }
-
-                if (($layout_type !== 'carousel' && $pagination_type === 'prev_next') && (isset($formatted_youtube_feed_template_meta['feed_settings']['video_settings']) && $formatted_youtube_feed_template_meta['feed_settings']['video_settings']['play_mode'] !== 'gallery')) {
-                    $html .= apply_filters('wpsocialreviews/render_youtube_prev_next_pagination', $templateId, $paginate, $total, '');
-                }
-
-                $html .= '</div>';
-
-                $html .= '</div>';
-
-                do_action('wpsocialreviews/youtube_template_wrapper_end');
-            
-                return apply_filters('wpsocialreviews/rendered_youtube_template_html', $html, $feeds, $formatted_youtube_feed_template_meta['feed_settings']);
             }
-        }else{
-			$html = '<p>No template is available for this shortcode!!</p>';
-			return $html;
-		}
+
+            if (isset($feed_settings['video_settings']) && $feed_settings['video_settings']['play_mode'] === 'gallery') {
+                $videoId = null;
+
+                if (!empty($feeds[0]) && isset($feeds[0]['snippet']['resourceId'])) {
+                    $videoId = $feeds[0]['snippet']['resourceId']['videoId'];
+                } elseif (!empty($feeds[0]) && isset($feeds[0]['video_statistics'])) {
+                    $videoId = $feeds[0]['video_statistics']['items'][0]['id'];
+                }
+
+                $html .= '<div class="wpsr-row">';
+                $html .= '<div class="wpsr-col-12">';
+                $html .= '<div class="wpsr-yt-video wpsr-yt-video-player-gallery">';
+                $html .= '<iframe src="https://www.youtube.com/embed/' . esc_attr($videoId) . '?autoplay=0" frameborder="0" allowfullscreen></iframe>';
+                $html .= '</div>';
+                $html .= '</div>';
+                $html .= '</div>';
+            }
+
+            if (($layout_type !== 'carousel' && $pagination_type === 'prev_next') && (isset($feed_settings['video_settings']) && $feed_settings['video_settings']['play_mode'] === 'gallery')) {
+                $html .= apply_filters('wpsocialreviews/render_youtube_prev_next_pagination', $templateId, $paginate, $total, 'gallery');
+            }
+
+            $html .= '<div class="wpsr-row wpsr-yt-all-feed wpsr-column-gap-' . esc_attr($column_gaps) . '">';
+
+            //render feeds
+            $html .= self::loadView($file, array(
+                'templateId' => $templateId,
+                'feeds' => $feeds,
+                'template_meta' => $feed_settings,
+                'total' => $total,
+                'sinceId' => $sinceId,
+                'maxId' => $maxId,
+                'feed_info' => $feed_info
+            ));
+
+            $html .= '</div>'; // row end
+
+            //pagination
+            if ( count($feeds) > $paginate && $layout_type !== 'carousel' && $pagination_type === 'load_more') {
+                $html .= '<div class="wpsr-row"><div class="wpsr-yt-load-more wpsr-load-more-default"
+                id="wpsr-yt-load-more-btn-' . esc_attr($templateId) . '"
+                data-paginate="' . esc_attr($paginate) . '"
+                data-template-id="' . esc_attr($templateId) . '"
+                data-total="' . esc_attr($total) . '">
+                ' . __('Load More', 'wpsocialreviews') . '
+                <div class="wpsr-load-icon-wrapper"><span></span></div>
+            </div></div>';
+            }
+
+            if (($layout_type !== 'carousel' && $pagination_type === 'prev_next' && defined('WPSOCIALREVIEWS_PRO')) && (isset($feed_settings['video_settings']) && $feed_settings['video_settings']['play_mode'] !== 'gallery')) {
+                $html .= apply_filters('wpsocialreviews/render_youtube_prev_next_pagination', $templateId, $paginate, $total, '');
+            }
+
+            $html .= '</div>';
+
+            $html .= '</div>';
+
+            do_action('wpsocialreviews/youtube_template_wrapper_end');
+
+            return apply_filters('wpsocialreviews/rendered_youtube_template_html', $html, $feeds, $feed_settings);
+
+        } else {
+            $html = '<p>' . __('No template is available for this shortcode!!', 'wpsocialreviews') . '</p>';
+            return $html;
+        }
 
     }
 
-	public function renderTwitterTemplates($templateId)
+    public function renderInstagramTemplates($templateId)
     {
+        $feed_template_meta = get_post_meta($templateId, '_wpsr_instagram_template_config', true);
 
-		$twitter_feed_template_meta = get_post_meta($templateId, '_wpsr_twitter_template_config', true);
+        if ($feed_template_meta) {
 
-        if ($twitter_feed_template_meta) {
-            $settings = $twitter_feed_template_meta['feed_settings']['additional_settings'];
-            $twitter_feed = new TwitterFeed();
+            $obj = new InstagramFeed();
 
-            $response = $twitter_feed->apiConnectionResponse($settings['feed_type'], $settings['feed_count'], $twitter_feed_template_meta);
-            $twitter_feed_template_meta = $twitter_feed->formatTwitterConfig($twitter_feed_template_meta['feed_settings'], $response);
+            //get formatted data
+            $configs = isset($feed_template_meta['feed_settings']) ? $feed_template_meta['feed_settings'] : array();
+            $formatted_feed_template_meta = $obj->formatInstagramConfig($configs, array());
 
-            $html = '';
-            // load all feed templates
-            if (isset($twitter_feed_template_meta['feed_settings'])) {
-                $response = $twitter_feed->apiConnectionResponse($settings['feed_type'], $settings['feed_count'], $twitter_feed_template_meta);
-                $feeds  = isset($response['feed']) ? $response['feed'] : $response;
-                $header = isset($response['header']) ? $response['header'] : '';
+            //feed settings to simplify repetitive use
+            $feed_settings = isset($formatted_feed_template_meta['feed_settings']) ? $formatted_feed_template_meta['feed_settings'] : array();
 
-                $sinceId 	= 0;
-                $paginate   = intval($twitter_feed_template_meta['feed_settings']['pagination_settings']['paginate']);
-                $maxId		= ($sinceId + $paginate) - 1;
-                $total	 	= is_array($feeds) ? count($feeds) : 0;
+            //get dynamic response
+            // $apiSettings 	 = isset($feed_settings['source_settings']) ? $feed_settings['source_settings'] : array();
+            $response = $obj->templateApiHandler($feed_settings);
 
-                $pagination_settings = $twitter_feed_template_meta['feed_settings']['pagination_settings'];
-                $pagination_type = isset($pagination_settings) ? $pagination_settings['pagination_type'] : '';
+            //filter the feeds
+            $filterSettings = isset($feed_settings['filters']) ? $feed_settings['filters'] : array();
 
-                $layout_type = isset($twitter_feed_template_meta['feed_settings']['layout_type']) ? $twitter_feed_template_meta['feed_settings']['layout_type'] : 'standard';
+            $filterResponse = array();
+            if (isset($response['error_message'])) {
+                $filterResponse = $response;
+            } else {
+                $filterResponse = (new FeedFilters)->filterFeedResponse('instagram', $filterSettings, $response);
+            }
+//            echo '<pre>';
+//            var_dump($filterResponse);
+//            echo '</pre>';
 
-                if ($layout_type === 'carousel' || $pagination_type === 'none') {
-                    $sinceId 	= 0;
-                    $maxId		= is_array($feeds) ? count($feeds) : 0;
-                }
+            //template mapping
+            $templateMapping = apply_filters(
+                'wpsocialreviews/add_instagram_template',
+                [
+                    'template1' => 'feed-templates/instagram/template1',
+                    'template2' => 'feed-templates/instagram/template2',
+                ]
+            );
+            $template = isset($feed_settings['template']) ? $feed_settings['template'] : '';
 
-                if (isset($feeds['error_message'])) {
-                    $html .= $feeds['error_message'];
-                } else {
-                    $sliderData = array();
-                    if ($layout_type === 'carousel') {
-                        $sliderData = array(
-                            'autoplay' => $twitter_feed_template_meta['feed_settings']['carousel_settings']['autoplay'],
-                            'autoplay_speed' => $twitter_feed_template_meta['feed_settings']['carousel_settings']['autoplay_speed'],
-                            'slides_to_show' => $twitter_feed_template_meta['feed_settings']['carousel_settings']['slides_to_show'],
-                            'slides_to_scroll' => $twitter_feed_template_meta['feed_settings']['carousel_settings']['slides_to_scroll'],
-                            'slider_navigation_type' => $twitter_feed_template_meta['feed_settings']['carousel_settings']['navigation'],
-                        );
-                    }
-                    $row = $layout_type === 'masonry' ? 'wpsr-row' : '';
+            if (!isset($templateMapping[$template])) {
+                return '<p>' . __('No Templates found!! Please save and try again', 'wpsocialreviews') . '</p>';
+            }
+            if (isset($filterResponse['error_message'])) {
+                return '<p>' . __($filterResponse['error_message'], 'wpsocialreviews') . '</p>';
+            }
+            $file = $templateMapping[$template];
 
-                    $classes = array();
-                    $classes[] = $layout_type ? 'wpsr-twitter-'.$layout_type : '';
-                    $classes[] = $layout_type !== 'standard' ? 'wpsr-container' : 'wpsr-twitter-tweets-wrapper';
+            //carousel 
+            $layout_type = isset($feed_settings['layout_type']) ? $feed_settings['layout_type'] : 'grid';
+            $dataAttrs = array();
+            $sliderData = array();
+            if ($layout_type === 'carousel') {
+                $sliderData = array(
+                    'autoplay' => $feed_settings['carousel_settings']['autoplay'],
+                    'autoplay_speed' => $feed_settings['carousel_settings']['autoplay_speed'],
+                    'slides_to_show' => $feed_settings['carousel_settings']['slides_to_show'],
+                    'slides_to_scroll' => $feed_settings['carousel_settings']['slides_to_scroll'],
+                    'slider_navigation_type' => $feed_settings['carousel_settings']['navigation'],
+                );
+            }
+            $dataAttrs[] = $layout_type === 'carousel' ? 'data-slider_settings="' . esc_attr(json_encode($sliderData)) . '"' : '';
 
-                    $classes[] = (isset($twitter_feed_template_meta['feed_settings']['advance_settings']) && $twitter_feed_template_meta['feed_settings']['advance_settings']['show_twitter_card'] === 'true') && defined('WPSOCIALREVIEWS_PRO') ? 'wpsr-twitter-card-wrapper' : '';
-                    
-                    $dataAttrs = array();
-                    $dataAttrs[] = isset($twitter_feed_template_meta['feed_settings']['column_number']) && $layout_type === 'masonry' ? 'data-column="'.$twitter_feed_template_meta['feed_settings']['column_number'].'"' : '';
-                    $dataAttrs[] = $layout_type === 'carousel'  ? 'data-slider_settings="'.esc_attr(json_encode($sliderData)).'"' : '';
+            // wrapper classes
+            $classes = array('wpsr-ig-feed-wrapper');
+            $classes[] = 'wpsr-ig-feed-' . esc_attr($template) . '';
+            $classes[] = $layout_type === 'carousel' ? 'wpsr-instagram-slider-activate' : '';
+            $classes[] = $layout_type === 'masonry' ? 'wpsr-instagram-masonry-activate' : '';
+            $column_gaps = isset($feed_settings['column_gaps']) ? $feed_settings['column_gaps'] : 'default';
 
+            //header and feeds
+            $connected_ids = get_option('wpsr_instagram_configs', array());
+            $connected_ids = isset($connected_ids['connected_accounts']) ? $connected_ids['connected_accounts'] : array();
+            $connected_ids = json_decode(json_encode($connected_ids), true);
+            $connectedId = isset($feed_settings['header_settings']['account_to_show']) ? $feed_settings['header_settings']['account_to_show'] : null;
+            $connectedIdDetails = isset($connected_ids[$connectedId]) ? $connected_ids[$connectedId] : null;
 
-                    $html .= '<div id="wpsr-twitter-tweet-'.esc_attr($templateId).'" class="'.implode(' ', $classes).'" '.implode(' ', $dataAttrs).'>';
+            $feeds = $filterResponse['items'];
 
-                    if ((isset($twitter_feed_template_meta['feed_settings']['header_settings']) && $twitter_feed_template_meta['feed_settings']['header_settings']['show_header'] === 'true') && defined('WPSOCIALREVIEWS_PRO')) {
-                        $html .= self::loadView('feed-templates/twitter/header', array(
-                            'header' => $header,
-                            'template_meta' => $twitter_feed_template_meta['feed_settings']
-                        ));
-                    }
-
-                    $html .= '<div class="wpsr-twitter-all-tweets '.$row.'">';
-
-                    $template = 'template1';
-
-                    $template = apply_filters('wpsocialreviews/add_twitter_template', $template, $layout_type);
-
-                    $html .= self::loadView('feed-templates/twitter/'.$template.'', array(
-                                'feeds' => $feeds,
-                                'templateId'	=> $templateId,
-                                'template_meta' => $twitter_feed_template_meta['feed_settings'],
-                                'paginate' => $paginate,
-                                'total' => $total,
-                                'sinceId'	=> $sinceId,
-                                'maxId'	=> $maxId,
-                            ));
-
-                    $html .= '</div>';
-
-                    if ($layout_type !== 'carousel' && $pagination_type === 'load_more') {
-                        $html .= '<div class="wpsr-twitter-loadmore wpsr-load-more-default" id="wpsr-twitter-load-more-btn'.esc_attr($templateId).'" data-template-id="'.esc_attr($templateId).'" data-template-type="'.esc_attr($layout_type).'" data-total="'.esc_attr($total).'" data-paginate="'.esc_attr($paginate).'" >'.__('Load More', 'wpsocialreviews').'<div class="wpsr-load-icon-wrapper"><span></span></div></div>';
-                    }
-
-                    $html .= '</div>';
-                }
+            //pagination settings
+            $sinceId = 0;
+            $paginate = isset($feed_settings['pagination_settings']) ? intval($feed_settings['pagination_settings']['paginate']) : 6;
+            $maxId = ($sinceId + $paginate) - 1;
+            $total = count($feeds);
+            $pagination_type = isset($feed_settings['pagination_settings']) ? $feed_settings['pagination_settings']['pagination_type'] : 'none';
+            if ($layout_type === 'carousel' || $pagination_type === 'none') {
+                $sinceId = 0;
+                $maxId = count($feeds);
             }
 
+            $popupSettings = isset($feed_settings['popup_settings']) ? $feed_settings['popup_settings'] : array();
+            $headerSettings = isset($feed_settings['header_settings']) ? $feed_settings['header_settings'] : array();
+
+            //set all data, settings for popup
+            $additionalSettings = array(
+                'assets_url' => WPSOCIALREVIEWS_URL . 'assets',
+                'connected_id' => $connectedIdDetails['user_avatar'],
+                'header_settings' => $headerSettings
+            );
+
+            $this->feedJson = json_encode($feeds);
+            $this->popupSettings = json_encode($popupSettings);
+            $this->additionalSettings = json_encode($additionalSettings);
+            $this->uniqueId = $templateId;
+
+            if (isset($feed_settings['post_settings']['display_mode'])) {
+                add_action('wp_footer', array($this, 'igPopupMetaSettings'));
+            }
+
+            // render html
+            $html = '';
+            $html .= '<div id="wpsr-ig-feed-' . esc_attr($templateId) . '" class="' . implode(' ', $classes) . '" ' . implode(' ', $dataAttrs) . '  data-column="' . esc_attr($feed_settings['column_number']) . '">';
+            $html .= '<div class="wpsr-container">';
+
+            //render header
+            if ((isset($feed_settings['header_settings']) && $feed_settings['header_settings']['display_header'] === 'true')) {
+
+                if (!empty($connectedIdDetails)) {
+                    $html .= self::loadView('feed-templates/instagram/header', array(
+                        'connected_id_details' => $connectedIdDetails,
+                        'header' => $filterResponse['header'],
+                        'header_settings' => $feed_settings['header_settings'],
+                        'follow_button_settings' => $feed_settings['follow_button_settings'],
+                        'column_gaps' => $column_gaps
+                    ));
+                }
+
+            }
+
+            $html .= '<div class="wpsr-row wpsr-ig-all-feed wpsr-column-gap-' . esc_attr($column_gaps) . '"">';
+
+            //render feeds
+            $html .= self::loadView($file, array(
+                'templateId' => $templateId,
+                'feeds' => $feeds,
+                'template_meta' => $feed_settings,
+                'sinceId' => $sinceId,
+                'maxId' => $maxId,
+            ));
+
+            $html .= '</div>';
+
+            $mt_30 = $column_gaps === 'no_gap' ? 'wpsr-mt-20' : '';
+            $html .= '<div class="wpsr-ig-footer wpsr-row ' . esc_attr($mt_30) . '">';
+
+            //pagination
+            if ( count($feeds) > $paginate && $layout_type !== 'carousel' && $pagination_type === 'load_more' && defined('WPSOCIALREVIEWS_PRO')) {
+                $html .= '<div class="wpsr-ig-load-more wpsr-load-more-default"
+                    id="wpsr-ig-load-more-btn-' . esc_attr($templateId) . '"
+                    data-paginate="' . esc_attr($paginate) . '"
+                    data-template-id="' . esc_attr($templateId) . '"
+                    data-template-type="' . esc_attr($layout_type) . '"
+                    data-total="' . esc_attr($total) . '">
+                    ' . __('Load More', 'wpsocialreviews') . '
+                <div class="wpsr-load-icon-wrapper"><span></span></div>
+                </div>';
+            }
+
+            if (!empty($connectedIdDetails) && isset($feed_settings['follow_button_settings']['follow_button_position']) && $feed_settings['follow_button_settings']['follow_button_position'] !== 'header') {
+                $html .= self::loadView('feed-templates/instagram/footer', array(
+                    'connected_id_details' => $connectedIdDetails,
+                    'follow_button_settings' => $feed_settings['follow_button_settings']
+                ));
+            }
+
+            $html .= '</div>';
+
+            $html .= '</div>';
+            $html .= '</div>';
+
+            return apply_filters('wpsocialreviews/rendered_instagram_template_html', $html, $feeds, $feed_settings);
+
+        } else {
+            $html = '<p>' . __('No template is available for this shortcode!!', 'wpsocialreviews') . '</p>';
             return $html;
-        }else{
-			$html = '<p>No template is available for this shortcode!!</p>';
-			return $html;
-		}
+        }
+    }
 
-	}
+    public function igPopupMetaSettings()
+    {
+        ?>
+        <script type="text/javascript">
 
-	/**
-	 *  Load template file
-	 *
-	 * @param $fileName
-	 * @param $data
-	 *
-	 * @return string
-	 */
-	public static function loadView($fileName, $data)
-	{
-		// normalize the filename
-		$fileName = str_replace(array('../', './'), '', $fileName);
+            if (!window.InstagramFrontEndJson) {
+                window.InstagramFrontEndJson = {};
+            }
+            if (!window.InstagramPopupSettings) {
+                window.InstagramPopupSettings = {};
+            }
+            if (!window.InstagramAdditionalSettings) {
+                window.InstagramAdditionalSettings = {};
+            }
 
-		$basePath = apply_filters(
-			'wpsocialreviews/reviews_template_base_path',
-			WPSOCIALREVIEWS_DIR . 'includes/views/',
-			$fileName,
-			$data
-		);
+            window.InstagramFrontEndJson["<?= $this->uniqueId ?>"] = <?= $this->feedJson ?>;
+            window.InstagramPopupSettings["<?= $this->uniqueId ?>"] = <?= $this->popupSettings ?>;
+            window.InstagramAdditionalSettings["<?= $this->uniqueId ?>"] = <?= $this->additionalSettings ?>;
 
-		$filePath = $basePath . $fileName . '.php';
-		extract($data);
-		ob_start();
-		include $filePath;
-		return ob_get_clean();
-	}
+        </script>
+        <?php
+    }
+
+    public function renderTwitterTemplates($templateId)
+    {
+
+        $feed_template_meta = get_post_meta($templateId, '_wpsr_twitter_template_config', true);
+
+        if ($feed_template_meta) {
+
+            $obj = new TwitterFeed();
+
+            //get formatted data
+            $configs = isset($feed_template_meta['feed_settings']) ? $feed_template_meta['feed_settings'] : array();
+            $formatted_feed_template_meta = $obj->formatTwitterConfig($configs, array());
+
+            //feed settings to simplify repetitive use
+            $feed_settings = isset($formatted_feed_template_meta['feed_settings']) ? $formatted_feed_template_meta['feed_settings'] : array();
+
+            //get dynamic response
+            $apiSettings = isset($feed_settings['additional_settings']) ? $feed_settings['additional_settings'] : array();
+            $response = $obj->apiConnectionResponse($apiSettings['feed_type'], $apiSettings['feed_count'], $formatted_feed_template_meta);
+
+            //filter the feeds
+            $filterSettings = isset($feed_settings['filters']) ? $feed_settings['filters'] : array();
+
+            $filterResponse = array();
+            if (isset($response['error_message'])) {
+                $filterResponse = $response;
+            } else {
+                $filterResponse = (new FeedFilters)->filterFeedResponse('twitter', $filterSettings, $response);
+            }
+
+            //header and feeds 
+            $feeds = isset($filterResponse['feed']) ? $filterResponse['feed'] : $filterResponse;
+            $header = isset($filterResponse['header']) ? $filterResponse['header'] : $filterResponse;
+
+            //pagination settings
+            $sinceId = 0;
+            $paginate = intval($feed_settings['pagination_settings']['paginate']);
+            $maxId = ($sinceId + $paginate) - 1;
+            $total = is_array($feeds) ? count($feeds) : 0;
+            $pagination_type = isset($feed_settings['pagination_settings']['pagination_type']) ? $feed_settings['pagination_settings']['pagination_type'] : 'none';
+            $column_gaps = isset($feed_settings['column_gaps']) ? $feed_settings['column_gaps'] : 'default';
+
+            $layout_type = isset($feed_settings['layout_type']) ? $feed_settings['layout_type'] : 'standard';
+            if ($layout_type === 'carousel' || $pagination_type === 'none') {
+                $sinceId = 0;
+                $maxId = is_array($feeds) ? count($feeds) : 0;
+            }
+
+            //carousel 
+            $sliderData = array();
+            if ($layout_type === 'carousel') {
+                $sliderData = array(
+                    'autoplay' => $feed_settings['carousel_settings']['autoplay'],
+                    'autoplay_speed' => $feed_settings['carousel_settings']['autoplay_speed'],
+                    'slides_to_show' => $feed_settings['carousel_settings']['slides_to_show'],
+                    'slides_to_scroll' => $feed_settings['carousel_settings']['slides_to_scroll'],
+                    'slider_navigation_type' => $feed_settings['carousel_settings']['navigation'],
+                );
+            }
+            $row = $layout_type === 'masonry' ? 'wpsr-row' : '';
+
+            // wrapper classes
+            $classes = array();
+            $classes[] = $layout_type ? 'wpsr-twitter-' . $layout_type : '';
+            $classes[] = $layout_type !== 'standard' ? 'wpsr-container' : 'wpsr-twitter-tweets-wrapper';
+            $classes[] = $pagination_type === 'infinite' ? 'wpsr-twitter-infinite-scroll-active' : '';
+
+            $classes[] = (isset($feed_settings['advance_settings']) && $feed_settings['advance_settings']['show_twitter_card'] === 'true') && defined('WPSOCIALREVIEWS_PRO') ? 'wpsr-twitter-card-wrapper' : '';
+
+            $dataAttrs = array();
+            $dataAttrs[] = isset($feed_settings['column_number']) && $layout_type === 'masonry' ? 'data-column="' . $feed_settings['column_number'] . '"' : '';
+            $dataAttrs[] = $layout_type === 'carousel' ? 'data-slider_settings="' . esc_attr(json_encode($sliderData)) . '"' : '';
+
+
+            // render html
+            $html = '';
+            $html .= '<div id="wpsr-twitter-tweet-' . esc_attr($templateId) . '" class="' . implode(' ', $classes) . '" ' . implode(' ', $dataAttrs) . '>';
+
+            //render header
+            if ((isset($feed_settings['header_settings']) && $feed_settings['header_settings']['show_header'] === 'true') && defined('WPSOCIALREVIEWS_PRO')) {
+                $html .= self::loadView('feed-templates/twitter/header', array(
+                    'header' => $header,
+                    'template_meta' => $feed_settings
+                ));
+            }
+
+            $html .= '<div class="wpsr-twitter-all-tweets ' . $row . ' wpsr-column-gap-' . esc_attr($column_gaps) . '">';
+
+            $template = 'template1';
+
+            $template = apply_filters('wpsocialreviews/add_twitter_template', $template, $layout_type);
+
+            //render feeds
+            $html .= self::loadView('feed-templates/twitter/' . $template . '', array(
+                'feeds' => $feeds,
+                'templateId' => $templateId,
+                'template_meta' => $feed_settings,
+                'paginate' => $paginate,
+                'total' => $total,
+                'sinceId' => $sinceId,
+                'maxId' => $maxId,
+            ));
+
+            $html .= '</div>';
+
+            // var_dump($pagination_type);
+            // die();
+
+            //render pagination
+            if ( count($feeds) > $paginate && $layout_type !== 'carousel' && $pagination_type !== 'none') {
+                $html .= '<div class="wpsr-twitter-loadmore wpsr-load-more-default" id="wpsr-twitter-load-more-btn' . esc_attr($templateId) . '" data-template-id="' . esc_attr($templateId) . '" data-template-type="' . esc_attr($layout_type) . '" data-total="' . esc_attr($total) . '" data-paginate="' . esc_attr($paginate) . '" >' . __('Load More', 'wpsocialreviews') . '<div class="wpsr-load-icon-wrapper"><span></span></div></div>';
+            }
+
+            $html .= '</div>';
+
+            return $html;
+        } else {
+            $html = '<p>' . __('No template is available for this shortcode!!', 'wpsocialreviews') . '</p>';
+            return $html;
+        }
+
+    }
+
+    /**
+     *  Load template file
+     *
+     * @param $fileName
+     * @param $data
+     *
+     * @return string
+     */
+    public static function loadView($fileName, $data)
+    {
+        // normalize the filename
+        $fileName = str_replace(array('../', './'), '', $fileName);
+
+        $basePath = apply_filters(
+            'wpsocialreviews/reviews_template_base_path',
+            WPSOCIALREVIEWS_DIR . 'includes/views/',
+            $fileName,
+            $data
+        );
+
+        $filePath = $basePath . $fileName . '.php';
+        extract($data);
+        ob_start();
+        include $filePath;
+        return ob_get_clean();
+    }
 
 }

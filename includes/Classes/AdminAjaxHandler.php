@@ -5,6 +5,7 @@ namespace WPSocialReviews\Classes;
 use WPSocialReviews\Classes\Helper;
 use WPSocialReviews\Classes\Models\Templates;
 use WPSocialReviews\Classes\Reviews\GoogleBusiness;
+
 // use WPSocialReviews\Classes\Reviews\GoogleReview;
 use WPSocialReviews\Classes\Models\ReviewsModel;
 
@@ -41,43 +42,42 @@ class AdminAjaxHandler
         $validRoutes = array(
 
             //api verification related routes
-            'save_api_settings'    => 'handleCredentialSave',
-            'get_api_key'          => 'getCredentials',
+            'save_api_settings' => 'handleCredentialSave',
+            'get_api_key' => 'getCredentials',
             'clear_verification_credentials' => 'clearVerificationCredentials',
 
-            'add_new_template'     => 'addNewTemplate',
-            'get_template_reviews' => 'getTemplateReviews',
+            'add_new_template' => 'addNewTemplate',
 
-            'get_valid_platforms'  => 'getValidPlatforms',
+            'get_valid_platforms' => 'getValidPlatforms',
 
-            'save_template_meta'   => 'saveTemplateMeta',
-            'get_template_meta'    => 'getTemplateMeta',
+            'save_template_meta' => 'saveTemplateMeta',
+            'get_template_meta' => 'getTemplateMeta',
 
-            'get_all_template'     => 'getAllTemplate',
-            'delete_template'      => 'deleteTemplate',
-            'duplicate_template'   => 'duplicateTemplate',
+            'get_all_template' => 'getAllTemplate',
+            'delete_template' => 'deleteTemplate',
+            'duplicate_template' => 'duplicateTemplate',
 
-            'save_template_title'  => 'saveTemplateTitle',
-            
+            'save_template_title' => 'saveTemplateTitle',
+
             'get_user_data' => 'getUserData',
 
-            'get_template_filtered_reviews' => 'getFilteredReviews',
+            'get_update_template_meta_and_reviews' => 'getUpdateTemplateMetaAndReviews',
 
             //custom review
-            'get_all_reviews'       => 'getAllReviews',
-            'save_custom_review'    => 'saveCustomReview',
-            'wpsr_upload_image'     => 'handleFileUpload',
-            'get_review_by_id'      => 'getReviewById',
-            'update_review'         => 'updateReview',
-            'delete_review'         => 'deleteReview',
-            'duplicate_review'      => 'duplicateReview',
+            'get_all_reviews' => 'getAllReviews',
+            'save_custom_review' => 'saveCustomReview',
+            'wpsr_upload_image' => 'handleFileUpload',
+            'get_review_by_id' => 'getReviewById',
+            'update_review' => 'updateReview',
+            'delete_review' => 'deleteReview',
+            'duplicate_review' => 'duplicateReview',
 
             //advance settings
-            'get_advance_settings'  => 'getAdvanceSettings',
+            'get_advance_settings' => 'getAdvanceSettings',
             'save_advance_settings' => 'saveAdvanceSettings',
-            
+
         );
-        
+
         if (isset($validRoutes[$route])) {
             do_action('wpsocialreviews/doing_ajax_action_' . $route);
             return $this->{$validRoutes[$route]}();
@@ -98,11 +98,11 @@ class AdminAjaxHandler
         $platforms = apply_filters('wpsocialreviews/available_valid_platforms', []);
         //add custom with platforms if custom reviews exists
         $isCustomReviewsExists = ReviewsModel::isCustomFound();
-        if($isCustomReviewsExists){
-            $platforms['custom'] = __('Custom','wpsocialreviews');
+        if ($isCustomReviewsExists) {
+            $platforms['custom'] = __('Custom', 'wpsocialreviews');
         }
         Helper::sendSuccess([
-            'message'   => 'success',
+            'message' => 'success',
             'platforms' => $platforms
         ]);
     }
@@ -122,10 +122,10 @@ class AdminAjaxHandler
         $platform = $platform == 'google_my_business' ? 'google' : $platform;
 
         $templateData = array(
-            'post_title'            => $platform . ' template',
-            'post_content'          => 'empty_' . $platform,
-            'post_type'             => PostType::$CPTName,
-            'post_status'           => 'publish'
+            'post_title' => $platform . ' template',
+            'post_content' => 'empty_' . $platform,
+            'post_type' => PostType::$CPTName,
+            'post_status' => 'publish'
         );
 
         $templateId = wp_insert_post($templateData);
@@ -133,7 +133,7 @@ class AdminAjaxHandler
         do_action('wpsocialreviews/before_create_template', $platform, $templateData);
 
         wp_update_post([
-            'ID'         => $templateId,
+            'ID' => $templateId,
             'post_title' => $platform . ' template' . ' (#' . $templateId . ')'
         ]);
 
@@ -146,9 +146,83 @@ class AdminAjaxHandler
         do_action('wpsocialreviews/after_create_template', $templateId, $platform, $templateData);
 
         wp_send_json_success(array(
-            'message'     => __('Template Successfully created', 'wpsocialreviews'),
+            'message' => __('Template Successfully created', 'wpsocialreviews'),
             'template_id' => $templateId
         ), 200);
+    }
+
+    public function getUpdateTemplateMetaAndReviews()
+    {
+        $args = json_decode(wp_unslash($_REQUEST['template_meta']));
+        $args = json_decode(json_encode($args), true);
+        $templateId = intval($_REQUEST['template_id']);
+
+        $templateDetails = get_post($templateId);
+        $reviewsData = $this->collectReviewsAndBusinessInfo($args);
+
+        Helper::sendSuccess([
+            'message' => 'success',
+            'template_id' => $templateId,
+            'filtered_reviews' => $reviewsData['filtered_reviews'],
+            'all_reviews' => $reviewsData['all_reviews'],
+            'shop_details' => $reviewsData['business_info'],
+            'template_details' => $templateDetails,
+            'template_meta' => $args
+        ]);
+    }
+
+    public function collectReviewsAndBusinessInfo($settings = array())
+    {
+        $platforms = isset($settings['platform']) ? $settings['platform'] : array();
+        $activePlatforms = apply_filters('wpsocialreviews/available_valid_platforms', []);
+        if (empty($platforms)) {
+            $platforms = array();
+        }
+        $validTemplatePlatforms = array_intersect($platforms, array_keys($activePlatforms));
+
+        //add custom with platforms if custom reviews exists
+        $isCustomReviewsExists = ReviewsModel::isCustomFound();
+        if ($isCustomReviewsExists && in_array("custom", $platforms)) {
+            $index = array_search('custom', $platforms);
+            $validTemplatePlatforms[$index] = 'custom';
+        }
+
+        $filtered_reviews = array();
+        $all_reviews = array();
+        $business_info = array();
+
+        if (!empty($validTemplatePlatforms)) {
+            $key = array_keys($validTemplatePlatforms)[0];
+
+            $filtered_reviews = ReviewsModel::getFilteredReviewsByPlatforms($validTemplatePlatforms, $settings);
+
+            $businessInfo = array();
+            if (isset($validTemplatePlatforms[$key])) {
+                $businessInfo = get_option('social_review_' . $validTemplatePlatforms[$key] . '_business_info');
+            }
+
+            $multi_business_info = Helper::getMultiBusinessInfo($validTemplatePlatforms);
+            $business_info = sizeof($validTemplatePlatforms) > 1 ? $multi_business_info : $businessInfo;
+            $all_reviews = $this->getReviewsByPlatforms($validTemplatePlatforms);
+        }
+
+        $data = array(
+            'filtered_reviews' => $filtered_reviews,
+            'all_reviews' => $all_reviews,
+            'business_info' => $business_info
+        );
+
+        return $data;
+    }
+
+    public function getReviewsByPlatforms($platforms)
+    {
+        $reviews = wpSocialReviewsDB()
+            ->table('wpsr_reviews')
+            ->whereIn('platform_name', $platforms)
+            ->get();
+
+        return $reviews;
     }
 
     /**
@@ -162,7 +236,7 @@ class AdminAjaxHandler
     public function handleCredentialSave()
     {
         $platform = sanitize_text_field($_REQUEST['platform']);
-        delete_option('social_review_'.$platform.'_business_info');
+        delete_option('social_review_' . $platform . '_business_info');
         do_action('wpsocialreviews/verify_review_credential_' . $platform);
     }
 
@@ -176,109 +250,41 @@ class AdminAjaxHandler
      **/
     public function getCredentials()
     {
-        $platform       = sanitize_text_field($_REQUEST['platform']);
-        $credential     = apply_filters('wpsocialreviews/api_credential_' . $platform, []);
-        $businessInfo   = apply_filters('wpsocialreviews/business_info_' . $platform, [
-            'name'           => '',
-            'url'            => '',
-            'address'        => '',
+        $platform = sanitize_text_field($_REQUEST['platform']);
+        $credential = apply_filters('wpsocialreviews/api_credential_' . $platform, []);
+        $businessInfo = apply_filters('wpsocialreviews/business_info_' . $platform, [
+            'name' => '',
+            'url' => '',
+            'address' => '',
             'average_rating' => '',
-            'total_rating'   => '',
-            'phone'          => '',
-            'platform_name'  => '',
-            'status'         => false
+            'total_rating' => '',
+            'phone' => '',
+            'platform_name' => '',
+            'status' => false
         ]);
 
-	    $additionalInfo     = apply_filters('wpsocialreviews/additional_info_' . $platform, []);
+        $additionalInfo = apply_filters('wpsocialreviews/additional_info_' . $platform, []);
 
-	    wp_send_json_success([
-            'credential'    => $credential,
+        wp_send_json_success([
+            'credential' => $credential,
             'business_info' => $businessInfo,
             'additional_info' => $additionalInfo,
             //'advance_additional_info' =>  get_option('google_my_business_advance_settings',false)
         ], 200);
     }
 
-	/**
-	 *
-	 * Remove api key and place id from wp options table
-	 *
-	 * @throws /Exception
-	 * @since 1.2.1
-	 *
-	 **/
-    public function clearVerificationCredentials()
-    {
-	    $platform = sanitize_text_field($_REQUEST['platform']);
-	    do_action('wpsocialreviews/clear_review_credential_' . $platform);
-    }
-
     /**
      *
-     * Get template reviews
+     * Remove api key and place id from wp options table
      *
      * @throws /Exception
-     * @since 1.0.0
+     * @since 1.2.1
      *
      **/
-    public function getTemplateReviews()
+    public function clearVerificationCredentials()
     {
-        $platforms = (array)ArrayHelper::get($_REQUEST, 'platform');
-        $activePlatforms = apply_filters('wpsocialreviews/available_valid_platforms', []);
-        $validTemplatePlatforms = array_intersect($platforms, array_keys($activePlatforms));
-
-        //add custom with platforms if custom reviews exists
-        $isCustomReviewsExists = ReviewsModel::isCustomFound();
-        if($isCustomReviewsExists && in_array("custom", $platforms)){
-            $validTemplatePlatforms[count($validTemplatePlatforms)] = 'custom';
-        }
-
-        if (!$validTemplatePlatforms) {
-            wp_send_json_success([
-                'reviews' => [],
-                'new'     => $validTemplatePlatforms
-            ], 200);
-        }
-
-        $reviews = ReviewsModel::getReviewsByPlatforms($validTemplatePlatforms);
-
-        wp_send_json_success([
-            'reviews' => $reviews,
-            'new'     => $validTemplatePlatforms
-        ], 200);
-    }
-
-    public function getFilteredReviews()
-    {
-        $platforms = (array)ArrayHelper::get($_REQUEST, 'platform');
-        $activePlatforms = apply_filters('wpsocialreviews/available_valid_platforms', []);
-        $validTemplatePlatforms = array_intersect($platforms, array_keys($activePlatforms));
-
-        //add custom with platforms if custom reviews exists
-        $isCustomReviewsExists = ReviewsModel::isCustomFound();
-        if ($isCustomReviewsExists && in_array("custom", $platforms)) {
-            $index = array_search('custom', $platforms);
-            $validTemplatePlatforms[$index] = 'custom';
-        }
-
-        if( !empty($validTemplatePlatforms) ) {
-           
-            $queryFilters = wp_unslash($_REQUEST['filterOptions']);
-            $reviews = ReviewsModel::getFilteredReviewsByPlatforms($validTemplatePlatforms, $queryFilters);
-
-            $businessInfo = get_option('social_review_' . $validTemplatePlatforms[0] . '_business_info');
-
-            $multi_business_info = Helper::getMultiBusinessInfo($validTemplatePlatforms);
-
-            $business_info = sizeof($validTemplatePlatforms) > 1 ? $multi_business_info : $businessInfo;
-        }
-        wp_send_json_success([
-            'platforms' => isset($validTemplatePlatforms) ? $validTemplatePlatforms : '',
-            'queryFilters'  => isset($queryFilters) ? $queryFilters : '',
-            'filtered_reviews' => !empty($reviews) ? $reviews['filtered'] : '',
-            'rating_reviews' => !empty($reviews) ? $reviews['byRating'] : '',
-            'business_info'  => !empty($business_info) ? $business_info : ''
-        ], 200);
+        $platform = sanitize_text_field($_REQUEST['platform']);
+        do_action('wpsocialreviews/clear_review_credential_' . $platform);
     }
 
     /**
@@ -291,9 +297,10 @@ class AdminAjaxHandler
      **/
     public function saveTemplateMeta()
     {
-        $templateMetaData = wp_unslash($_REQUEST['template_meta']);
+        $args = json_decode(wp_unslash($_REQUEST['template_meta']));
+        $args = json_decode(json_encode($args), true);
         $templateId = intval($_REQUEST['template_id']);
-        self::updateTemplateMeta($templateId, $templateMetaData);
+        self::updateTemplateMeta($templateId, $args);
     }
 
     /**
@@ -312,8 +319,8 @@ class AdminAjaxHandler
         update_post_meta($templateId, '_wpsr_template_config', $templateMetaData);
         $templateConfig = get_post_meta($templateId, '_wpsr_template_config', true);
         Helper::sendSuccess([
-            'message'       => 'success',
-            'template_id'   => $templateId,
+            'message' => 'success',
+            'template_id' => $templateId,
             'template_meta' => $templateConfig,
         ]);
     }
@@ -329,13 +336,22 @@ class AdminAjaxHandler
     public function getTemplateMeta()
     {
         $templateId = intval($_REQUEST['template_id']);
-        $templateConfig = get_post_meta($templateId, '_wpsr_template_config', true);
         $templateDetails = get_post($templateId);
+        $templateConfig = get_post_meta($templateId, '_wpsr_template_config', true);
+
+        $settings = $templateConfig ? $templateConfig : array();
+        $formattedConfig = ReviewsModel::formattedTemplateMeta($settings);
+
+        $reviewsData = $this->collectReviewsAndBusinessInfo($formattedConfig);
+
         Helper::sendSuccess([
-            'message'          => 'success',
-            'template_id'      => $templateId,
-            'template_meta'    => $templateConfig,
-            'template_details' => $templateDetails
+            'message' => 'success',
+            'template_id' => $templateId,
+            'filtered_reviews' => $reviewsData['filtered_reviews'],
+            'all_reviews' => $reviewsData['all_reviews'],
+            'shop_details' => $reviewsData['business_info'],
+            'template_details' => $templateDetails,
+            'template_meta' => $formattedConfig
         ]);
     }
 
@@ -354,7 +370,7 @@ class AdminAjaxHandler
         $pageNumber = absint($_REQUEST['page_number']);
         $args = array(
             'posts_per_page' => $perPage,
-            'offset'         => $perPage * ($pageNumber - 1)
+            'offset' => $perPage * ($pageNumber - 1)
         );
 
         apply_filters('wpsocialreviews/get_all_template_args', $args);
@@ -364,9 +380,9 @@ class AdminAjaxHandler
             $args['s'] = $searchString;
         }
 
-        $allData = Templates::getTemplates($args, $with = array('platform_name') );
+        $allData = Templates::getTemplates($args, $with = array('platform_name'));
         Helper::sendSuccess([
-            'message'         => 'success',
+            'message' => 'success',
             'allTemplateData' => $allData,
         ]);
     }
@@ -386,7 +402,7 @@ class AdminAjaxHandler
         Templates::deleteTemplate($templateId);
         do_action('wpsocialreviews/after_template_delete', $templateId);
         Helper::sendSuccess([
-            'message' => 'success',
+            'message' => __('Template deleted successfully', 'wpsocialreviews'),
         ]);
     }
 
@@ -410,9 +426,9 @@ class AdminAjaxHandler
         if ($res) {
             Helper::sendSuccess([
                 'message' => 'success',
-                'title'   => $templateTitle,
-                'id'      => $templateId,
-                'result'  => $res
+                'title' => $templateTitle,
+                'id' => $templateId,
+                'result' => $res
             ]);
         } else {
             wp_send_json_error(array(
@@ -425,8 +441,8 @@ class AdminAjaxHandler
     {
         $templateId = absint($_POST['template_id']);
         $oldTemplate = Templates::getTemplate($templateId);
-	    $oldTemplate['post_title'] = '(Duplicate) ' . $oldTemplate['post_title'];
-	    $oldTemplate = apply_filters('wpsocialreviews/template_duplicate', $oldTemplate);
+        $oldTemplate['post_title'] = '(Duplicate) ' . $oldTemplate['post_title'];
+        $oldTemplate = apply_filters('wpsocialreviews/template_duplicate', $oldTemplate);
 
         if (!$oldTemplate) {
             wp_send_json_error(array(
@@ -435,26 +451,26 @@ class AdminAjaxHandler
         }
         $newTemplate = Templates::createNewTemplateData($oldTemplate);
         wp_send_json_success(array(
-            'message'     => __('Template successfully duplicated', 'wpsocialreviews'),
-            'template'    => $newTemplate,
+            'message' => __('Template successfully duplicated', 'wpsocialreviews'),
+            'template' => $newTemplate,
         ), 200);
     }
 
     public function getUserData()
     {
-	    $platform   = sanitize_text_field($_REQUEST['platform']);
-	    do_action('wpsocialreviews/get_user_data' . $platform);
+        $platform = sanitize_text_field($_REQUEST['platform']);
+        do_action('wpsocialreviews/get_user_data' . $platform);
     }
 
     public function getAdvanceSettings()
     {
-        $platform = sanitize_text_field( $_REQUEST['platform'] );
+        $platform = sanitize_text_field($_REQUEST['platform']);
         do_action('wpsocialreviews/get_advance_settings_' . $platform);
     }
 
     public function saveAdvanceSettings()
     {
-        $platform = sanitize_text_field( $_REQUEST['platform'] );
+        $platform = sanitize_text_field($_REQUEST['platform']);
         do_action('wpsocialreviews/save_advance_settings_' . $platform);
     }
 
@@ -462,22 +478,22 @@ class AdminAjaxHandler
     {
         $customReview = wp_unslash($_REQUEST['custom_review']);
 
-        if ( empty($customReview['reviewer_name'])  ||  
-        empty($customReview['reviewer_text']) ||  empty($customReview['reviewer_rating']) ||  
-        empty($customReview['review_time'])   ||  empty($customReview['review_platform']) ){
+        if (empty($customReview['reviewer_name']) ||
+            empty($customReview['reviewer_text']) || empty($customReview['reviewer_rating']) ||
+            empty($customReview['review_time']) || empty($customReview['review_platform'])) {
 
             $this->validateField($customReview);
 
-        }else{
+        } else {
 
             $newReview = $this->formatData($customReview);
 
             wpSocialReviewsDB()->table('wpsr_reviews')
-                            ->insert($newReview);
-            
+                ->insert($newReview);
+
             Helper::sendSuccess([
-                'message'   => 'custom review saved!',
-                'new review'   => $newReview,
+                'message' => 'custom review saved!',
+                'new review' => $newReview,
             ]);
 
         }
@@ -486,57 +502,57 @@ class AdminAjaxHandler
     public function formatData($review)
     {
         return [
-            'platform_name' =>  $review['review_platform'],
-            'source_id'     =>  'custom',
-            'reviewer_name' =>  $review['reviewer_name'],
-            'review_title'  =>  'custom_'.time(),
-            'reviewer_url'  =>  $review['reviewer_url'],
-            'reviewer_img'  =>  $review['reviewer_image'],
-            'reviewer_text' =>  $review['reviewer_text'],
-            'rating'        =>  $review['reviewer_rating'],
-            'review_time'   =>  $review['review_time'],
-            'recommendation_type'   => 'positive',
-            'updated_at'    =>  date('Y-m-d H:i:s'),
-            'created_at'    =>  date('Y-m-d H:i:s')
+            'platform_name' => $review['review_platform'],
+            'source_id' => 'custom',
+            'reviewer_name' => $review['reviewer_name'],
+            'review_title' => 'custom_' . time(),
+            'reviewer_url' => $review['reviewer_url'],
+            'reviewer_img' => $review['reviewer_image'],
+            'reviewer_text' => $review['reviewer_text'],
+            'rating' => $review['reviewer_rating'],
+            'review_time' => $review['review_time'],
+            'recommendation_type' => 'positive',
+            'updated_at' => date('Y-m-d H:i:s'),
+            'created_at' => date('Y-m-d H:i:s')
         ];
     }
 
     public function handleFileUpload()
     {
         if (!function_exists('wp_handle_upload')) {
-			require_once(ABSPATH . 'wp-admin/includes/file.php');
-		}
-		$uploadedfile = $_FILES['file'];
+            require_once(ABSPATH . 'wp-admin/includes/file.php');
+        }
+        $uploadedfile = $_FILES['file'];
 
-		$acceptedFilles = array(
-			'image/png',
-			'image/jpeg'
-		);
+        $acceptedFilles = array(
+            'image/png',
+            'image/jpeg'
+        );
 
-		if (!in_array($uploadedfile['type'], $acceptedFilles)) {
-			wp_send_json(__('Please upload only jpg/png format files', 'wpsocialreviews'), 423);
-		}
+        if (!in_array($uploadedfile['type'], $acceptedFilles)) {
+            wp_send_json(__('Please upload only jpg/png format files', 'wpsocialreviews'), 423);
+        }
 
-		$upload_overrides = array('test_form' => false);
+        $upload_overrides = array('test_form' => false);
 
-		$movefile = wp_handle_upload($uploadedfile, $upload_overrides);
+        $movefile = wp_handle_upload($uploadedfile, $upload_overrides);
 
-		if ($movefile && !isset($movefile['error'])) {
-			wp_send_json_success(array(
-				'file' => $movefile
-			), 200);
-		} else {
-			wp_send_json(__('Something is wrong when uploading the file', 'wpsocialreviews'), 423);
+        if ($movefile && !isset($movefile['error'])) {
+            wp_send_json_success(array(
+                'file' => $movefile
+            ), 200);
+        } else {
+            wp_send_json(__('Something is wrong when uploading the file', 'wpsocialreviews'), 423);
         }
     }
 
     public function getAllReviews()
     {
-        $perPage    = absint($_REQUEST['per_page']);
+        $perPage = absint($_REQUEST['per_page']);
         $pageNumber = absint($_REQUEST['page_number']);
         $args = array(
             'posts_per_page' => $perPage,
-            'offset'         => $perPage * ($pageNumber - 1)
+            'offset' => $perPage * ($pageNumber - 1)
         );
         $searchString = sanitize_text_field($_REQUEST['search_string']);
         if ($searchString) {
@@ -544,48 +560,47 @@ class AdminAjaxHandler
         }
         $allReviews = ReviewsModel::getAllQueryReviews($args);
         Helper::sendSuccess([
-            'message'         => 'success',
+            'message' => 'success',
             'allReviews' => $allReviews,
         ]);
     }
 
     public function getReviewById()
     {
-        $reviewId    = absint($_REQUEST['review_id']);
+        $reviewId = absint($_REQUEST['review_id']);
         $review = ReviewsModel::getReviewById($reviewId);
         Helper::sendSuccess([
-            'message'   => 'success',
-            'review'    => $review,
+            'message' => 'success',
+            'review' => $review,
         ]);
     }
 
     public function updateReview()
     {
-        $reviewData   = wp_unslash($_REQUEST['review_data']);
-        $reviewId     = absint($_REQUEST['review_id']);
-        if ( empty($reviewData['reviewer_name']) ||  empty($reviewData['reviewer_text']) ||  
-                empty($reviewData['reviewer_rating']) ||  empty($reviewData['review_time'])   ||  
-                empty($reviewData['review_platform']) ){
+        $reviewData = wp_unslash($_REQUEST['review_data']);
+        $reviewId = absint($_REQUEST['review_id']);
+        if (empty($reviewData['reviewer_name']) || empty($reviewData['reviewer_text']) ||
+            empty($reviewData['reviewer_rating']) || empty($reviewData['review_time']) ||
+            empty($reviewData['review_platform'])) {
 
             $this->validateField($reviewData);
 
-        }else{
-            ReviewsModel::updateReview($reviewId,$reviewData);
+        } else {
+            ReviewsModel::updateReview($reviewId, $reviewData);
             Helper::sendSuccess([
-                'message'   => 'success',
-                'review'    => $reviewData,
+                'message' => 'success',
+                'review' => $reviewData,
             ]);
         }
-
     }
 
     public function deleteReview()
     {
-        $reviewData     = wp_unslash(   $_REQUEST['review_data']   );
-        $review         = ReviewsModel::deleteReview(   $reviewData );
+        $reviewData = wp_unslash($_REQUEST['review_data']);
+        $review = ReviewsModel::deleteReview($reviewData);
         Helper::sendSuccess([
-            'message'   => __('Successfully Deleted!', 'wpsocialreviews'),
-            'review'    => $review,
+            'message' => __('Successfully Deleted!', 'wpsocialreviews'),
+            'review' => $review,
         ]);
     }
 
@@ -593,41 +608,40 @@ class AdminAjaxHandler
     {
         $errors = array();
 
-        if( empty($review['reviewer_name']) ){
+        if (empty($review['reviewer_name'])) {
             $errors['reviewer_name'] = __('Reviewer Name is required!', 'wpsocialreviews');
         }
 
-        if( empty($review['reviewer_text']) ){
+        if (empty($review['reviewer_text'])) {
             $errors['reviewer_text'] = __('Reviewer Text is required!', 'wpsocialreviews');
         }
 
-        if( empty($review['reviewer_rating']) ){
+        if (empty($review['reviewer_rating'])) {
             $errors['reviewer_rating'] = __('Reviewer Rating is required!', 'wpsocialreviews');
         }
 
-        if( empty($review['review_time']) ){
+        if (empty($review['review_time'])) {
             $errors['review_time'] = __('Reviewer Time is required!', 'wpsocialreviews');
         }
 
-        if( empty($review['review_platform']) ){
+        if (empty($review['review_platform'])) {
             $errors['review_platform'] = __('Review Platform is required!', 'wpsocialreviews');
         }
 
         wp_send_json_error([
-            'message'   => 'error',
-            'errors'    => $errors,
-        ],423);
-
+            'message' => 'error',
+            'errors' => $errors,
+        ], 423);
     }
 
     public function duplicateReview()
     {
-        $review   = wp_unslash($_REQUEST['review']);
+        $review = wp_unslash($_REQUEST['review']);
         $reviewData = ReviewsModel::duplicateReview($review);
         Helper::sendSuccess([
-            'message'       => __('Successfully duplicated!', 'wpsocialreviews'),
-            'new_review'    => $reviewData,
-            'old_review'    => $review,
+            'message' => __('Successfully duplicated!', 'wpsocialreviews'),
+            'new_review' => $reviewData,
+            'old_review' => $review,
         ]);
     }
 

@@ -1,6 +1,7 @@
 <?php
 
 namespace WPSocialReviews\Classes;
+
 use WPSocialReviews\Classes\Helper;
 
 if (!defined('ABSPATH')) {
@@ -34,11 +35,11 @@ class AdminAjaxChatHandler
         $route = sanitize_text_field($_REQUEST['route']);
         $validRoutes = array(
 
-            'save_chat_settings'    	=> 'handleCredentialSave',
-            'get_chat_settings'     	=> 'getChatCredential',
-            'disconnect_chat_settings'  => 'deleteChatCredential',
-            'save_updated_chat_config'  => 'updateChatCredential',
-            'wpsr_upload_image'         => 'handleFileUpload',
+            'save_chat_settings' => 'handleCredentialSave',
+            'get_chat_settings' => 'getChatCredential',
+            'disconnect_chat_settings' => 'deleteChatCredential',
+            'save_updated_chat_config' => 'updateChatCredential',
+            'wpsr_upload_image' => 'handleFileUpload',
 
         );
         if (isset($validRoutes[$route])) {
@@ -58,55 +59,55 @@ class AdminAjaxChatHandler
      **/
     public function handleCredentialSave()
     {
-		$platform = sanitize_text_field($_REQUEST['platform']);
-		do_action('wpsocialreviews/save_chat_credential_' . $platform);
+        $platform = sanitize_text_field($_REQUEST['platform']);
+        do_action('wpsocialreviews/save_chat_credential_' . $platform);
     }
 
     public function getChatCredential()
     {
         $platform = sanitize_text_field($_REQUEST['platform']);
-		do_action('wpsocialreviews/get_chat_credential_' . $platform);
+        do_action('wpsocialreviews/get_chat_credential_' . $platform);
     }
 
     public function updateChatCredential()
     {
         $platform = sanitize_text_field($_REQUEST['platform']);
-		do_action('wpsocialreviews/update_chat_credential_' . $platform);
-	}
-	
-	public function deleteChatCredential()
+        do_action('wpsocialreviews/update_chat_credential_' . $platform);
+    }
+
+    public function deleteChatCredential()
     {
         $platform = sanitize_text_field($_REQUEST['platform']);
-		do_action('wpsocialreviews/delete_chat_credential_' . $platform);
-	}
+        do_action('wpsocialreviews/delete_chat_credential_' . $platform);
+    }
 
-	protected function handleFileUpload()
-	{
-		if (!function_exists('wp_handle_upload')) {
-			require_once(ABSPATH . 'wp-admin/includes/file.php');
-		}
-		$uploadedfile = $_FILES['file'];
+    protected function handleFileUpload()
+    {
+        if (!function_exists('wp_handle_upload')) {
+            require_once(ABSPATH . 'wp-admin/includes/file.php');
+        }
+        $uploadedfile = $_FILES['file'];
 
-		$acceptedFilles = array(
-			'image/png',
-			'image/jpeg'
-		);
+        $acceptedFilles = array(
+            'image/png',
+            'image/jpeg'
+        );
 
-		if (!in_array($uploadedfile['type'], $acceptedFilles)) {
-			wp_send_json(__('Please upload only jpg/png format files', 'wpsocialreviews'), 423);
-		}
+        if (!in_array($uploadedfile['type'], $acceptedFilles)) {
+            wp_send_json(__('Please upload only jpg/png format files', 'wpsocialreviews'), 423);
+        }
 
-		$upload_overrides = array('test_form' => false);
+        $upload_overrides = array('test_form' => false);
 
-		$movefile = wp_handle_upload($uploadedfile, $upload_overrides);
+        $movefile = wp_handle_upload($uploadedfile, $upload_overrides);
 
-		if ($movefile && !isset($movefile['error'])) {
-			wp_send_json_success(array(
-				'file' => $movefile
-			), 200);
-		} else {
-			wp_send_json(__('Something is wrong when uploading the file', 'wpsocialreviews'), 423);
-		}
-	}
+        if ($movefile && !isset($movefile['error'])) {
+            wp_send_json_success(array(
+                'file' => $movefile
+            ), 200);
+        } else {
+            wp_send_json(__('Something is wrong when uploading the file', 'wpsocialreviews'), 423);
+        }
+    }
 
 }

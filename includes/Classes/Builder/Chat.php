@@ -1,146 +1,154 @@
 <?php
 namespace WPSocialReviews\Classes\Builder;
 
-class Chat{
+class Chat
+{
 
-	public function chatRegister()
-	{
-		add_action('wp_footer', array($this, 'render'));
-	}
+    public function chatRegister()
+    {
+        add_action('wp_footer', array($this, 'render'));
+    }
 
-	/**
-	 *  Render messenger template
-	 *
-	 * @return string
-	 * @throws /Exception
-	 */
-	public function render()
-	{
+    /**
+     *  Render messenger template
+     *
+     * @return string
+     * @throws /Exception
+     */
+    public function render()
+    {
 
-		$messengerSettings = get_option('wpsr_messenger_settings',false);
-		if(!$messengerSettings) {
-			$messengerSettings = get_option('messenger_settings',false);
-		}
-		$whatsappSettings  = get_option('wpsr_whatsapp_settings',false);
-		$telegramSettings  = get_option('wpsr_telegram_settings',false);
+        $messengerSettings = get_option('wpsr_messenger_settings', false);
 
-		$count = 0;
-		$messengerSettings	?	$count++ : $count;
-		$whatsappSettings	?	$count++ : $count;
-		$telegramSettings	?	$count++ : $count;
+        if (!$messengerSettings) {
+            $messengerSettings = get_option('messenger_settings', false);
+        }
+        $whatsappSettings = get_option('wpsr_whatsapp_settings', false);
+        $telegramSettings = get_option('wpsr_telegram_settings', false);
 
-		$check_has_multiplatform = $count > 1 ? 'wpsr-multiplatform-chat' : '';
+        $count = 0;
+        $messengerSettings ? $count++ : $count;
+        $whatsappSettings ? $count++ : $count;
+        $telegramSettings ? $count++ : $count;
 
-		if( $whatsappSettings ){
-			$html = '';
+        $check_has_multiplatform = $count > 1 ? 'wpsr-multiplatform-chat' : '';
 
-			$html .= $this->loadView('chat-templates/template1', array(
-				'messenger_settings' 		=> $whatsappSettings,
-				'check_has_multiplatform' 	=> $check_has_multiplatform
-			) );
+        if ($whatsappSettings) {
+            $html = '';
 
-			echo $html;
-		}
+            $html .= $this->loadView('chat-templates/template1', array(
+                'messenger_settings' => $whatsappSettings,
+                'check_has_multiplatform' => $check_has_multiplatform
+            ));
 
-		if($messengerSettings){
-			$html = '';
+            echo $html;
+        }
 
-			$html .= $this->loadView('chat-templates/template1', array(
-				'messenger_settings' 		=> $messengerSettings,
-				'check_has_multiplatform' 	=> $check_has_multiplatform
-			) );
+        if ($messengerSettings) {
+            $html = '';
 
-			echo $html;
-		}
+            $html .= $this->loadView('chat-templates/template1', array(
+                'messenger_settings' => $messengerSettings,
+                'check_has_multiplatform' => $check_has_multiplatform
+            ));
 
-		if($telegramSettings){
-			$html = '';
+            echo $html;
+        }
 
-			$html .= $this->loadView('chat-templates/template1', array(
-				'messenger_settings' 		=> $telegramSettings,
-				'check_has_multiplatform' 	=> $check_has_multiplatform
-			) );
+        if ($telegramSettings) {
+            $html = '';
 
-			echo $html;
-		}
+            $html .= $this->loadView('chat-templates/template1', array(
+                'messenger_settings' => $telegramSettings,
+                'check_has_multiplatform' => $check_has_multiplatform
+            ));
+
+            echo $html;
+        }
 
         $page_id = get_the_ID();
-        $settings = '';
-        $messenger_has_chat = '';
-        $wahtsapp_has_chat = '';
-        $telegram_has_chat = '';
+        $settings = array();
+        $messenger_has_chat = false;
+        $wahtsapp_has_chat = false;
+        $telegram_has_chat = false;
+        $page_list = array();
 
-        if( !empty($page_id) && isset($messengerSettings['chat_settings']) ){
+
+        if (isset($messengerSettings['chat_settings'])) {
             $settings = $messengerSettings['chat_settings'];
             $settings = $settings[$settings['template']];
 
-            $page_list = isset($settings['additional_settings']['page_list']) ? $settings['additional_settings']['page_list'] : array();
-            $messenger_has_chat = in_array($page_id, $page_list);
+            $page_list = isset($settings['additional_settings']['page_list']) ? $settings['additional_settings']['page_list'] : array('-1');
+            $all_page = in_array('-1', $page_list);
+            $messenger_has_chat = $all_page ? $all_page : in_array($page_id, $page_list);
         }
 
-        if ( !empty($page_id) && isset($whatsappSettings['chat_settings']) ){
+        if (isset($whatsappSettings['chat_settings'])) {
             $settings = $whatsappSettings['chat_settings'];
             $settings = $settings[$settings['template']];
 
-            $page_list = isset($settings['additional_settings']['page_list']) ? $settings['additional_settings']['page_list'] : array();
-            $wahtsapp_has_chat = in_array($page_id, $page_list);
+            $page_list = isset($settings['additional_settings']['page_list']) ? $settings['additional_settings']['page_list'] : array('-1');
+            $all_page = in_array('-1', $page_list);
+            $wahtsapp_has_chat = $all_page ? $all_page : in_array($page_id, $page_list);
         }
 
-        if( !empty($page_id) && isset($telegramSettings['chat_settings']) ){
+        if (isset($telegramSettings['chat_settings'])) {
             $settings = $telegramSettings['chat_settings'];
             $settings = $settings[$settings['template']];
 
-            $page_list = isset($settings['additional_settings']['page_list']) ? $settings['additional_settings']['page_list'] : array();
-            $telegram_has_chat = in_array($page_id, $page_list);
+            $page_list = isset($settings['additional_settings']['page_list']) ? $settings['additional_settings']['page_list'] : array('-1');
+            $all_page = in_array('-1', $page_list);
+            $telegram_has_chat = $all_page ? $all_page : in_array($page_id, $page_list);
         }
 
-        if( $messenger_has_chat || $wahtsapp_has_chat || $telegram_has_chat || ( isset($settings['additional_settings']['page_list']) && $settings['additional_settings']['page_list'][0] === '-1') ){
+        if ($messenger_has_chat || $wahtsapp_has_chat || $telegram_has_chat) {
             $this->addAssets();
-		}
+        }
 
-	}
+    }
 
-	/**
-	 *  Load template file
-	 *
-	 * @param $fileName
-	 * @param $data
-	 *
-	 * @return string
-	 */
-	public function loadView($fileName, $data)
-	{
-		// normalize the filename
-		$fileName = str_replace(array('../', './'), '', $fileName);
-		$basePath = apply_filters(
-			'wpsocialreviews/chat_template_base_path',
-			WPSOCIALREVIEWS_DIR . 'includes/views/',
-			$fileName,
-			$data
-		);
-		$filePath = $basePath . $fileName . '.php';
-		extract($data);
-		ob_start();
-		include $filePath;
-		return ob_get_clean();
-	}
+    /**
+     *  Load template file
+     *
+     * @param $fileName
+     * @param $data
+     *
+     * @return string
+     */
+    public function loadView($fileName, $data)
+    {
+        // normalize the filename
+        $fileName = str_replace(array('../', './'), '', $fileName);
+        $basePath = apply_filters(
+            'wpsocialreviews/chat_template_base_path',
+            WPSOCIALREVIEWS_DIR . 'includes/views/',
+            $fileName,
+            $data
+        );
+        $filePath = $basePath . $fileName . '.php';
+        extract($data);
+        ob_start();
+        include $filePath;
+        return ob_get_clean();
+    }
 
-	/**
-	 *  Enqueue All Front-End Assets
-	 *
-	 * @param
-	 */
-	public function addAssets()
-	{
-		wp_enqueue_style(
-			'wpsocialreviews_chat',
-			WPSOCIALREVIEWS_URL . 'assets/css/social-review-chat.css',
-			array(),
-			WPSOCIALREVIEWS_VERSION
-		);
-		wp_enqueue_script('wpsocialreviews_chat', WPSOCIALREVIEWS_URL . 'assets/js/chat.js', array('jquery'), WPSOCIALREVIEWS_VERSION, true);
-	}
+    /**
+     *  Enqueue All Front-End Assets
+     *
+     * @param
+     */
+    public function addAssets()
+    {
+        wp_enqueue_style(
+            'wpsocialreviews_chat',
+            WPSOCIALREVIEWS_URL . 'assets/css/social-review-chat.css',
+            array(),
+            WPSOCIALREVIEWS_VERSION
+        );
+        wp_enqueue_script('wpsocialreviews_chat', WPSOCIALREVIEWS_URL . 'assets/js/chat.js', array('jquery'), WPSOCIALREVIEWS_VERSION, true);
+    }
 
 }
+
 ?>
 

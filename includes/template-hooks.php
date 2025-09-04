@@ -8,8 +8,16 @@
  */
 
 if (!defined('ABSPATH')) {
-	exit;
+    exit;
 }
+
+// Register the widget
+add_action('widgets_init', function () {
+    register_widget('WPSocialReviews\Classes\Widget');
+});
+
+// Allow shortcode in widget text
+add_filter('widget_text', 'do_shortcode');
 
 /**
  * Reviewer Image
@@ -167,8 +175,8 @@ add_action('wpsocialreviews/youtube_feed_title', 'wpsr_render_youtube_feed_title
  *
  * @since  1.2.5
  */
-add_action( 'wp_ajax_nopriv_wpsr_youtube_popup_feed', 'wpsr_youtube_popup_feed' );
-add_action( 'wp_ajax_wpsr_youtube_popup_feed', 'wpsr_youtube_popup_feed' );
+add_action('wp_ajax_nopriv_wpsr_youtube_popup_feed', 'wpsr_youtube_popup_feed');
+add_action('wp_ajax_wpsr_youtube_popup_feed', 'wpsr_youtube_popup_feed');
 
 /**
  * Youtube Channel Banner
@@ -183,7 +191,7 @@ add_action('wpsocialreviews/youtube_channel_banner', 'wpsr_render_youtube_channe
  *
  * @see wpsr_render_channel_name_html()
  * @since  1.2.5
-*/
+ */
 add_action('wpsocialreviews/youtube_channel_name', 'wpsr_render_channel_name_html', 10, 2);
 
 /**
@@ -191,5 +199,29 @@ add_action('wpsocialreviews/youtube_channel_name', 'wpsr_render_channel_name_htm
  *
  * @see wpsr_render_channel_logo_html()
  * @since  1.2.5
-*/
-add_action('wpsocialreviews/youtube_channel_logo','wpsr_render_channel_logo_html', 10, 2);
+ */
+add_action('wpsocialreviews/youtube_channel_logo', 'wpsr_render_channel_logo_html', 10, 2);
+
+/**
+ * Instagram Post Media
+ *
+ * @see wpsr_render_instagram_media_html()
+ * @since  1.3.0
+ */
+add_action('wpsocialreviews/instagram_post_media', 'wpsr_render_instagram_media_html', 10, 2);
+
+/**
+ * Instagram Post Caption
+ *
+ * @see wpsr_render_instagram_caption_html()
+ * @since  1.3.0
+ */
+add_action('wpsocialreviews/instagram_post_caption', 'wpsr_render_instagram_caption_html', 10, 2);
+
+/**
+ * Instagram Icon
+ *
+ * @see wpsr_render_instagram_icon_html()
+ * @since  1.3.0
+ */
+add_action('wpsocialreviews/instagram_icon', 'wpsr_render_instagram_icon_html');

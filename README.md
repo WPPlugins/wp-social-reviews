@@ -1,29 +1,32 @@
 === WP Social Ninja - The all-in-one WordPress Social Plugin for Social Reviews, Social Feeds and Live Chat ===
-Contributors: devutpol, gutendev, chntito, codemonksuvro, kawsar007
-Tags: social feed, social reviews, social chat, google reviews, youtube feed, facebook reviews, airbnb reviews, trustpilot, twitter feed, live chat, messenger chat, whatsapp chat
+Contributors: devutpol, codemonksuvro, chntito, kawsar007, wpmanageninja
+Tags: social feed, social reviews, social chat, google reviews, airbnb reviews, facebook reviews, yelp reviews, trustpilot, twitter feed, instagram feed, youtube feed, messenger chat
 Requires at least: 4.7
-Tested up to: 5.5.1
+Tested up to: 5.6.1
 Requires PHP: 5.6
-Stable tag: 1.2.5
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Using WP Social Ninja plugin, you can add user's reviews on your WordPress site from Google, Facebook, Airbnb, Yelp, Zomato and so on. We are working everyday to add more social sites with our plugin. You can also use the freedom to add feeds from different social network sites and you can also add live chats on your sites using our plugin.
 
 == Description ==
-[Demo](https://wpsocialninja.com/) | [User Guide](https://wpsocialninja.com/docs/) | [Get Support](https://gutendev.com/submit-ticket/)
+[Demo](https://wpsocialninja.com/) | [User Guide](https://wpsocialninja.com/docs/) | [Get Support](https://wpmanageninja.com/support-tickets/)
 
-**WP Social Ninja** is an all-in-one WordPress Social plugin to automatically integrate your social media reviews, news feeds, and chat functionalities on your website.
-
-The power of real and authentic testimonials on your business website site is limitless. Your business may have plenty of reviews on different social platforms like Facebook, Google My Business, Yelp, or Zomato. Still, you are struggling to import social reviews or testimonials on your website manually. If it is, WP Social Ninja is your solution. It brings all your business’s social channels under one umbrella, making them easy to manage, showcase, and filter.
-
-Not just that, WP Social Ninja also allows you to import your business’s social media feeds (Facebook, Instagram, Twitter) hashtag campaigns, automatically! And what makes it better? The ability to manage live chats on your website using the business’s Facebook/WhatsApp/Telegram messenger.
+**WP Social Ninja** is an all-in-one WordPress Social plugin to automatically integrate your social media reviews, news feeds, and chat functionalities on your website. Save you valuable time & money by installing WP Social Ninja, the super all in one WordPress social plugin, instead of taking the hassle of maintaining multiple social plugins for different purposes.
 
 **WP Social Ninja** is the most efficient plugin for gathering all your social reviews and recommendations from multiple social sites to your website and boosting your business. As mentioned earlier, WP Social Ninja offers 3 significant services in one single plugin:
 
 * Social Reviews
 * Social Feeds
 * Social Chats
+
+The power of real and authentic testimonials on your business website is limitless. Your business may have plenty of reviews on different social platforms like **Facebook, Google My Business, Yelp, or Zomato.** In which case, you are struggling to manually import social reviews or testimonials on your website. Well, **WP Social Ninja** is your solution. It brings all your business’s social channels under one umbrella, making them easy to manage, showcase, and filter.
+
+Not just that, WP Social Ninja also allows you to import your business’s social media feeds (Facebook, Instagram, Twitter) automatically and tailor custom feeds based on hashtag campaigns, post types, etc.
+
+And what makes it even better? The ability to manage live chats on your website using the business’s Facebook/WhatsApp/Telegram messenger.
+
 
 == Social Reviews ==
 **WP Social Ninja** allows you to import all the reviews from Google My Business to other famous business platforms like Airbnb, Amazon, Yelp, Zomato, and many more on your WordPress site very efficiently. WP Social Ninja is an ideal social plugin to import reviews from different social platforms. The review platforms you can import using **WP Social Ninja** in a nutshell:
@@ -40,12 +43,11 @@ Not just that, WP Social Ninja also allows you to import your business’s socia
 * Facebook (Coming Soon)
 
 == Social Feeds ==
-Not only reviews! Can import all of your social media updates to your website. You can even use **WP Social Ninja** to showcase your social feeds like showing Facebook Posts, Youtube videos, Tweets, Instagram Feeds, Pinterest Pins, etc. Here goes the list of social media channels this social plugin supports:
+Not only reviews! Can import all of your social media updates to your website. You can even use **WP Social Ninja** to showcase your social feeds like showing Facebook Posts, Youtube videos, Tweets, Instagram Feeds, etc. Here goes the list of social media channels this social plugin supports:
 * Twitter
 * Youtube
-* Facebook (coming soon)
-* Instagram (Coming soon)
-
+* Instagram
+* Facebook (Coming soon)
 
 == Social Chat ==
 **WP Social Ninja** allows your visitors to chat with you using different popular social chat platforms like Messenger, Whatsapp, Telegram directly from your website pages. Moreover, this WordPress social plugin supports Facebook Messenger, which is free for all users. Besides WhatsApp and Telegram comes in the pro version. Some other platforms will be integrated in the future.
@@ -53,10 +55,6 @@ Not only reviews! Can import all of your social media updates to your website. Y
 * Messenger
 * WhatsApp (pro)
 * Telegram (pro)
-
-
-In this version of **WP Social Ninja**, you get **Google My Business** integration for **FREE**. Also, you get to import unlimited Google My Business reviews with Google auto-sync feature. **Messenger** integration with any of your WordPress sites is free to give your users a unique touch of on-site social chat. You can also fetch **Twitter** feeds on your website for FREE just by one click!
-
 
 == WP Social Ninja Features ==
 * Easy integration with social platforms
@@ -87,9 +85,57 @@ In this version of **WP Social Ninja**, you get **Google My Business** integrati
 * Use custom CSS
 * 24/7 Premium Support
 
+== WP Social Ninja Integrated Platforms==
+
+==Display Google Reviews on WordPress==
+Unlike any other WordPress social plugin, using **WP Social Ninja**,  users can import unlimited Google My Business Reviews on their website.
+
+* Display unlimited Google reviews
+* Grid, slider(pro), Masonry(pro) layouts
+* Review filters
+* Advanced Settings (Pagination, Header(pro), etc.)
+* Customizable Settings options
+
+==Exhibit Youtube Feed on WordPress Website==
+**WP Social Ninja** allows you to display all your youtube videos on your WordPress website, offering hundreds of features and filter parameters.
+
+* Automatically display videos
+* Video source customization, Channel (free), Playlist (pro), Specific videos (pro), Live streams (pro)
+* Advanced settings panel
+* Channel Header settings
+* Pagination settings
+
+==Fetch Instagram Feed & Hashtag Campaigns==
+Showcase all your Instagram posts using the Feed, Hashtags(pro), and Particular keywords(Pro) on your WordPress website using **WP Social Ninja**, all in one WordPress social plugin.
+
+* Fetch all user posts in a single click
+* Advanced Header settings
+* Post, Follow button(Pro) Settings
+* Hashtag, Tagged Feed type (Pro)
+* Filter (Display/Hide) Posts Containing particular Word or Hashtag (Pro)
+
+
+==Display Ecommerce Reviews on WordPress (Amazon, Aliexpress)==
+**WP Social Ninja** provides exclusive features to showcase your business's social reviews & testimonials to your eCommerce website without any hassle.
+
+* Grid, Masonry (pro), Carousel (pro) layouts
+* Advanced settings panel for detailed customization
+* Pagination Settings
+* Sync posts real-time/predefined time interval
+
+==Display Travel & Business Review on WordPress (Airbnb, Booking.com, Tripadvisor, Trustpilot, Yelp, Zomato)==
+Authentic reviews perform a significant role in building the reputation of your business. **WP Social Ninja** fetches all your business reviews from the social platforms and displays them in an organized way on your WordPress website.
+
+* Fetch reviews from multiple platforms and showcase in a single template
+* Choose from prebuilt 5+ templates (10+ in Pro), Grid, Slider (Pro), Masonry (Pro)
+* Advanced Settings panel for detailed customization (Pagination, Header etc.)
+* Review Filters using advanced parameters(Pro)
+* Display unlimited reviews
+
+
 
 == WP Social Ninja is versatile ==
-One single WordPress plugin to serve you in multiple social aspects, that's **WP Social Ninja**. This super-smart EordPress social plugin takes care of importing your social reviews, automatically manages your social posts on your WordPress website, and provides a social chatbox on your website to allow your visitors to communicate with you directly. No need to install multiple plugins for social reviews, social feeds, or social chat individually. **WP Social Ninja** does it entirely all alone.
+One single WordPress plugin to serve you in multiple social aspects, that's **WP Social Ninja**. This super-smart WordPress social plugin takes care of importing your social reviews, automatically manages your social posts on your WordPress website, and provides a social chatbox on your website to allow your visitors to communicate with you directly. No need to install multiple plugins for social reviews, social feeds, or social chat individually. **WP Social Ninja** does it entirely all alone.
 
 == WP Social Ninja Offers Unlimited Google Reviews ==
 Get yourself the feature to import and display unlimited Google Reviews on your website. Most users struggle because of the limitation of the plugin they use. Using **WP Social Ninja**, unlike any other WordPress social plugin, users can import unlimited Google My Business Reviews, and this feature comes completely free with the plugin. Also, enjoy the Google auto-sync feature for free.
@@ -119,20 +165,21 @@ Using **WP Social Ninja**, you are always just a few clicks away from displaying
 == Instant Support ==
 The **WP Social Ninja** team always stays with the users to make the user experience better every day. Get dedicated support from our excellent happiness managers and developers. And Yes! It's completely free. Enjoy the 24/7 premium support for FREE.
 
-If you have any suggestions or queries, feel free to open a ticket [here](https://gutendev.com/submit-ticket/).
+If you have any suggestions or queries, feel free to open a ticket [here](https://wpmanageninja.com/support-tickets/).
 
 == Request Feature ==
 You can also request any features you want to come with the installation of the WP Social Ninja. You may also suggest if you wish to have any social site to be integrated or you can submit the bug reports too.
 
 == Liked WP Social Ninja? ==
-- Learn from our tutorials on [YouTube Channel.](https://www.youtube.com/channel/UCqWjKW7OXzmQz9V3px1zgaQ?view_as=subscriber)
+- Learn from our tutorials on [YouTube Channel.](https://www.youtube.com/channel/UCiyeXfnGx9e06hXWf0Hz7ow?view_as=subscriber)
 - Review our plugin at [WordPress.org](https://wordpress.org/support/plugin/wp-social-reviews/reviews/)
 
 == WP Social Ninja Business Version ==
 * Add Facebook, Amazon, Yelp, Zomato, Aliexpress, Trustpilot, Booking.com & Tripadvisor reviews
-* Display Facebook, Instagram Social Feeds (Coming soon)
+* Display Instagram, Facebook Social Feeds (Coming soon)
 * WhatsApp, Telegram, Social Chat Integration
-* Advanced customization features for YouTube feed
+* Advanced customization features for Youtube feed
+* Fetch Instagram feed using hashtags
 * Display Merged Reviews from all Integrated Social Platforms
 * Display Average Rating
 * Display High Rating Using Rating Filter.
@@ -167,104 +214,110 @@ Install From WordPress Admin Panel:
 5. Use WP Social Ninja on your site form the dashboard.
 
 == Screenshots ==
-1. Google Review Template
-2. WP Social Ninja Editor
-3. WP Social Ninja Platforms
-4. Social Platforms Authentication
-5. WP Social Ninja Setting Panel
-6. Messenger Chat Template
-7. Twitter Template
+1. All Platforms Settings Page
+2. Configure, Create the template and Embed your Google My Business reviews
+3. Configure, Create the template and Embed your Instagram Feeds
+4. Configure, Create the template and Embed your YouTube Feeds
+5. Configure, Create the template and Embed your Twitter Feeds
+6. Embed your Messenger Chat using WP Social Ninja
 
 == Changelog ==
-1.2.5
+
+1.3.0 ( Date: February 12, 2021 )
+- Added: Instagram Feed
+- Added: WP Social Ninja sidebar widget
+- Added: Twitter Filters Option
+- Fixed: Twitter media repeat issue
+- Fixed: YouTube Popup Extra Gap Issue
+- Fixed: Messenger assets loading issue
+- Improve: YouTube Number Of Columns
+- Improve: Platform configuration modal UX
+- Improve: Editor Panel UX
+
+1.2.5 ( Date: October 29, 2020 )
 - Added - YouTube Feed
-– Added: Twitter Manually Configuration Option
-– Improve: Twitter Configuration UI/UX
-– Improve: All Templates - Add Template Button UX
-– Improve: Messenger Configuration Modal UX
-– Improve: Optimized Code and Improves Performance
 - Fixed - Google Auto Syncing Error issue
 - Fixed - Airbnb data fetching issue
 - Fixed - Airbnb empty url message
-- Fixed: Twitter Username display issue
-- Fixed: Twitter template theme compatibility issue
+- Fixed - Twitter Username display issue
+- Fixed - Twitter template theme compatibility issue
 
-1.2.4
-– Added: Twitter Element Display/Hide Settings Option
-– Added: Twitter Retweeted Status on tweet
-– Added: Twitter video tweet
-– Added: Twitter gif tweet
-– Added: Twitter youtube/vimeo/soundcloud tweet
-– Improve: Twitter display website original urls on tweet
-– Improve: Twitter Load More Button Design
-– Improve: Twitter date format
-– Improve: Twitter API Fetch UX
-– Fixed: Twitter tweet link issues
-– Fixed: Twitter quoted tweet issue
-– Fixed: Twitter retweeted tweet issue
-– Fixed: Twitter status id issue
-– Fixed: Twitter action count number format
-– Fixed: Twitter retweeted, quoted tweet action count issue
+1.2.4 ( Date: July 29, 2020 )
+New – Added: Twitter Element Display/Hide Settings Option
+New – Added: Twitter Retweeted Status on tweet
+New – Added: Twitter video tweet
+New – Added: Twitter gif tweet
+New – Added: Twitter youtube/vimeo/soundcloud tweet
+New – Improve: Twitter display website original urls on tweet
+New – Improve: Twitter Load More Button Design
+New – Improve: Twitter date format
+New – Improve: Twitter API Fetch UX
+New – Fixed: Twitter tweet link issues
+New – Fixed: Twitter quoted tweet issue
+New – Fixed: Twitter retweeted tweet issue
+New – Fixed: Twitter status id issue
+New – Fixed: Twitter action count number format
+New – Fixed: Twitter retweeted, quoted tweet action count issue
 
-1.2.3
-– Fixed: Messenger offline message css issue
+1.2.3 ( Date: July 06, 2020 )
+New – Fixed: Messenger offline message css issue
 
-1.2.2
-- Fixed: Google access code field message
-- Fixed: Messenger greeting text color, align issue
-- Fixed: Messenger always typing issue
-- Improve: Plugin name
-- Improve: Shortcode name
+1.2.2 ( Date: July 06, 2020 )
+New - Fixed: Google access code field message
+New - Fixed: Messenger greeting text color, align issue
+New - Fixed: Messenger always typing issue
+New - Improve: Plugin name
+New - Improve: Shortcode name
 
-1.2.1
-- Added Airbnb review platform
-- Added Google reviews auto sync option
-- Added Messenger header background, title, caption styling option
-- Added Messenger will open on same window
-- Added Tinymce editor on greeting message
-- Fixed: Google my business configuration documentation link
+1.2.1 ( Date: June 27, 2020 )
+New - Added Airbnb review platform
+New - Added Google reviews auto sync option
+New - Added Messenger header background, title, caption styling option
+New - Added Messenger will open on same window
+New - Added Tinymce editor on greeting message
+New - Fixed: Google my business configuration documentation link
 
-1.2.0
-- Added Google My Business API
-- Fetch unlimited numbers of review from google my business
-- Added Ajax Load More Button on reviews template
-- Added configuration clear button
-- Twitter Feeds Ajax Load More Button
-- Added chat template select option
-- Added 1 new chat template
-- Added chat button text change option
-- Added chat button icon select option
-- Fixed chat icon and prompt display issue on editor
+1.2.0 ( Date: May 12, 2020 )
+New - Added Google My Business API
+New - Fetch unlimited numbers of review from google my business
+New - Added Ajax Load More Button on reviews template
+New - Added configuration clear button
+New - Twitter Feeds Ajax Load More Button
+New - Added chat template select option
+New - Added 1 new chat template
+New - Added chat button text change option
+New - Added chat button icon select option
+New - Fixed chat icon and prompt display issue on editor
 
 
-1.1.1
-- New - Twitter Feeds Real Time Syncing
-- New - Twitter advanced settings option
-- Improve - Twitter configuration modal ui/ux
-- Improve - Reviews placeholder image
-- Improve - CSS file enqueue on header
-- Fixed - Feed cache timeout issue
-- Fixed - All Templates edit/delete/duplicate issue
+1.1.1 ( Date: February 07, 2020 )
+New - Twitter Feeds Real Time Syncing
+New - Twitter advanced settings option
+Improve - Twitter configuration modal ui/ux
+Improve - Reviews placeholder image
+Improve - CSS file enqueue on header
+Fixed - Feed cache timeout issue
+Fixed - All Templates edit/delete/duplicate issue
 
-1.1.0
-- New - Twitter Feeds
-- New - Twitter OAuth login system
-- New - Twitter live editor
-- New - Facebook Messenger Chat
-- New - Facebook Messenger Auto Page Connection Option
-- New - Facebook Messenger Chat live editor
-- Improve - Shortcode generating
-- Improve - All Templates Data
+1.1.0 ( Date: January 28, 2020 )
+New - Twitter Feeds
+New - Twitter OAuth login system
+New - Twitter live editor
+New - Facebook Messenger Chat
+New - Facebook Messenger Auto Page Connection Option
+New - Facebook Messenger Chat live editor
+Improve - Shortcode generating
+Improve - All Templates Data
 
-1.0.1
-- New - Added Rigel and Procyon Template
-- New - Added few filter and action hooks for developers.
-- New - Google Structured Data Format
-- New - SEO Friendly
-- Improve - Read More URL
-- Improve - Configuration Modal UI and Validation
-- Fixed: Front-end rating filter by rating value
-- Fixed: Remove all admin notices from wp social reviews pages
+1.0.1 ( Date: January 08, 2020 )
+New - Added Rigel and Procyon Template
+New - Added few filter and action hooks for developers.
+New - Google Structured Data Format
+New - SEO Friendly
+Improve - Read More URL
+Improve - Configuration Modal UI and Validation
+Fixed: Front-end rating filter by rating value
+Fixed: Remove all admin notices from wp social reviews pages
 
-1.0.0
+1.0.0 ( Date: January 01, 2020 )
 init the first release
