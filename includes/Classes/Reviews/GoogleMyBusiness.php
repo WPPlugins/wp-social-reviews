@@ -130,6 +130,7 @@ class GoogleMyBusiness extends BaseReview
         $placeId = sanitize_text_field($_REQUEST['source_id']);
         try {
             $businessInfo = $this->verifyCredential($apiKey, $placeId);
+            $this->doCronEvent();
             wp_send_json_success([
                 'message' => __('Google Business Reviews successfully saved', 'wpsocialreviews'),
                 'business_info' => $businessInfo
@@ -166,7 +167,7 @@ class GoogleMyBusiness extends BaseReview
         ]);
         $business_info = $this->getBusinessInfo($data);
         update_option('social_review_google_my_business_business_info', $business_info, 'no');
-        $this->doCronEvent();
+        
         $this->syncRemoteReviews($data['reviews']);
         return $business_info;
     }
@@ -436,7 +437,7 @@ class GoogleMyBusiness extends BaseReview
             //check sync is on or off, if off clear cron event
             $sync = isset($settings['global_settings']['auto_syncing']) ? $settings['global_settings']['auto_syncing'] : 'true';
             $recurrence = isset($settings['global_settings']['fetch_review_recurrence']) ? $settings['global_settings']['fetch_review_recurrence'] : 'daily';
-
+            
             if ($sync === 'false') {
                 // clear cron event
                 wp_clear_scheduled_hook('wpsr_daily_event_' . $this->platform);
@@ -445,6 +446,7 @@ class GoogleMyBusiness extends BaseReview
                 wp_clear_scheduled_hook('wpsr_daily_event_' . $this->platform);
                 wp_schedule_event(time(), $recurrence, 'wpsr_daily_event_' . $this->platform);
             }
+            
         }
     }
 

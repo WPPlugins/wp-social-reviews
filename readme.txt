@@ -4,7 +4,7 @@ Tags: social feed, social reviews, social chat, google reviews, airbnb reviews, 
 Requires at least: 4.7
 Tested up to: 5.7
 Requires PHP: 5.6
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -222,6 +222,11 @@ Install From WordPress Admin Panel:
 6. Embed your Messenger Chat using WP Social Ninja
 
 == Changelog ==
+
+1.3.3 ( Date: April 8, 2021 )
+- Fix: Google My Business Corn Event issue
+- Fix: Instagram Corn Event issue
+- Fix: Instagram auto sync and cache time max 1week due to url time expired issue
 
 1.3.2 ( Date: March 22, 2021 )
 - Added: YouTube OAuth 2.0

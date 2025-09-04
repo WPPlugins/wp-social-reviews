@@ -25,7 +25,6 @@ class AdminAjaxHandler
     public function registerEndpoints()
     {
         add_action('wp_ajax_wpsocial_review_admin_ajax', array($this, 'handeEndPoint'));
-
     }
 
     /**
@@ -175,6 +174,20 @@ class AdminAjaxHandler
         );
 
         $templateId = wp_insert_post($templateData);
+
+        $mockMeta =  array();
+        
+        if( $platform !== 'reviews' ) {
+
+            $valid_platform = $platform == 'google' ? 'google_my_business' : $platform;
+
+            $mockMeta =  array(
+                'platform' => array($valid_platform)
+            );
+
+        }
+
+        update_post_meta($templateId, '_wpsr_template_config', $mockMeta );
 
         do_action('wpsocialreviews/before_create_template', $platform, $templateData);
 

@@ -89,19 +89,6 @@ class AdminAjaxFeedHandler
         $templateId = wp_insert_post($templateData);
         $saveTemplateMeta = 'save'.ucfirst($platform).'TemplateMeta';
 
-
-//        if ($platform === 'twitter') {
-//            $templateMeta = self::saveTwitterTemplateMeta();
-//        }
-//
-//        if ($platform === 'youtube') {
-//            $templateMeta = self::saveYoutubeTemplateMeta();
-//        }
-//
-//        if ($platform === 'instagram') {
-//            $templateMeta = self::saveInstagramTemplateMeta();
-//        }
-
         update_post_meta($templateId, '_wpsr_'.$platform.'_template_config', self::$saveTemplateMeta() );
 
 
@@ -171,21 +158,25 @@ class AdminAjaxFeedHandler
 
     public static function saveInstagramTemplateMeta()
     {
-        $configs = get_option('wpsr_instagram_verification_configs');
+        $configs = get_option('wpsr_instagram_configs');
+        $connected_accounts = isset($configs['connected_accounts']) ? reset($configs['connected_accounts']) : array();
 
-        return array(
-            'feed_settings' => array(
-                'platform' => 'instagram',
-                'source_settings' => array(
-                    'feed_type' => 'user_account',
-                    'account_id' => isset($configs['account_id']) ? $configs['account_id'] : '',
+        $data = array();
+
+        if (isset($connected_accounts['user_id']) && isset($connected_accounts['username'])) {
+            $userId = (string)$connected_accounts['user_id'];
+            $data = array(
+                'feed_settings' => array(
+                    'platform' => 'instagram',
+                    'source_settings' => array(
+                        'feed_type' => 'user_account',
+                        'account_ids' => array($userId),
+                    ),
                 ),
-                'filters' => array(
-                    'total_posts' => 50
-                )
-            ),
-            'dynamic' => []
-        );
+            );
+        }
+
+        return $data;
     }
 
     public function getFeedSettings()

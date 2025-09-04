@@ -111,7 +111,8 @@ class RefreshToken
         if( isset( $connected_account['expires_in'] ) && !empty( $connected_account['expires_in'] ) ) {
             $expiration_timestamp = isset( $connected_account['expires_in'] ) ? $connected_account['expires_in'] : time();
             $current_time = time();
-            $refresh_time = $connected_account['created_at'] + $expiration_timestamp - (50 * 86400);
+            $refresh_time = $connected_account['created_at'] + $expiration_timestamp - (10 * 86400);
+            
             if ( $refresh_time < $current_time ) {
                 return true;
             }

@@ -25,7 +25,7 @@ class InstagramFeed extends BaseFeed
         parent::__construct($this->platform);
         $this->cacheHandler = new CacheHandler('instagram');
         
-        add_action( 'wpsr_instagram_twicedaily', array($this, 'doTokenRefreshes') );
+        add_action( 'wpsr_instagram_weekly', array($this, 'doTokenRefreshes') );
 
     }
 
@@ -729,7 +729,7 @@ class InstagramFeed extends BaseFeed
         if ($settings) {
             //check sync is on or off, if off clear cron event
             $sync = isset($settings['global_settings']['auto_syncing']) ? $settings['global_settings']['auto_syncing'] : 'true';
-            $recurrence = isset($settings['global_settings']['cache_recurrence']) ? $settings['global_settings']['cache_recurrence'] : '2weeks';
+            $recurrence = isset($settings['global_settings']['cache_recurrence']) ? $settings['global_settings']['cache_recurrence'] : '1week';
             if ($sync === 'false') {
                 // clear cron event
                 wp_clear_scheduled_hook('wpsr_daily_feed_event_' . $this->platform);
