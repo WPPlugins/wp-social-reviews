@@ -20,15 +20,21 @@ class Chat{
 
 		$messengerSettings = get_option('messenger_settings',false);
 		$whatsappSettings  = get_option('whatsapp_settings',false);
+		$telegramSettings  = get_option('telegram_settings',false);
 
-		$check_has_multiplatform = $messengerSettings && $whatsappSettings ? 'wpsr-multiplatform-chat' : '';
+		$cnt = 0;
+		$messengerSettings	?	$cnt++ : $cnt;
+		$whatsappSettings	?	$cnt++ : $cnt;
+		$telegramSettings	?	$cnt++ : $cnt;
+
+		$check_has_multiplatform = $cnt>1 ? 'wpsr-multiplatform-chat' : '';
 
 		if( $whatsappSettings ){
 			$html = '';
 
 			$html .= $this->loadView('chat-templates/template1', array(
-				'messenger_settings' => $whatsappSettings,
-				'check_has_multiplatform' => $check_has_multiplatform
+				'messenger_settings' 		=> $whatsappSettings,
+				'check_has_multiplatform' 	=> $check_has_multiplatform
 			) );
 
 			echo $html;
@@ -39,8 +45,19 @@ class Chat{
 			$html = '';
 
 			$html .= $this->loadView('chat-templates/template1', array(
-				'messenger_settings' => $messengerSettings,
-				'check_has_multiplatform' => $check_has_multiplatform
+				'messenger_settings' 		=> $messengerSettings,
+				'check_has_multiplatform' 	=> $check_has_multiplatform
+			) );
+
+			echo $html;
+		}
+
+		if($telegramSettings){
+			$html = '';
+
+			$html .= $this->loadView('chat-templates/template1', array(
+				'messenger_settings' 		=> $telegramSettings,
+				'check_has_multiplatform' 	=> $check_has_multiplatform
 			) );
 
 			echo $html;

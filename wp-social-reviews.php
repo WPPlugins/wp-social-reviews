@@ -5,20 +5,19 @@
  * Description: Adding recommendations, reviews from all social sites is one click away! You can add live chats using many services. Adding social feeds has never been that easy. Go wild with adding different social site's services within a few clicks!
  * Author: GutenDev
  * Author URI:  https://gutendev.com
- * Version: 1.2.0
+ * Version: 1.2.1
  * Text Domain: wpsocialreviews
  */
 use WPSocialReviews\Classes\Builder\Render;
 use WPSocialReviews\Classes\Models\ReviewsModel;
 use WPSocialReviews\Classes\Feeds\TwitterFeed;
 
-
 if (!defined('ABSPATH')) {
     exit;
 }
 
 if (!defined('WPSOCIALREVIEWS_VERSION')) {
-    define('WPSOCIALREVIEWS_VERSION', '1.2.0');
+    define('WPSOCIALREVIEWS_VERSION', '1.2.1');
     define('WPSOCIALREVIEWS_DB_VERSION', 120);
     define('WPSOCIALREVIEWS_PRO', false);
     define('WPSOCIALREVIEWS_MAIN_FILE', __FILE__);
@@ -58,29 +57,24 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
                 $this->adminHooks();
             }
 
+
         }
+
 
         public function loadMoreTwitterAjaxHandler(){
 
             $templateId = intval($_POST['templateId']);
             $page       = intval($_POST['page']);
 
-           // $sinceId    = intval($_POST['sinceId']);
-
             $twitter_feed_template_meta = get_post_meta($templateId, '_wpsr_twitter_template_config', true);
             $settings = $twitter_feed_template_meta['feed_settings']['additional_settings'];
 
-            //$sinceId = $sinceId + (($sinceId+($paginate*$page))-$sinceId);
 	        $paginate   =  intval($twitter_feed_template_meta['feed_settings']['pagination_settings']['paginate']);
             $sinceId = ($page*$paginate)+1;
             $maxId   = ($sinceId + $paginate)-1;
 
 			$twitter_feed = new TwitterFeed();
 			$feeds = $twitter_feed->apiConnectionResponse($settings['feed_type'], $settings['feed_count']);
-
-            // $feed = $feed*$ ;
-
-            //$count = ($settings['feed_count']*$page);
 
             $html = '';
 			if( isset( $feeds['error_message']) ){
@@ -96,8 +90,6 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
 				) );
 
             }
-
-            // $html = '<h1>since id '.$sinceId.' max id '.$maxId.'</h1>' ;
 
             echo $html;
             die();
@@ -216,8 +208,6 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
 
         }
 
-
-
 	    /**
 	     *  Enqueue All Front-End Assets
 	     *
@@ -274,18 +264,24 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
 
         public function registerPlatforms()
         {
-
             //add reviews
             (new \WPSocialReviews\Classes\Reviews\GoogleMyBusiness())->registerHooks();
-           // (new \WPSocialReviews\Classes\Reviews\GoogleBusiness())->registerHooks();
+            // (new \WPSocialReviews\Classes\Reviews\GoogleBusiness())->registerHooks();
+
+            (new \WPSocialReviews\Classes\Reviews\Airbnb())->registerHooks();
 
             //add feeds
             (new \WPSocialReviews\Classes\Feeds\TwitterFeed())->registerHooks();
 
             //add chats
+
+            (new \WPSocialReviews\Classes\Chats\MessengerChat())->registerHooks();
+
             $chatHandler = new \WPSocialReviews\Classes\Builder\Chat();
 	        $chatHandler->chatRegister();
         }
+
+
     }
 
     add_action('plugins_loaded', function () {
@@ -297,6 +293,7 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
         $activator = new \WPSocialReviews\Classes\Activator();
         $activator->migrateDatabases($netWorkWide);
     });
+
 
 } else {
     add_action('admin_init', function () {

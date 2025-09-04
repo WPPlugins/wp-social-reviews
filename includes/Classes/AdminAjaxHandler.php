@@ -39,6 +39,7 @@ class AdminAjaxHandler
     {
         $route = sanitize_text_field($_REQUEST['route']);
         $validRoutes = array(
+
             //api verification related routes
             'save_api_settings'    => 'handleCredentialSave',
             'get_api_key'          => 'getCredentials',
@@ -50,15 +51,14 @@ class AdminAjaxHandler
             'get_valid_platforms'  => 'getValidPlatforms',
 
             'save_template_meta'   => 'saveTemplateMeta',
-
             'get_template_meta'    => 'getTemplateMeta',
 
             'get_all_template'     => 'getAllTemplate',
-
             'delete_template'      => 'deleteTemplate',
-            'save_template_title'  => 'saveTemplateTitle',
-            'duplicate_template'       => 'duplicateTemplate',
+            'duplicate_template'   => 'duplicateTemplate',
 
+            'save_template_title'  => 'saveTemplateTitle',
+            
             'get_user_data' => 'getUserData',
 
             'get_template_filtered_reviews' => 'getFilteredReviews',
@@ -81,6 +81,7 @@ class AdminAjaxHandler
             'save_forms_settings' => 'saveFormsSettings'
             
         );
+        
         if (isset($validRoutes[$route])) {
             do_action('wpsocialreviews/doing_ajax_action_' . $route);
             return $this->{$validRoutes[$route]}();

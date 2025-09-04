@@ -16,11 +16,116 @@ class GoogleMyBusiness extends BaseReview
 {
     private $remoteBaseUrl = 'https://mybusiness.googleapis.com/v4/';
 
-    private $optionKey = 'social_review_google_my_business_settings';
+    private $optionKey      = 'social_review_google_my_business_settings';
+
+    private $redirect       = 'urn:ietf:wg:oauth:2.0:oob';
+    private $clientId       = '1066221839285-ckecknkno31o1ma3ti37lv4fb3vlidhi.apps.googleusercontent.com';
+    private $clientSecret   = 'mkhMmZ-0T2VEYuwEkfn5umqm';
 
     public function __construct()
     {
         parent::__construct('google_my_business');
+    }
+
+    public function makeRequest($url, $bodyArgs, $type = 'GET', $headers = false)
+    {
+        if(!$headers) {
+            $headers = array(
+                'Content-Type' => 'application/http',
+                'Content-Transfer-Encoding' => 'binary',
+                'MIME-Version' => '1.0',
+            );
+        }
+
+        $args = [
+            'headers' => $headers
+        ];
+        if($bodyArgs) {
+            $args['body'] = json_encode($bodyArgs);
+        }
+
+
+        $args['method'] = $type;
+        $request = wp_remote_request($url, $args);
+
+        if(is_wp_error($request)) {
+            $message = $request->get_error_message();
+            return new \WP_Error(423, $message);
+        }
+
+        $body = json_decode(wp_remote_retrieve_body($request), true);
+
+        if(!empty($body['error'])) {
+            $error = 'Unknown Error';
+            if(isset($body['error_description'])) {
+                $error = $body['error_description'];
+            } else if(!empty($body['error']['message'])) {
+                $error = $body['error']['message'];
+            }
+            return new \WP_Error(423, $error);
+        }
+
+        return $body;
+    }
+
+    public function generateAccessKey($token)
+    {
+        $body = [
+            'code'          => $token,
+            'grant_type'    => 'authorization_code',
+            'redirect_uri'  => $this->redirect,
+            'client_id'     => $this->clientId,
+            'client_secret' => $this->clientSecret
+        ];
+        return $this->makeRequest('https://accounts.google.com/o/oauth2/token', $body, 'POST');
+    }
+
+    public function getAccessToken()
+    {
+        $tokens = get_option('google_api_settings');
+
+        if (!$tokens) {
+            return false;
+        }
+
+        if (($tokens['created_at'] + $tokens['expires_in'] - 30) < time()) {
+            // It's expired so we have to re-issue again
+            $refreshTokens = $this->refreshToken($tokens);
+
+            if (!is_wp_error($refreshTokens)) {
+                $tokens['access_token'] = $refreshTokens['access_token'];
+                $tokens['expires_in'] = $refreshTokens['expires_in'];
+                $tokens['created_at'] = time();
+                update_option('google_api_settings', $tokens, 'no');
+            } else {
+                return false;
+            }
+        }
+
+        return $tokens['access_token'];
+    }
+
+    //cron job function
+    public function wpsrDoThisCronEvent() {
+
+        $settings = get_option($this->optionKey);
+
+        //find api key and place id 
+        $apiKey = $this->getAccessToken();
+        $businessInfo = $this->verifyCredential($apiKey , $settings['place_id']);
+
+    }
+
+    private function refreshToken($tokens)
+    {
+        $args = [
+            'client_id'     => $this->clientId,
+            'client_secret' => $this->clientSecret,
+            'refresh_token' => $tokens['refresh_token'],
+            'grant_type'    => 'refresh_token'
+        ];
+
+        return $this->makeRequest('https://accounts.google.com/o/oauth2/token', $args, 'POST');
     }
 
     public function handleCredentialSave()
@@ -60,11 +165,6 @@ class GoogleMyBusiness extends BaseReview
             throw new \Exception($data->get_error_message());
         }
 
-        // wp_send_json_success([
-        //     'message'       => __('Google Business Reviews successfully saved', 'wpsocialreviews'),
-        //     'business_info' => $data
-        // ], 200);
-
         $oldSettings = $this->getApiSettings();
 
         if ($oldSettings['place_id'] != $placeId) {
@@ -78,24 +178,12 @@ class GoogleMyBusiness extends BaseReview
 
         $business_info = $this->getBusinessInfo($data);
         update_option('social_review_google_my_business_business_info', $business_info, 'no');
-
+        
+        $this->doCronEvent();
         $this->syncRemoteReviews($data['reviews']);        
 
-        //sync reviews firstly with verifying api settings
-        // $google_advance_settings = array(
-        //     'advance_settings' => array(
-
-        //         'auto_syncing'      => 'true',
-        //         'check_new_review'  => 'daily'
-                
-        //     )
-        // );
-
-        //update_option('google_my_business_advance_settings',$google_advance_settings);
-
-       // $this->syncAddOrRemove();
-
         return $business_info;
+
     }
 
     public function fetchRemoteReviews($apiKey, $placeId)
@@ -223,14 +311,14 @@ class GoogleMyBusiness extends BaseReview
             }
 
 
-            if ( ($data && is_array($data)) && ( $locationInfo )) {
+            if ( ($data && is_array($data)) && ( !empty($locationInfo) && is_array($locationInfo) )) {
                 $businessInfo = [
-                    'name'           => $locationInfo['locationName'],
-                    'url'            => $locationInfo['metadata']['newReviewUrl'],//$locationInfo['websiteUrl'],
-                    'address'        => $locationInfo['address'],
+                    'name'           => isset($locationInfo['locationName']) ? $locationInfo['locationName'] : '',
+                    'url'            => isset($locationInfo['metadata']) ? $locationInfo['metadata']['newReviewUrl'] : '',//$locationInfo['websiteUrl'],
+                    'address'        => isset($locationInfo['address']) ? $locationInfo['address'] : '',
                     'average_rating' => ArrayHelper::get($data, 'averageRating'),
                     'total_rating'   => ArrayHelper::get($data, 'totalReviewCount'),
-                    'phone'          => $locationInfo['primaryPhone'],
+                    'phone'          => isset($locationInfo['primaryPhone']) ? $locationInfo['primaryPhone'] : '',
                     'platform_name'  => $this->platform,
                     'status'         => true
                 ];
@@ -258,219 +346,66 @@ class GoogleMyBusiness extends BaseReview
         return $settings;
     }
 
-    public function getAdvanceSettings(){
-
-        $google_advance_settings =  get_option('google_my_business_advance_settings',false);
-
-        if(!$google_advance_settings){
-
-            $google_advance_settings = array(
-		        'advance_settings' => array(
-
-			        'auto_syncing'      => 'true',
-                    'check_new_review'  => 'daily',
-                    'client_id'         => '',
-                    'client_secret'     => ''
-                    
-		        )
-	        );
-
-        }
-        
-        wp_send_json_success([
-
-            'message'   => __('Google Advance Settings', 'wpsocialreviews'),
-            'settings'  => $google_advance_settings//json_decode(json_encode($google_advance_settings), FALSE)
-
-        ], 200);
-
-    }
-
-    public function saveAdvanceSettings(){
-
-        $request_advance_settings   =   wp_unslash($_REQUEST['advance_settings']);
-        $google_advance_settings    =   update_option('google_my_business_advance_settings',$request_advance_settings);
-        
-
-        // wp_send_json_success([
-
-        //     'message'   => __('Google Advance Settings Saved!!', 'wpsocialreviews'),
-        //     'settings'  => $google_advance_settings,//json_decode(json_encode($google_advance_settings), FALSE)
-        //     'request_advance_settings'  => $request_advance_settings
-        // ], 200);
-
-        //$this->syncAddOrRemove();
-        $google_advance_settings    =   get_option('google_my_business_advance_settings',false);
-
-        if(!$google_advance_settings){
-
-            $google_advance_settings = array(
-                'advance_settings' => array(
-
-                    'auto_syncing'      => 'true',
-                    'check_new_review'  => 'daily',
-                    'client_id'         => '',
-                    'client_secret'     => ''
-                    
-                )
-            );
-
-        }
-
-        wp_send_json_success([
-
-            'message'   => __('Google Advance Settings Saved!!', 'wpsocialreviews'),
-            'settings'  => $google_advance_settings,//json_decode(json_encode($google_advance_settings), FALSE)
-            'request_advance_settings'  => $request_advance_settings
-        ], 200);
-
-        // if( ($google_advance_settings['advance_settings']['auto_syncing'])  === 'true'  ){
-
-        //     $settings = get_option($this->optionKey);
-        //     if (!$settings || empty($settings['api_key'])) {
-        //         $settings = [
-        //             'api_key'  => '',
-        //             'place_id' => ''
-        //         ];
-        //     }
-            
-        //     $apiKey     =   $settings['api_key']; 
-        //     $placeId    =   $settings['place_id'];
-            
-        //     try {
-
-        //         $businessInfo = $this->verifyCredential($apiKey, $placeId);
-        //         wp_send_json_success([
-        //             'message'       => __('Google Business Reviews successfully saved', 'wpsocialreviews'),
-        //             'business_info' => $businessInfo
-        //         ], 200);
-
-        //     } catch (\Exception $exception) {
-
-        //         wp_send_json_error([
-        //             'message' => $exception->getMessage()
-        //         ], 423);
-                
-        //     }
-
-        // }
-        
-       
-
-    }
-
-    //google sync options
-    public function syncAddOrRemove(){
-
-        $google_advance_settings =  get_option('google_my_business_advance_settings',false);
-
-        if(!$google_advance_settings){
-
-            $google_advance_settings = array(
-                'advance_settings' => array(
-
-                    'auto_syncing'      => 'true',
-                    'check_new_review'  => 'daily'
-                    
-                )
-            );
-
-        }
-
-        $cron_clear_cache   = isset( $settings['advance_settings']['auto_syncing'] ) ? $settings['advance_settings']['auto_syncing'] : 'false';
-        $recurrence         = isset( $settings['advance_settings']['check_new_review'] ) ? $settings['advance_settings']['check_new_review'] : 'daily';
-
-        if ( $cron_clear_cache === 'false' ) {
-
-            wp_clear_scheduled_hook( 'interval_cron_job_'.$this->platform );
-
-        } else if ( $cron_clear_cache === 'true' ) {
-
-            //Clear the existing cron event
-            wp_clear_scheduled_hook( 'interval_cron_job_'.$this->platform );
-            wp_schedule_event( time(), $recurrence, 'interval_cron_job_'.$this->platform );
-
-        }
-
-    }
-
-    public function syncReviewsOnCronJob(){
-
-        $settings = get_option($this->optionKey);
-        if (!$settings || empty($settings['api_key'])) {
-            $settings = [
-                'api_key'  => '',
-                'place_id' => ''
-            ];
-        }
-        
-        $apiKey     =   $settings['api_key']; 
-        $placeId    =   $settings['place_id'];
-        
-        try {
-            $businessInfo = $this->verifyCredential($apiKey, $placeId);
-            wp_send_json_success([
-                'message'       => __('Google Business Reviews successfully saved', 'wpsocialreviews'),
-                'business_info' => $businessInfo
-            ], 200);
-
-        } catch (\Exception $exception) {
-            wp_send_json_error([
-                'message' => $exception->getMessage()
-            ], 423);
-        }
-
-    }
-
-    public function getUserData(){
+    public function getUserData() {
         try {
 
-            $accessCode = sanitize_text_field($_REQUEST['access_code']);
+            $accessCode = sanitize_text_field($_REQUEST['verificationData']);
 
-            $url = 'https://oauth2.googleapis.com/token';
+            // $url = 'https://oauth2.googleapis.com/token';
 
-            $headers = array(
-                'Content-Type' => 'application/http',
-                'Content-Transfer-Encoding' => 'binary',
-                'MIME-Version' => '1.0',
-            );
+            // $headers = array(
+            //     'Content-Type' => 'application/http',
+            //     'Content-Transfer-Encoding' => 'binary',
+            //     'MIME-Version' => '1.0',
+            // );
         
-            $args = [
-                'headers' => $headers
-            ];
+            // $args = [
+            //     'headers' => $headers
+            // ];
         
-            $body = [
-                'code'          => $accessCode,//'4/zgHZdKC7zYHHwlwiaL0kR2sVzpjpprpPiV-Xw-QN7fG3J2i12ltsoh4',
-                'grant_type'    => 'authorization_code',
-                'redirect_uri'  => 'urn:ietf:wg:oauth:2.0:oob',
-                'client_id'     => '1066221839285-ckecknkno31o1ma3ti37lv4fb3vlidhi.apps.googleusercontent.com',
-                'client_secret' => 'mkhMmZ-0T2VEYuwEkfn5umqm'
-            ];
+            // $body = [
+            //     'code'          => $accessCode,//'4/zgHZdKC7zYHHwlwiaL0kR2sVzpjpprpPiV-Xw-QN7fG3J2i12ltsoh4',
+            //     'grant_type'    => 'authorization_code',
+            //     'redirect_uri'  => $this->redirect,// 'urn:ietf:wg:oauth:2.0:oob',
+            //     'client_id'     => $this->clientId,//'1066221839285-ckecknkno31o1ma3ti37lv4fb3vlidhi.apps.googleusercontent.com',
+            //     'client_secret' => $this->clientSecret//'mkhMmZ-0T2VEYuwEkfn5umqm'
+            // ];
         
-            $args['body'] = json_encode($body);
+            // $args['body'] = json_encode($body);
         
-            $args['method'] = 'POST';
+            // $args['method'] = 'POST';
         
-            $request = wp_remote_request($url, $args);
+            // $request = wp_remote_request($url, $args);
 
-            if (is_wp_error($request)) {
-                throw new \Exception($request->get_error_message());
-            }
+            // if (is_wp_error($request)) {
+            //     throw new \Exception($request->get_error_message());
+            // }
 
-            $body = json_decode(wp_remote_retrieve_body($request), true);
+            // $body = json_decode(wp_remote_retrieve_body($request), true);
 
-            if(!empty($body['error'])) {
-                $error = 'Unknown Error';
-                if(isset($body['error_description'])) {
-                    $error = $body['error_description'];
-                } else if(!empty($body['error']['message'])) {
-                    $error = $body['error']['message'];
-                }
-                //return new \WP_Error(423, $error);
-                wp_send_json_error([
-                    'message' => $error
-                ], 423);
-            }
+            // if(!empty($body['error'])) {
+            //     $error = 'Unknown Error';
+            //     if(isset($body['error_description'])) {
+            //         $error = $body['error_description'];
+            //     } else if(!empty($body['error']['message'])) {
+            //         $error = $body['error']['message'];
+            //     }
+            //     //return new \WP_Error(423, $error);
+            //     wp_send_json_error([
+            //         'message' => $error
+            //     ], 423);
+            // }
+
+            $body = $this->generateAccessKey($accessCode);
+            $body['created_at'] = time(); 
+            update_option('google_api_settings',$body);
+
+            // wp_send_json_success([
+
+            //     'settings'  => 'Successfully added user info',
+            //     'body'      => $body
+
+            // ]);
             
             $accessToken = $body['access_token'];
 
@@ -498,13 +433,19 @@ class GoogleMyBusiness extends BaseReview
             $data       = json_decode(wp_remote_retrieve_body($response), true);
             $account    = substr($data['accounts'][0]['name'], 9);
 
+            if( !$account || empty( $account ) ) {
+                wp_send_json_error([
+                    'message' => __('Account not found', 'wpsocialreviews')
+                ], 423);
+            }
+
             //get locations
             $fetchUrl   = "https://mybusiness.googleapis.com/v4/accounts/".$account."/locations";
             $response   = wp_remote_get($fetchUrl,$args);
             $data       = json_decode(wp_remote_retrieve_body($response), true);
             $locations  = $data['locations'];
 
-            if( empty( $locations ) ){
+            if( !$locations || empty( $locations ) ) {
                 wp_send_json_error([
                     'message' => __('We didn\'t find any business location from this email address', 'wpsocialreviews')
                 ], 423);
@@ -515,9 +456,8 @@ class GoogleMyBusiness extends BaseReview
 
             wp_send_json_success(
                 [
-                    'settings'  => 'Successfully added user info',
-                    //'account'   => $account,
-                    'locations' => $locationsLists,
+                    'settings'      => 'Successfully added user info',
+                    'locations'     => $locationsLists,
                     'access_token'  => $accessToken
                 ]
             );
@@ -529,11 +469,74 @@ class GoogleMyBusiness extends BaseReview
 
     }
 
-    public function getAdditionalInfo(){
+    public function getAdditionalInfo() {
 
         $locationsLists = get_option('social_review_google_my_business_locations_list');
         return $locationsLists;
         
+    }
+
+    //for save settings like sync,
+    public function getAdvanceSettings() {
+
+        //if main settings is configured then do advance settings .. check url,api,place id exists
+        $apiSettings = get_option($this->optionKey,false);
+        $settings    = false;
+
+        if ($apiSettings || !empty($apiSettings['api_key'])) {
+            $settings = get_option('google_global_settings', false);
+            if(!$settings) {
+                $settings = array(
+                    'global_settings' => array(
+                        'auto_syncing'              => 'false',
+                        'fetch_review_recurrence'   => 'daily'
+                    )
+                );
+            }
+        }
+
+        wp_send_json_success([
+            'message'    => __('Settings Found Successfully', 'wpsocialreviews'),
+            'settings'   => $settings,
+        ], 200);
+        
+
+    }
+
+    public function saveAdvanceSettings() {
+
+        $args = wp_unslash( $_REQUEST['args'] );
+        update_option('google_global_settings', $args);
+        
+        $this->doCronEvent();
+
+        wp_send_json_success([
+
+            'message'   => __('Settings Saved Successfully', 'wpsocialreviews'),
+
+        ], 200);
+
+    }
+
+    public function doCronEvent() {
+
+        $settings = get_option('google_global_settings', false);
+        
+        if( $settings ) {
+            //check sync is on or off, if off clear cron event
+            $sync = isset(  $settings['global_settings']['auto_syncing']  )?$settings['global_settings']['auto_syncing']:'true';
+            $recurrence   = isset( $settings['global_settings']['fetch_review_recurrence'] ) ? $settings['global_settings']['fetch_review_recurrence'] : 'daily';
+            
+            if( $sync === 'false' ) {
+                // clear cron event
+                wp_clear_scheduled_hook( 'wpsr_daily_event_'.$this->platform );
+            }else if ( $sync === 'true' ) {
+                //clear the existing cron event
+                wp_clear_scheduled_hook( 'wpsr_daily_event_'.$this->platform );
+                wp_schedule_event( time(), $recurrence, 'wpsr_daily_event_'.$this->platform );
+            }
+        }
+
     }
 
 }

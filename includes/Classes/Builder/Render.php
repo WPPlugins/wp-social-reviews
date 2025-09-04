@@ -148,10 +148,6 @@ class Render
 
 		$html .= $template_meta['show_header'] === 'true' ? '</div>' : '';
 
-        if( !WPSOCIALREVIEWS_PRO ){
-            $html .= '<p>Powered by <a target="_blank" href="'.esc_url('https://wordpress.org/plugins/wp-social-reviews/').'"> WP Social Reviews</a></p>';
-        }
-
 		$html .= '</div>';
 
 		return apply_filters( 'wpsocialreviews/rendered_reviews_template_html', $html, $reviews, $template_meta );

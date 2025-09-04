@@ -29,7 +29,11 @@ if( !function_exists('wpsr_render_reviewer_image_html') ){
 		?>
 		<div class="wpsr-reviewer-image">
 			<a itemprop="url" href="<?php echo esc_url( $reviewer_url ); ?>" target="_blank">
-				<img itemprop="image" src="<?php echo esc_html( $reviewer_img ); ?>"/>
+                <?php if($reviewer_img){ ?>
+				    <img itemprop="image" src="<?php echo esc_html( $reviewer_img ); ?>"/>
+                <?php }else{?>
+                    <img itemprop="image" src="<?php echo esc_html( WPSOCIALREVIEWS_URL.'/assets/images/template/review-template/placeholder-image.png' ); ?>"/>
+                <?php } ?>
 			</a>
 		</div>
 		<?php
@@ -236,10 +240,17 @@ if( !function_exists('wpsr_render_review_template_business_info') ) {
                     $html .= isset($url) ? '<a href="'.esc_url($url).'" target="_blank">' : '';
 
                         foreach ($reviews as $index => $review) {
+
                             if ($index === 4) {
                                 break;
                             }
-                            $html .= '<img src="' . $review->reviewer_img . '" alt="'.$review->reviewer_name.'"/>';
+
+                            if( $review->reviewer_img ) {
+                                $html .= '<img src="' . $review->reviewer_img . '" alt="'.$review->reviewer_name.'"/>';
+                            }else{
+                                $html .= '<img src="' . WPSOCIALREVIEWS_URL.'/assets/images/template/review-template/placeholder-image.png' . '" alt="'.$review->reviewer_name.'"/>';
+                            }
+
                         }
                         $html .= '<img src="' . WPSOCIALREVIEWS_URL . '/assets/images/icon/more.png"/>';
 

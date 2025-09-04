@@ -4,20 +4,20 @@ Tags: google, facebook, messenger, Twitter, reviews, recommendations, feeds, cha
 Requires at least: 4.7
 Tested up to: 5.4
 Requires PHP: 5.7
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Using WP Social Reviews plugin, you can add user's reviews on your WordPress site from Google, Facebook, Yelp, Zomato and so on. We are working everyday to add more social sites with our plugin. You can also use the freedom to add feeds from different social network sites and you can also add live chats on your sites using our plugin.
+Using WP Social Reviews plugin, you can add user's reviews on your WordPress site from Google, Facebook, Airbnb, Yelp, Zomato and so on. We are working everyday to add more social sites with our plugin. You can also use the freedom to add feeds from different social network sites and you can also add live chats on your sites using our plugin.
 
 == Description ==
 [Demo](https://wpmanageninja.com/wp-social-reviews/) | [User Guide](https://gutendev.com/docs/wp-social-reviews/) | [Get Support](https://gutendev.com/submit-ticket/)
 
-**WP Social Reviews** is the all-in-one WordPress plugin for automatically integrating your social media reviews, newsfeeds, and chat functionalities on your website.
+**WP Social Reviews** is the all-in-one WordPress plugin for automatically integrating your social media reviews, news feeds, and chat functionalities on your website.
 
 The power of real and authentic testimonials on your business website site is limitless. Nothing assures the visitors more than the real and genuine business testimonials and reviews before hitting the purchase button. Your business may have plenty of reviews on different social platforms like Facebook, Google My Business, Yelp or Zomato. Still, you are struggling to import social reviews on your website manually. If it is, **WP Social Reviews** is your solution. It brings all your business's social channels under one umbrella, making them easy to manage, showcase and filter.
 
-Not just that, this plugin also allows you to import your business's social media feeds (Facebook, Instagram, Twitter, etc.) hashtag campaigns, automatically! And what makes it better? The ability to manage live chats on your website using the business's Facebook/WhatsApp messenger.
+Not just that, this plugin also allows you to import your business's social media feeds (Facebook, Instagram, Twitter, etc.) hashtag campaigns, automatically! And what makes it better? The ability to manage live chats on your website using the business's Facebook/WhatsApp/Telegram messenger.
 
 **WP Social Reviews** is the most efficient plugin to gather all your social reviews and recommendations from multiple social sites to your website and boost your business. As mentioned earlier, **WP Social Reviews** offers 3 significant services in one single plugin:
 * Social Reviews
@@ -27,9 +27,15 @@ Not just that, this plugin also allows you to import your business's social medi
 = Social Reviews =
 **WP Social Reviews** allows you to import all the Google reviews from Google My Business to your WordPress site more quickly and efficiently. WP Social Reviews is the perfect solution to import reviews from different social platforms. The review platforms you can import using **WP Social Reviews** in a nutshell:
 * Google Places
+* Airbnb (Up to 5 reviews in the free version)
 * Facebook (Pro)
+* Amazon (Pro)
 * Yelp (Pro)
 * Zomato (Pro)
+* Aliexpress (Pro)
+* Trustpilot (Pro)
+* Zillow (Pro)
+* Tripadvisor (Pro)
 
 = Social Feeds =
 Not only reviews! Can import all of your social media updates to your website. You can even use **WP Social Reviews** to showcase your social feeds like showing Facebook Posts, Tweets, Instagram Feeds, Pinterest Pins, etc. Here goes the list of social media channels this plugin supports:
@@ -43,10 +49,13 @@ Not only reviews! Can import all of your social media updates to your website. Y
 * Tumblr (Coming soon)
 
 = Social Chat =
-**WP Social Reviews** allows your visitors to chat with you using different popular social chat platforms like Messenger, Whatsapp, etc. directly from your website pages. For now, the plugin supports Facebook Messenger, but other platforms such as WhatsApp and Telegram will be integrated soon.
+**WP Social Reviews** allows your visitors to chat with you using different popular social chat platforms like Messenger, Whatsapp, Telegram, etc. directly from your website pages. The plugin supports Facebook Messenger, which is free for all users. Besides WhatsApp and Telegram comes in the pro version. Some other platforms will be integrated in the future.
+* Messenger
+* WhatsApp
+* Telegram
 
 
-In this version of **WP Social reviews**, you get **Google My Business** integration for **FREE**, and also you get to import unlimited Google My Business reviews. We have **Messenger** integration with any of your WordPress sites for free to give your users a unique touch of on-site social chat. You can also fetch **Twitter** feeds on your website for FREE just by one click!
+In this version of **WP Social reviews**, you get **Google My Business** integration for **FREE**. Also, you get to import unlimited Google My Business reviews with Google auto-sync feature. **Messenger** integration with any of your WordPress sites is free to give your users a unique touch of on-site social chat. You can also fetch **Twitter** feeds on your website for FREE just by one click!
 
 
 == WP Social Reviews Features ==
@@ -54,7 +63,9 @@ In this version of **WP Social reviews**, you get **Google My Business** integra
 * Shortcode supported
 * 100% SEO friendly
 * Import & Display Unlimited Google My Business Reviews FREE
+* Google reviews auto-sync feature
 * Live On-site Messenger chat on any page
+* Chat Color Styling Option
 * Twitter social feeds on the website
 * Realtime review synchronization
 * Review sync in a predefined time interval
@@ -79,7 +90,7 @@ In this version of **WP Social reviews**, you get **Google My Business** integra
 One single plugin to serve you in multiple social aspects, that's **WP Social Reviews**. This super-smart plugin takes care of importing your social reviews, automatically manages your social posts on your WordPress website, and provides a social chatbox on your website to allow your visitors to communicate with you directly. No need to install multiple plugins for social reviews, social feeds, or social chat individually. **WP Social Reviews** does it entirely all alone.
 
 = WP Social Reviews Offers Unlimited Google Reviews =
-Get yourself the feature to import and display unlimited Google Reviews on your website. Most users struggle because of the limitation of the plugin they use. Using **WP Social Reviews**, users can import unlimited Google My Business Reviews, and this feature comes completely free with the plugin.
+Get yourself the feature to import and display unlimited Google Reviews on your website. Most users struggle because of the limitation of the plugin they use. Using **WP Social Reviews**, users can import unlimited Google My Business Reviews, and this feature comes completely free with the plugin. Also, enjoy the Google auto-sync feature for free.
 
 = Elegant Review Presentation =
 Showcase your reviews smartly and beautifully with the prebuilt templates and customization setting with **WP Social Reviews**. Prebuilt Grid, Slide, Masonry layouts to display all your reviews on your website very smarty and elegantly. You can rearrange reviews, recommendations, ratings using completely customizable pre-built templates.
@@ -110,9 +121,9 @@ You can also request any features you want to come with the installation of the 
 - Review our plugin at [WordPress.org](https://wordpress.org/support/plugin/wp-social-reviews/reviews/)
 
 == WP Social Reviews Business Version ==
-* Add Facebook, Yelp, Zomato social reviews
-* Display Instagram, Pinterest, Dribble, Behance, Tumblr Social Feeds
-* WhatsApp, Telegram(coming Soon) Social Chat Integration
+* Add Facebook, Amazon, Yelp, Zomato, Aliexpress, Trustpilot, Zillow, Tripadvisor reviews
+* Display Instagram, Pinterest, Dribble, Behance, Tumblr Social Feeds (Coming soon)
+* WhatsApp, Telegram, Social Chat Integration
 * Display Merged Reviews from all Integrated Social Platforms
 * Display Average Rating
 * Display High Rating Using Rating Filter.
@@ -156,6 +167,14 @@ Install From WordPress Admin Panel:
 7. Twitter Template
 
 == Changelog ==
+
+1.2.1
+New - Added Airbnb review platform
+New - Added Google reviews auto sync option
+New - Added Messenger header background, title, caption styling option
+New - Added Messenger will open on same window
+New - Added Tinymce editor on greeting message
+New - Fixed: Google my business configuration documentation link
 
 1.2.0
 New - Added Google My Business API

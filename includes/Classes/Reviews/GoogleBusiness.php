@@ -29,6 +29,7 @@ class GoogleBusiness extends BaseReview
         $placeId = sanitize_text_field($_REQUEST['source_id']);
 
         try {
+
             $businessInfo = $this->verifyCredential($apiKey, $placeId);
             wp_send_json_success([
                 'message'       => __('Google Business Reviews successfully saved', 'wpsocialreviews'),
@@ -36,9 +37,11 @@ class GoogleBusiness extends BaseReview
             ], 200);
 
         } catch (\Exception $exception) {
+
             wp_send_json_error([
                 'message' => $exception->getMessage()
             ], 423);
+            
         }
     }
 
