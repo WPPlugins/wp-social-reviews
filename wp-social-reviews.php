@@ -5,7 +5,7 @@
  * Description: Adding recommendations, reviews from all social sites is one click away! You can add live chats using many services. Adding social feeds has never been that easy. Go wild with adding different social site's services within a few clicks!
  * Author: GutenDev
  * Author URI:  https://gutendev.com
- * Version: 1.2.2
+ * Version: 1.2.3
  * Text Domain: wpsocialreviews
  */
 use WPSocialReviews\Classes\Builder\Render;
@@ -17,7 +17,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('WPSOCIALREVIEWS_VERSION')) {
-    define('WPSOCIALREVIEWS_VERSION', '1.2.2');
+    define('WPSOCIALREVIEWS_VERSION', '1.2.3');
     define('WPSOCIALREVIEWS_DB_VERSION', 120);
     define('WPSOCIALREVIEWS_PRO', false);
     define('WPSOCIALREVIEWS_MAIN_FILE', __FILE__);

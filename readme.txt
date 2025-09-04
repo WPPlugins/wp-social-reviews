@@ -4,7 +4,7 @@ Tags: social feed, social reviews, social chat, google reviews, airbnb reviews, 
 Requires at least: 4.7
 Tested up to: 5.4
 Requires PHP: 5.6
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -167,6 +167,9 @@ Install From WordPress Admin Panel:
 7. Twitter Template
 
 == Changelog ==
+
+1.2.3
+New - Fixed: Messenger offline message css issue
 
 1.2.2
 New - Fixed: Google access code field message
