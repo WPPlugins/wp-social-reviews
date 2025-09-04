@@ -72,7 +72,7 @@ if (!defined('ABSPATH')) {
 		 );
 	 }
 
-	 public function getMessengerSettings(){
+	 public function getChatSettings(){
 
 		 $messengerSettings = get_option('messenger_settings');
 		 $pages = Helper::getPagesList();
@@ -85,7 +85,7 @@ if (!defined('ABSPATH')) {
 	 }
 
 
-	 public function saveMessengerConfig(){
+	 public function saveChatConfig(){
 		 $args = wp_unslash($_REQUEST['chat_config']);
 		 $messengerConfig = json_decode($args);
 

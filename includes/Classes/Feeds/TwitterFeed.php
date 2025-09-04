@@ -27,7 +27,7 @@ class TwitterFeed extends BaseFeed{
             $count      = $configs['feed_settings']['additional_settings']['feed_count'] ? $configs['feed_settings']['additional_settings']['feed_count'] : 6;
 	        $response   = $this->apiConnectionResponse($feed_type, $count);
 
-            $configs = self::formatTwitterConfig($configs['feed_settings']['additional_settings'], $response);
+            $configs = self::formatTwitterConfig($configs['feed_settings'], $response);
 
 
 	        $templateDetails = get_post($postId);
@@ -103,19 +103,22 @@ class TwitterFeed extends BaseFeed{
             	
             $name = $configs['dynamic']->screen_name;
 
-            $data_cache = '';
+            $data_cache = '';            
+          
             if ( $feed_type === 'home_timeline' ) {
 				$data_cache = 'twitter_data_cache_' . $feed_type . '_num' . $count . '';
 			} else {
 				$data_cache = 'twitter_data_cache_' . $feed_type . '_num' . $count . '';
-			}
+            }
+
             $response = array();
             // Check Cache.
 			if ( false !== $this->checkFeedCacheExists( $data_cache ) ) {
 				$response = $this->getFeedCache( $data_cache );
                 $cache_used     = true;
+                //return 'first '.$data_cache;
             }else{
-
+                
                 $settings = array(
                     'oauth_access_token' => $configs['dynamic']->oauth_token,
                     'oauth_access_token_secret' =>  $configs['dynamic']->oauth_token_secret,
@@ -153,6 +156,7 @@ class TwitterFeed extends BaseFeed{
         }
 
         public function saveUpdatedFeedEditorSettings(){
+
             $postId = intval($_REQUEST['post_id']);
             $args = wp_unslash($_REQUEST['args']);
 
@@ -161,9 +165,10 @@ class TwitterFeed extends BaseFeed{
 
 	        $feed_type  = $configs['feed_settings']['additional_settings']['feed_type'];
             $count      = $configs['feed_settings']['additional_settings']['feed_count'] ? $configs['feed_settings']['additional_settings']['feed_count'] : 6;
-	        $response   = $this->apiConnectionResponse($feed_type, $count);
+            
+            $response   = $this->apiConnectionResponse($feed_type, $count);
 
-            $configs = self::formatTwitterConfig($configs['feed_settings']['additional_settings'], $response);
+            $configs = self::formatTwitterConfig($configs['feed_settings'], $response);
 
 	        $templateDetails = get_post($postId);
 
@@ -177,14 +182,20 @@ class TwitterFeed extends BaseFeed{
 
 
         public function updateFeedEditorSettings(){
-	       $args = wp_unslash($_REQUEST['args']);
-	       $settings = $args['additional_settings'];
-	       $response = $this->apiConnectionResponse($settings['feed_type'], $settings['feed_count']);
-	       $configs = self::formatTwitterConfig($settings, $response);
-	        Helper::sendSuccess([
-		        'message'   => __('Twitter Settings Updated', 'wpsocialreviews'),
-		        'settings'   => $configs
-	        ]);
+
+	        $args = wp_unslash($_REQUEST['args']);
+	        $settings = $args;
+	        $response = $this->apiConnectionResponse($settings['additional_settings']['feed_type'], $settings['additional_settings']['feed_count']);
+            $configs = self::formatTwitterConfig($settings, $response);
+           
+            Helper::sendSuccess([
+
+                'message'   => __('Twitter Settings Updated', 'wpsocialreviews'),
+                'settings'  => $configs,
+                'args'      => $settings//additional_settings
+
+            ]);
+            
         }
 
         //workds on save new template
@@ -193,9 +204,17 @@ class TwitterFeed extends BaseFeed{
 			    'feed_settings' => array(
                    'platform' => 'twitter',
 				    'additional_settings' => array(
-					    'feed_type' => $settings['feed_type'] ? $settings['feed_type'] : 'user_timeline',
-					    'feed_count' => $settings['feed_count'] ? $settings['feed_count'] : 6,
-				    ),
+
+					    'feed_type' => $settings['additional_settings']['feed_type'] ? $settings['additional_settings']['feed_type'] : 'user_timeline',
+                        'feed_count' => $settings['additional_settings']['feed_count'] ? $settings['additional_settings']['feed_count'] : 6,
+                        
+                    ),
+                    'pagination_settings'   => array(
+
+                        'pagination_type'   => isset($settings['pagination_settings']['pagination_type'])?$settings['pagination_settings']['pagination_type']:'none',
+                        'paginate'          => isset($settings['pagination_settings']['paginate'])?$settings['pagination_settings']['paginate']:6,
+
+                    )
 			    ),
 			    'dynamic'	=> $response
 		    );
@@ -209,7 +228,11 @@ class TwitterFeed extends BaseFeed{
 				    'additional_settings' => array(
 					    'feed_type' => 'user_timeline',
 					    'feed_count' => 6,
-				    ),
+                    ),
+                    'pagination_settings'   => array(
+                        'pagination_type'  => 'none',
+                        'paginate'  => 6,
+                    )
 			    ),
 			    'dynamic'	=> $response
 		    );
@@ -331,8 +354,8 @@ class TwitterFeed extends BaseFeed{
             if ( $cron_clear_cache === 'false' ) {
                 wp_clear_scheduled_hook( 'interval_cron_job' );
             } else if ( $cron_clear_cache === 'true' ) {
-            //Clear the existing cron event
-            wp_clear_scheduled_hook( 'interval_cron_job' );
+                //Clear the existing cron event
+                wp_clear_scheduled_hook( 'interval_cron_job' );
                 wp_schedule_event( time(), $recurrence, 'interval_cron_job' );
             }
 

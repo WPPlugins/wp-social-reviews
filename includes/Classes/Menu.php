@@ -44,6 +44,11 @@ class Menu
             'manage_options',
             'admin.php?page=wpsocialreviews.php#/',
         );
+        $submenu['wpsocialreviews.php']['all-reviews'] = array(
+            __('All Reviews', 'wpsocialreviews'),
+            'manage_options',
+            'admin.php?page=wpsocialreviews.php#/all-reviews',
+        );
         $submenu['wpsocialreviews.php']['review_templates'] = array(
             __('All Templates', 'wpsocialreviews'),
             'manage_options',
@@ -53,8 +58,12 @@ class Menu
 		    __('Settings', 'wpsocialreviews'),
 		    'manage_options',
 		    'admin.php?page=wpsocialreviews.php#/settings/twitter-settings',
-	    );
-
+        );
+	    $submenu['wpsocialreviews.php']['support'] = array(
+		    __('Support', 'wpsocialreviews'),
+		    'manage_options',
+		    'admin.php?page=wpsocialreviews.php#/support',
+        );
     }
 
 	/**
@@ -82,6 +91,41 @@ class Menu
         return 'data:image/svg+xml;base64,' . base64_encode($svg);
     }
 
+    public function isPluginsActive( $plugin_file_path = NULL ){
+        $installed_plugins_list = get_plugins();
+        return isset( $installed_plugins_list[$plugin_file_path] );
+    }
+
+    public function fluentFormsActivationUrl() {
+        if ( isset( $_GET['activate'] ) ) unset( $_GET['activate'] );
+
+        $fluentform = 'fluentform/fluentform.php';
+
+        if( $this->isPluginsActive( $fluentform ) ) {
+            if( ! current_user_can( 'activate_plugins' ) ) { return; }
+
+            $activation_url = wp_nonce_url( 'plugins.php?action=activate&amp;plugin=' . $fluentform . '&amp;plugin_status=all&amp;paged=1&amp;s', 'activate-plugin_' . $fluentform );
+
+            return $activation_url;
+        }
+
+    }
+
+    public function fluentFormsInstallUrl() {
+        if ( isset( $_GET['activate'] ) ) unset( $_GET['activate'] );
+
+        $fluentform = 'fluentform/fluentform.php';
+
+        if( !$this->isPluginsActive( $fluentform ) ) {
+            if ( ! current_user_can( 'install_plugins' ) ) { return; }
+
+            $install_url = wp_nonce_url( self_admin_url( 'update.php?action=install-plugin&plugin=fluentform' ), 'install-plugin_fluentform' );
+
+            return $install_url;
+        }
+
+    }
+
 	/**
 	 *
 	 * Enqueue all js file which are needed for admin side
@@ -92,13 +136,23 @@ class Menu
     {
         if (isset($_GET['page']) && $_GET['page'] == 'wpsocialreviews.php') {
 
-            wp_enqueue_script('wpsocialreviews_boot', WPSOCIALREVIEWS_URL . 'assets/js/social-review-boot.js', array('jquery'), WPSOCIALREVIEWS_VERSION, true);
+            wp_enqueue_script('wpsocialreviews_boot', WPSOCIALREVIEWS_URL . 'assets/js/social-review-boot.js', array( 'jquery' ), WPSOCIALREVIEWS_VERSION, true);
             // 3rd party developers can now add their scripts here
             do_action('wpsocialreviews/booting_admin_app');
             wp_enqueue_script('wpsocialreviews_admin_app', WPSOCIALREVIEWS_URL . 'assets/js/social-review-admin.js', array('wpsocialreviews_boot'), WPSOCIALREVIEWS_VERSION, true);
+
+            wp_enqueue_script('slick', WPSOCIALREVIEWS_URL . 'assets/libs/slick/slick.min.js', array('jquery', 'wpsocialreviews_boot'), '2.0', true);
+	        wp_enqueue_script('jquery-masonry');
+	        wp_enqueue_script('imagesloaded');
+	        //wp_enqueue_script( 'wp-social-review', WPSOCIALREVIEWS_URL . 'assets/js/wp-social-review.js', array('jquery', 'slick'), WPSOCIALREVIEWS_VERSION, true );
+
+            wp_enqueue_style('slick', WPSOCIALREVIEWS_URL . 'assets/libs/slick/slick.css', array(), WPSOCIALREVIEWS_VERSION);
+            wp_enqueue_style('slick-theme', WPSOCIALREVIEWS_URL . 'assets/libs/slick/slick-theme.css', array(), WPSOCIALREVIEWS_VERSION);
+
             wp_enqueue_style('wpsocialreviews_admin_app', WPSOCIALREVIEWS_URL . 'assets/css/social-review-admin.css', array(), WPSOCIALREVIEWS_VERSION);
 
             $wpsocialreviewsAdminVars = apply_filters('wpsocialreviews/admin_app_vars', array(
+
                 'i18n'       => array(
                     'All Collections' => __('All Collections', 'wpsocialreviews')
                 ),
@@ -106,8 +160,15 @@ class Menu
                 'has_pro'    => defined('WPSOCIALREVIEWS_PRO') && WPSOCIALREVIEWS_PRO,
                 'ajaxurl'    => admin_url('admin-ajax.php'),
                 'image_upload_url' => admin_url('admin-ajax.php?action=wpsocial_review_admin_ajax_chat&route=wpsr_upload_image'),
+                'custom_image_upload_url' => admin_url('admin-ajax.php?action=wpsocial_review_admin_ajax&route=wpsr_upload_image'),
                 'twitter_authorize_url'   => 'https://gutendev.com/wp-content/plugins/twitter-login/process.php?return_url='.admin_url('admin.php?page=wpsocialreviews.php'),
-                'admin_url'     => admin_url('admin.php?page=wpsocialreviews.php'),
+                'google_authorize_url'    => 'https://gutendev.com/wp-content/plugins/google-login/examples/index.php?return_url='.admin_url('admin.php?page=wpsocialreviews.php'),
+                'admin_url'               => admin_url('admin.php?page=wpsocialreviews.php'),
+                'is_plugins_fluentform_active'      => is_plugin_active('fluentform/fluentform.php'),
+                'fluentform_activation_url'         => $this->fluentFormsActivationUrl(),
+                'fluentform_install_url'            => $this->fluentFormsInstallUrl(),
+                'google_my_business_admin_url'      => admin_url('admin.php')
+
             ));
 
             wp_localize_script('wpsocialreviews_boot', 'WPSocialReviewsAdmin', $wpsocialreviewsAdminVars);

@@ -2,8 +2,10 @@
 namespace WPSocialReviews\Classes\Builder;
 use WPSocialReviews\Classes\Helper;
 
-class Messenger{
-	public function messengerRegister(){
+class Chat{
+
+
+	public function chatRegister(){
 		add_action('wp_footer', array($this, 'render'));
 	}
 
@@ -16,15 +18,35 @@ class Messenger{
 
 	public function render(){
 
-		$messengerSettings = get_option('messenger_settings');
+		$messengerSettings = get_option('messenger_settings',false);
+		$whatsappSettings  = get_option('whatsapp_settings',false);
 
-		$html = '';
+		$check_has_multiplatform = $messengerSettings && $whatsappSettings ? 'wpsr-multiplatform-chat' : '';
 
-		$html .= $this->loadView('chat-templates/template1', array(
-			'messenger_settings' => $messengerSettings,
-		) );
+		if( $whatsappSettings ){
+			$html = '';
 
-		echo $html;
+			$html .= $this->loadView('chat-templates/template1', array(
+				'messenger_settings' => $whatsappSettings,
+				'check_has_multiplatform' => $check_has_multiplatform
+			) );
+
+			echo $html;
+		}
+
+
+		if($messengerSettings){
+			$html = '';
+
+			$html .= $this->loadView('chat-templates/template1', array(
+				'messenger_settings' => $messengerSettings,
+				'check_has_multiplatform' => $check_has_multiplatform
+			) );
+
+			echo $html;
+		}
+
+
 
 		//$page_list = implode(',', $messengerSettings['chat_settings']->additional_settings->page_list);
 
@@ -32,10 +54,6 @@ class Messenger{
 
 
 		<?php
-		// var_dump($page_list);
-		// if( is_page(explode( ',', $page_list )) ){
-
-		// }
 
 		$this->addAssets();
 	}
@@ -75,13 +93,13 @@ class Messenger{
 	public function addAssets()
 	{
 		wp_enqueue_style(
-			'wpsocialreviews_messenger',
-			WPSOCIALREVIEWS_URL . 'assets/css/social-review-messenger.css',
+			'wpsocialreviews_chat',
+			WPSOCIALREVIEWS_URL . 'assets/css/social-review-chat.css',
 			array(),
 			WPSOCIALREVIEWS_VERSION
 		);
 
-		wp_enqueue_script('wpsocialreviews_messenger', WPSOCIALREVIEWS_URL . 'assets/js/messenger.js', array('jquery'), WPSOCIALREVIEWS_VERSION, true);
+		wp_enqueue_script('wpsocialreviews_chat', WPSOCIALREVIEWS_URL . 'assets/js/chat.js', array('jquery'), WPSOCIALREVIEWS_VERSION, true);
 	}
 
 }

@@ -33,12 +33,18 @@ class AdminAjaxChatHandler
     {
         $route = sanitize_text_field($_REQUEST['route']);
         $validRoutes = array(
+
             //api verification related routes
-            'save_messenger_chat_settings'    => 'handleCredentialSave',
-            'get_messenger_chat_settings'     => 'getMessengerSettings',
-            'save_messenger_chat_config'      => 'saveMessengerConfig',
+            'save_chat_settings'    => 'handleCredentialSave',
+            'get_chat_settings'     => 'getChatSettings',
+            'disconnect_chat_settings'  => 'disconnectChatSettings',
+
+            //update configs from settings panel
+            'save_updated_chat_config'      => 'saveUpdatedChatConfig',
+
             'wpsr_upload_image'               => 'handleFileUpload',
-            'disconnect_messenger_chat_settings'  => 'disconnectMessengerChatSettings',
+
+
         );
         if (isset($validRoutes[$route])) {
             do_action('wpsocialreviews/doing_ajax_chat_action_' . $route);
@@ -57,78 +63,239 @@ class AdminAjaxChatHandler
      **/
     public function handleCredentialSave()
     {
-        $args = wp_unslash($_REQUEST['args']);
-        $messengerSettings = json_decode($args);
+        $platform = sanitize_text_field($_REQUEST['platform']);
 
-        $messengerConfig = self::getMessengerConfig($messengerSettings);
+        if( $platform === 'messenger' ){
 
-        update_option('messenger_settings',$messengerConfig,'no');
+            $args = wp_unslash($_REQUEST['args']);
+            $messengerSettings = json_decode($args);
+            $messengerConfig = self::getMessengerConfig($messengerSettings);
+            update_option('messenger_settings',$messengerConfig,'no');
 
-        Helper::sendSuccess([
-            'message'   => 'Messenger Successfully Connected!',
-            'messenger_settings'   => $messengerConfig
-        ]);
+            $messengerSettings = get_option('messenger_settings',false);
+
+            Helper::sendSuccess([
+                'message'   => 'Messenger Successfully Connected!',
+                'connection_details'   => $messengerSettings,
+            ]);
+
+        }else if( $platform === 'whatsapp' ){
+
+            $args = wp_unslash($_REQUEST['args']);
+            $whatsappSettings = json_decode($args);
+
+            $whatsappConfig = self::getWhatsappConfig($whatsappSettings);
+            update_option('whatsapp_settings',$whatsappConfig,'no');
+            $whatsappSettings = get_option('whatsapp_settings',false);
+            Helper::sendSuccess([
+                'message'   => 'Whatsapp Successfully Connected!',
+                'connection_details'   => $whatsappSettings
+            ]);
+
+        }
     }
 
-    public function getMessengerSettings(){
 
-        $messengerSettings = get_option('messenger_settings');
-        $pages = Helper::getPagesList();
-        Helper::sendSuccess([
-            'message'   => 'success',
-            'messenger_settings'   => $messengerSettings,
-	        'pages' => $pages
-        ]);
+    //Verification Getters
+    public function getChatSettings(){
+
+
+
+        $platform = sanitize_text_field($_REQUEST['platform']);
+
+        if( $platform === 'messenger' ){
+
+            $messengerSettings = get_option('messenger_settings',false);
+            $pages = Helper::getPagesList();
+            Helper::sendSuccess([
+                'message'   => 'success',
+                'connection_details'   => $messengerSettings,
+                'pages' => $pages
+            ]);
+
+        }else if( $platform === 'whatsapp' ){
+
+            $whatsappSettings = get_option('whatsapp_settings',false);
+
+            $pages = Helper::getPagesList();
+            Helper::sendSuccess([
+                'message'   => 'success',
+                'connection_details'   => $whatsappSettings,
+                'pages'     => $pages
+            ]);
+
+        }
 
     }
 
-    public function saveMessengerConfig(){
+    public function saveUpdatedChatConfig(){
 
-        $args = wp_unslash($_REQUEST['chat_config']);
-        $messengerConfig = $args;
+        $platform = sanitize_text_field($_REQUEST['platform']);
 
-	    $messengerConfig = array(
-		    'chat_settings' => $messengerConfig
-	    );
+        if( $platform === 'messenger' ){
 
-        update_option('messenger_settings', $messengerConfig,'no');
+            $args = wp_unslash($_REQUEST['chat_config']);
 
-        $getMessengerConfig = get_option('messenger_settings');
+            $messengerConfig = $args;
+            $messengerConfig = array(
+                'chat_settings' => $messengerConfig
+            );
 
-        Helper::sendSuccess([
-            'message'   => 'success',
-            'messenger_settings'   => $getMessengerConfig
-        ]);
+            update_option('messenger_settings', $messengerConfig,'no');
+            $getMessengerConfig = get_option('messenger_settings',false);
+
+            Helper::sendSuccess([
+                'message'   => __('Successfully Updated','wpsocialreviews'),
+                'connection_details'   => $getMessengerConfig
+            ]);
+
+
+        }else if( $platform === 'whatsapp' ){
+
+            $args = wp_unslash($_REQUEST['chat_config']);
+            $messengerConfig = $args;
+            $messengerConfig = array(
+                'chat_settings' => $messengerConfig
+            );
+
+            update_option('whatsapp_settings', $messengerConfig,'no');
+            $getWhatsappConfig = get_option('whatsapp_settings',false);
+
+            Helper::sendSuccess([
+                'message'   => __('Successfully Updated','wpsocialreviews'),
+                'connection_details'   => $getWhatsappConfig
+            ]);
+
+        }
 
     }
 
-    public static function getMessengerConfig($settings) {
-
+    public static function getWhatsappConfig($settings){
         $data =  array(
 
             'chat_settings' => array(
-	            'chat_header' => array(
-		            'name'      =>  __( 'GutenDev', 'wpsocialreviews' ),
-		            'caption'   => __('Typically replied within a hour', 'wpsocialreviews' ),
-		            'picture'     => WPSOCIALREVIEWS_URL .'assets/images/chat-imgs/user-profile.png'
+                'template'  => 'template1',
+                'phone_nmmber'  => isset($settings->phone_number) ? $settings->phone_number : '+880123456789',
+	            'template1' => array(
+		            'template'  => 'template1',
+		            'platform'	=> 'whatsapp',
+		            'chat_header' => array(
+			            'name'      =>  __( 'GutenDev', 'wpsocialreviews' ),
+			            'caption'   => __('Typically replies within a hour', 'wpsocialreviews' ),
+			            'picture'     => WPSOCIALREVIEWS_URL .'assets/images/chat-imgs/user-profile.png'
+		            ),
+		            'chat_body' => array(
+			            'greeting_msg'  =>   __( 'Hi! How can i help you?', 'wpsocialreviews')
+		            ),
+		            'chat_button' => array(
+			            'button_text' => __( 'Start Chat', 'wpsocialreviews'),
+			            'button_base_url' => 'https://api.whatsapp.com/send?phone=',
+			            'button_url'  => isset($settings->phone_number) ? $settings->phone_number : '+880123456789',
+			            'display_icon' => 'true'
+		            ),
+		            'chat_bubble' => array(
+			            'cb_button_text' => __( '', 'wpsocialreviews'),
+			            'cb_button_icon' => 'icon1',
+		            ),
+		            'additional_settings' => array(
+			            'chat_bubble_position' => 'bottom-right',
+			            'page_list' => array('-1'),
+			            'display_greeting' => 'false'
+		            ),
+		            'styles' => array(
+			            'button_color' =>  ''
+		            )
 	            ),
-	            'chat_body' => array(
-		            'greeting_msg'  => $settings->loginmsg ?  $settings->loginmsg :  __( 'Hi! How can we help you?
-', 'wpsocialreviews')
-	            ),
-                'chat_button' => array(
-                    'button_text' => __( 'Start Chat', 'wpsocialreviews'),
-                    'button_url'  => $settings->page_id ? $settings->page_id : 'gutendev',
-	                'display_icon' => true
+                'template2' => array(
+	                'template'  => 'template2',
+	                'platform'	=> 'whatsapp',
+	                'chat_header' => array(
+		                'name'      =>  __( 'Kevin Miller', 'wpsocialreviews' ),
+		                'caption'   => __('Typically replies within a hour', 'wpsocialreviews' ),
+		                'picture'     => WPSOCIALREVIEWS_URL .'assets/images/chat-imgs/user-profile.png'
+	                ),
+	                'chat_body' => array(
+		                'greeting_msg'  =>   __( 'Hey there 👋 ,  How can i help you?', 'wpsocialreviews')
+	                ),
+	                'chat_button' => array(
+		                'button_text' => __( 'Start Chat', 'wpsocialreviews'),
+		                'button_base_url' => 'https://api.whatsapp.com/send?phone=',
+		                'button_url'  => isset($settings->phone_number) ? $settings->phone_number : '+880123456789',
+		                'display_icon' => 'true'
+	                ),
+	                'chat_bubble' => array(
+		                'cb_button_text' => __( 'Need Help?', 'wpsocialreviews'),
+		                'cb_button_icon' => 'icon5',
+	                ),
+	                'additional_settings' => array(
+		                'chat_bubble_position' => 'bottom-right',
+		                'page_list' => array('-1'),
+		                'display_greeting' => 'false'
+	                ),
+	                'styles' => array(
+		                'button_color' =>  ''
+	                )
                 ),
-	            'additional_settings' => array(
-	            	'chat_bubble_position' => 'bottom-right',
-		            'page_list' => array('-1'),
-                    'display_greeting' => false
+                'template3' => array(
+	                'template'  => 'template3',
+	                'platform'	=> 'whatsapp',
+	                'chat_header' => array(
+		                'name'      =>  __( 'R. Thomas', 'wpsocialreviews' ),
+		                'caption'   => __('Typically replies within a hour', 'wpsocialreviews' ),
+		                'picture'     => WPSOCIALREVIEWS_URL .'assets/images/chat-imgs/user-profile.png'
+	                ),
+	                'chat_body' => array(
+                        'greeting_msg'  =>   __( 'Hi there 👋 . Quick question - How do you like our WP Social Reviews plugin so far?', 'wpsocialreviews')
+	                ),
+	                'chat_button' => array(
+		                'button_text' => __( 'Start Chat', 'wpsocialreviews'),
+		                'button_base_url' => 'https://api.whatsapp.com/send?phone=',
+		                'button_url'  => isset($settings->phone_number) ? $settings->phone_number : '+880123456789',
+		                'display_icon' => 'true'
+	                ),
+	                'chat_bubble' => array(
+		                'cb_button_text' => __( 'Book a Room', 'wpsocialreviews'),
+		                'cb_button_icon' => 'icon6',
+	                ),
+	                'additional_settings' => array(
+		                'chat_bubble_position' => 'bottom-right',
+		                'page_list' => array('-1'),
+		                'display_greeting' => 'false'
+	                ),
+	                'styles' => array(
+		                'button_color' =>  ''
+	                )
                 ),
-                'styles' => array(
-                    'button_color' => $settings->color ? $settings->color : '#0084ff'
-                )
+	            'template4' => array(
+				    'template'  => 'template4',
+				    'platform'	=> 'whatsapp',
+				    'chat_header' => array(
+					    'name'      =>  __( 'Shirley C. Lynn', 'wpsocialreviews' ),
+					    'caption'   => __('Sales Manager', 'wpsocialreviews' ),
+					    'picture'     => WPSOCIALREVIEWS_URL .'assets/images/chat-imgs/user-profile.png'
+				    ),
+				    'chat_body' => array(
+					    'greeting_msg'  =>   __( 'Looking for the WP Social Reviews offer? 🤑 I\'m happy to tell you about our promotional sale, up to 20% discount. Let me know if you\'ve any questions.', 'wpsocialreviews')
+				    ),
+				    'chat_button' => array(
+					    'button_text' => __( 'Start Chat', 'wpsocialreviews'),
+					    'button_base_url' => 'https://api.whatsapp.com/send?phone=',
+					    'button_url'  => isset($settings->phone_number) ? $settings->phone_number : '+880123456789',
+					    'display_icon' => 'true'
+				    ),
+				    'chat_bubble' => array(
+					    'cb_button_text' => __( '', 'wpsocialreviews'),
+					    'cb_button_icon' => 'icon2',
+				    ),
+				    'additional_settings' => array(
+					    'chat_bubble_position' => 'bottom-right',
+					    'page_list' => array('-1'),
+					    'display_greeting' => 'false'
+				    ),
+				    'styles' => array(
+					    'button_color' =>  ''
+				    )
+			    ),
             )
 
         );
@@ -136,20 +303,176 @@ class AdminAjaxChatHandler
         return $data;
     }
 
-	public function disconnectMessengerChatSettings(){
-    	$is_deleted = delete_option('messenger_settings');
+    public static function getMessengerConfig($settings) {
 
-    	if( $is_deleted ){
-		    Helper::sendSuccess([
-			    'message'   => __('Successfully Disconnected!', 'wpsocialreviews'),
-			    'messenger_settings'   => $is_deleted
-		    ]);
-	    } else {
-		    Helper::sendError([
-			    'message'   => __('Something went wrong. Please try again!', 'wpsocialreviews'),
-			    'messenger_settings'   => $is_deleted
-		    ]);
-	    }
+        $data =  array(
+
+            'chat_settings' => array(
+				'template'  => 'template1',
+				'page_id'  => $settings->page_id ? $settings->page_id : 'gutendev',
+	            'template1' => array(
+		            'template'  => 'template1',
+		            'platform'	=> 'messenger',
+		            'chat_header' => array(
+			            'name'      =>  __( 'GutenDev', 'wpsocialreviews' ),
+			            'caption'   => __('Typically replies within a hour', 'wpsocialreviews' ),
+			            'picture'     => WPSOCIALREVIEWS_URL .'assets/images/chat-imgs/user-profile.png'
+		            ),
+		            'chat_body' => array(
+			            'greeting_msg'  =>  $settings->loginmsg ?  $settings->loginmsg :  __( 'Hi! How can we help you?
+                        ', 'wpsocialreviews')
+		            ),
+		            'chat_button' => array(
+			            'button_text' => __( 'Start Chat', 'wpsocialreviews'),
+			            'button_base_url' => 'https://www.messenger.com/t/',
+			            'button_url'  => $settings->page_id ? $settings->page_id : 'gutendev',
+			            'display_icon' => 'true'
+		            ),
+		            'chat_bubble' => array(
+			            'cb_button_text' => __( '', 'wpsocialreviews'),
+			            'cb_button_icon' => 'icon7',
+		            ),
+		            'additional_settings' => array(
+			            'chat_bubble_position' => 'bottom-right',
+			            'page_list' => array('-1'),
+			            'display_greeting' => 'false'
+		            ),
+		            'styles' => array(
+			            'button_color' =>  $settings->color ? $settings->color : ''
+		            )
+	            ),
+                'template2' => array(
+	                'template'  => 'template2',
+	                'platform'	=> 'messenger',
+	                'chat_header' => array(
+		                'name'      =>  __( 'Kavin Miller', 'wpsocialreviews' ),
+		                'caption'   => __('Typically replies within a hour', 'wpsocialreviews' ),
+		                'picture'     => WPSOCIALREVIEWS_URL .'assets/images/chat-imgs/user-profile.png'
+	                ),
+	                'chat_body' => array(
+		                'greeting_msg'  =>   __( 'Hey there 👋 ,  How can i help you?
+', 'wpsocialreviews')
+	                ),
+	                'chat_button' => array(
+		                'button_text' => __( 'Start Chat', 'wpsocialreviews'),
+		                'button_base_url' => 'https://www.messenger.com/t/',
+		                'button_url'  => $settings->page_id ? $settings->page_id : 'gutendev',
+		                'display_icon' => 'true'
+	                ),
+	                'chat_bubble' => array(
+		                'cb_button_text' => __( 'Need Help?', 'wpsocialreviews'),
+		                'cb_button_icon' => 'icon5',
+	                ),
+	                'additional_settings' => array(
+		                'chat_bubble_position' => 'bottom-right',
+		                'page_list' => array('-1'),
+		                'display_greeting' => 'false'
+	                ),
+	                'styles' => array(
+		                'button_color' =>  $settings->color ? $settings->color : ''
+	                )
+                ),
+                'template3' => array(
+	                'template'  => 'template3',
+	                'platform'	=> 'messenger',
+	                'chat_header' => array(
+		                'name'      =>  __( 'R. Thomas', 'wpsocialreviews' ),
+		                'caption'   => __('QA Manager', 'wpsocialreviews' ),
+		                'picture'     => WPSOCIALREVIEWS_URL .'assets/images/chat-imgs/user-profile.png'
+	                ),
+	                'chat_body' => array(
+                        'greeting_msg'  =>   __( 'Hi there 👋 . Quick question - How do you like our WP Social Reviews plugin so far?', 'wpsocialreviews')
+	                ),
+	                'chat_button' => array(
+		                'button_text' => __( 'Share Feedback', 'wpsocialreviews'),
+		                'button_base_url' => 'https://www.messenger.com/t/',
+		                'button_url'  => $settings->page_id ? $settings->page_id : 'gutendev',
+		                'display_icon' => 'true'
+	                ),
+	                'chat_bubble' => array(
+		                'cb_button_text' => __( 'Feedback', 'wpsocialreviews'),
+		                'cb_button_icon' => 'icon6',
+	                ),
+	                'additional_settings' => array(
+		                'chat_bubble_position' => 'bottom-right',
+		                'page_list' => array('-1'),
+		                'display_greeting' => 'false'
+	                ),
+	                'styles' => array(
+		                'button_color' =>  $settings->color ? $settings->color : ''
+	                )
+                ),
+	            'template4' => array(
+		            'template'  => 'template4',
+		            'platform'	=> 'messenger',
+		            'chat_header' => array(
+			            'name'      =>  __( 'Shirley C. Lynn', 'wpsocialreviews' ),
+			            'caption'   => __('Sales Manager', 'wpsocialreviews' ),
+			            'picture'     => WPSOCIALREVIEWS_URL .'assets/images/chat-imgs/user-profile.png'
+		            ),
+		            'chat_body' => array(
+                        'greeting_msg'  =>   __( 'Looking for the WP Social Reviews offer? 🤑 I\'m happy to tell you about our promotional sale, up to 20% discount. Let me know if you\'ve any questions.', 'wpsocialreviews')
+                    ),
+		            'chat_button' => array(
+			            'button_text' => __( 'Start Chat', 'wpsocialreviews'),
+			            'button_base_url' => 'https://www.messenger.com/t/',
+			            'button_url'  => $settings->page_id ? $settings->page_id : 'gutendev',
+			            'display_icon' => 'true'
+		            ),
+		            'chat_bubble' => array(
+			            'cb_button_text' => __( '', 'wpsocialreviews'),
+			            'cb_button_icon' => 'icon2',
+		            ),
+		            'additional_settings' => array(
+			            'chat_bubble_position' => 'bottom-right',
+			            'page_list' => array('-1'),
+			            'display_greeting' => 'false'
+		            ),
+		            'styles' => array(
+			            'button_color' =>  $settings->color ? $settings->color : ''
+		            )
+	            )
+            )
+
+        );
+
+        return $data;
+
+    }
+
+	public function disconnectChatSettings(){
+
+        $platform = sanitize_text_field($_REQUEST['platform']);
+
+        if( $platform === 'messenger' ){
+            $is_deleted = delete_option('messenger_settings');
+
+            if( $is_deleted ){
+                Helper::sendSuccess([
+                    'message'   => __('Successfully Disconnected!', 'wpsocialreviews'),
+                    'messenger_settings'   => $is_deleted
+                ]);
+            } else {
+                Helper::sendError([
+                    'message'   => __('Something went wrong. Please try again!', 'wpsocialreviews'),
+                    'messenger_settings'   => $is_deleted
+                ]);
+            }
+        }else if( $platform === 'whatsapp'){
+            $is_deleted = delete_option('whatsapp_settings');
+
+            if( $is_deleted ){
+                Helper::sendSuccess([
+                    'message'   => __('Successfully Disconnected!', 'wpsocialreviews'),
+                    'messenger_settings'   => $is_deleted
+                ]);
+            } else {
+                Helper::sendError([
+                    'message'   => __('Something went wrong. Please try again!', 'wpsocialreviews'),
+                    'messenger_settings'   => $is_deleted
+                ]);
+            }
+        }
 
 	}
 

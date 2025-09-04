@@ -4,8 +4,14 @@ use WPSocialReviews\Classes\Helper;
 if( !empty($feeds) && is_array($feeds) ) {
 
 	?>
-	<div class="wpsr-twitter-template-1">
-		<?php foreach ($feeds as $index => $feed ) { ?>
+
+	<div class="wpsr-twitter-template-1" id="wpsr-twitter-tweet-<?php echo esc_html($templateId); ?>">
+		<?php foreach ($feeds as $index => $feed ) { 
+						
+			if(	$index >= $sinceId && $index <=	$maxId	) {
+
+		?>
+
 		<div class="wpsr-twitter-tweet">
 
 			<div class="wpsr-tweet-author-avatar">
@@ -83,7 +89,11 @@ if( !empty($feeds) && is_array($feeds) ) {
 
 		</div>
 
-		<?php } ?>
+		<?php 
+
+			}//if condition end
+		
+		} ?>
 
 	</div>
 

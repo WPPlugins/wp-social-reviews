@@ -3,14 +3,9 @@ use WPSocialReviews\Classes\Helper;
 
 if( !empty($reviews) && is_array($reviews) ){
 	foreach ($reviews as $index => $review ){
-		$numberOfReviews = isset( $template_meta['totalReviewsVal'] ) && intval( $template_meta['totalReviewsVal'] ) >= ( $index + 1 );
-
-		$filterByRating = $review->rating >= $template_meta['starFilterVal'] || $template_meta['starFilterVal'] === '6';
-
-		if (  ( $numberOfReviews ) && ($filterByRating) ) {
 			?>
-            <div class="wpsr-col-<?php echo esc_attr( $template_meta['column'] ) ?>">
-                <div class="wpsr-review-template-two <?php echo $review->platform_name ? 'wpsr-review-template-'. $review->platform_name : '';?>"
+            <div class="<?php ($template_meta['templateType'] === 'slider') ?  '' :  print('wpsr-col-'.$template_meta['column']); ?>">
+                <div class="wpsr-review-template wpsr-review-template-two <?php echo $review->platform_name ? 'wpsr-review-template-'. $review->platform_name : '';?>"
                      style="height:<?php echo ($template_meta['equal_height'] === 'true' ) ? $template_meta['equalHeightLen'].'px'  : '';  ?>"
                 >
 
@@ -48,7 +43,8 @@ if( !empty($reviews) && is_array($reviews) ){
 	                         *
 	                         * @hooked wpsr_render_reviewer_rating_html 10
 	                         * */
-	                        do_action('wpsocialreviews/reviewer_rating', $template_meta['reviewerrating'], $template_meta['rating_style'], $review->rating );
+                        do_action( 'wpsocialreviews/reviewer_rating', $template_meta['reviewerrating'],
+	                        $template_meta['rating_style'], $review->rating, $review->platform_name, $review->recommendation_type );
 
 
 	                        /**
@@ -79,7 +75,6 @@ if( !empty($reviews) && is_array($reviews) ){
             </div>
 
 			<?php
-		}
 	}
 }
 

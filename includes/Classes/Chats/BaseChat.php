@@ -18,7 +18,7 @@ abstract class BaseChat{
 	public function registerHooks()
 	{
 		add_action('wpsocialreviews/save_chat_settings_' . $this->platform, array($this, 'handleCredentialSave'));
-		add_action('wpsocialreviews/get_chat_settings_' . $this->platform, array($this, 'getMessengerSettings'));
-		add_action('wpsocialreviews/save_chat_configs_' . $this->platform, array($this, 'saveMessengerConfig'));
+		add_action('wpsocialreviews/get_chat_settings_' . $this->platform, array($this, 'getChatSettings'));
+		add_action('wpsocialreviews/save_chat_configs_' . $this->platform, array($this, 'saveChatConfig'));
 	}
 }

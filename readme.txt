@@ -2,55 +2,131 @@
 Contributors: devutpol, gutendev, chntito, codemonksuvro, kawsar007
 Tags: google, facebook, messenger, Twitter, reviews, recommendations, feeds, chat
 Requires at least: 4.7
-Tested up to: 5.3.2
+Tested up to: 5.4
 Requires PHP: 5.7
+Stable tag: 1.2.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Using WP Social Reviews plugin, you can add user's reviews on your WordPress site from Google, Facebook, Yelp, Zomato and so on. We are working everyday to add more social sites with our plugin. You can also use the freedom to add feeds from different social network sites and you can also add live chats on your sites using our plugin.
 
 == Description ==
-Have you ever thought about your business’s improvement? If yes, then you might know the power of real and authentic testimonials on your site. On social sites like Facebook, Google Map, you can have lots of reviews, but you are struggling with how you can add them to your site. WP Social Reviews is your solution. WP Social Reviews allows you to add all the reviews from different social networking sites on your WordPress site more quickly and efficiently. WP Social Reviews is all in one solution to add reviews form different social platforms, add social feeds, or even add chats on your WordPress site. WP Social Reviews is the most efficient plugin to gather all your reviews and recommendations on your website and boost your business. If you are an individual, you can even use WP Social Reviews to showcase your social feeds like showing Facebook Posts, Twitter Tweets, Instagram Feeds, Pinterest Pins, etc. You can also add your page’s messenger on your site by using WP Social Reviews.
+[Demo](https://wpmanageninja.com/wp-social-reviews/) | [User Guide](https://gutendev.com/docs/wp-social-reviews/) | [Get Support](https://gutendev.com/submit-ticket/)
 
-In this version we have Messenger integration with any of your WordPress site. You can also fetch Twitter feeds on your site with a number of filters just by one click!
-Adding Twitter, Messenger and Google Reviews are made super easy for you. Only a few clicks are required for adding the social services on your WordPress sites.
+**WP Social Reviews** is the all-in-one WordPress plugin for automatically integrating your social media reviews, newsfeeds, and chat functionalities on your website.
+
+The power of real and authentic testimonials on your business website site is limitless. Nothing assures the visitors more than the real and genuine business testimonials and reviews before hitting the purchase button. Your business may have plenty of reviews on different social platforms like Facebook, Google My Business, Yelp or Zomato. Still, you are struggling to import social reviews on your website manually. If it is, **WP Social Reviews** is your solution. It brings all your business's social channels under one umbrella, making them easy to manage, showcase and filter.
+
+Not just that, this plugin also allows you to import your business's social media feeds (Facebook, Instagram, Twitter, etc.) hashtag campaigns, automatically! And what makes it better? The ability to manage live chats on your website using the business's Facebook/WhatsApp messenger.
+
+**WP Social Reviews** is the most efficient plugin to gather all your social reviews and recommendations from multiple social sites to your website and boost your business. As mentioned earlier, **WP Social Reviews** offers 3 significant services in one single plugin:
+* Social Reviews
+* Social Feeds
+* Social Chats
+
+= Social Reviews =
+**WP Social Reviews** allows you to import all the Google reviews from Google My Business to your WordPress site more quickly and efficiently. WP Social Reviews is the perfect solution to import reviews from different social platforms. The review platforms you can import using **WP Social Reviews** in a nutshell:
+* Google Places
+* Facebook (Pro)
+* Yelp (Pro)
+* Zomato (Pro)
+
+= Social Feeds =
+Not only reviews! Can import all of your social media updates to your website. You can even use **WP Social Reviews** to showcase your social feeds like showing Facebook Posts, Tweets, Instagram Feeds, Pinterest Pins, etc. Here goes the list of social media channels this plugin supports:
+* Twitter
+* Instagram (Coming soon)
+* Pinterest (Coming soon)
+* Dribbble (Coming soon)
+* Behance (Coming soon)
+* Medium (Coming soon)
+* Reddit (Coming soon)
+* Tumblr (Coming soon)
+
+= Social Chat =
+**WP Social Reviews** allows your visitors to chat with you using different popular social chat platforms like Messenger, Whatsapp, etc. directly from your website pages. For now, the plugin supports Facebook Messenger, but other platforms such as WhatsApp and Telegram will be integrated soon.
+
+
+In this version of **WP Social reviews**, you get **Google My Business** integration for **FREE**, and also you get to import unlimited Google My Business reviews. We have **Messenger** integration with any of your WordPress sites for free to give your users a unique touch of on-site social chat. You can also fetch **Twitter** feeds on your website for FREE just by one click!
+
 
 == WP Social Reviews Features ==
-- Freemium
-- Easy to integrate social platforms
-- 100% SEO friendly
-- Shortcode support
-- Trim the text of your review
-- Support most of the page builders, including Elementor, Divi, King Composer, Visual Composer, WP-Bakery, Beaver Builder, etc.
-- Sort your reviews by the rating
-- Show or hide the reviewers’ image
-- Display up to five reviews for your Google Business reviews
-- You can keep all your reviews and recommendations on your WordPress Database
-- Sync your reviews realtime
-- Close to zero load time
-- Supports most of the themes
-- You can create multiple templates and save them
-- You can edit any saved template anytime
-- Use custom CSS
-- Hide Google Reviews if they do not include text
-- You can use Grid, Slider, Masonry on your site
-- No need to use multiple plugins for reviews
-- Add Messenger on your site by one click login
-- Add Twitter feeds on your site by a click only
-- Customize your template and filter your Tweets easily
-- Easy to integrate your APIs
+* Easy integration with social platforms (Google, Messenger, Twitter)
+* Shortcode supported
+* 100% SEO friendly
+* Import & Display Unlimited Google My Business Reviews FREE
+* Live On-site Messenger chat on any page
+* Twitter social feeds on the website
+* Realtime review synchronization
+* Review sync in a predefined time interval
+* Filter the number of reviews to display
+* On/Off Rating Display, Rating Styles
+* On/Off reviewers Name, Image, or Date display
+* Display your reviews and feeds in Grid
+* 5 Free Templates in Grid Layouts
+* Equal height
+* Trim review texts
+* Keep all your reviews and recommendations on the WordPress database.
+* Supports all page builders
+* Supports most WordPress themes
+* Create multiple templates
+* Edit saved template anytime
+* Easy API Integration
+* Use custom CSS
+* 24/7 Premium Support
+
+
+= WP Social Reviews is versatile =
+One single plugin to serve you in multiple social aspects, that's **WP Social Reviews**. This super-smart plugin takes care of importing your social reviews, automatically manages your social posts on your WordPress website, and provides a social chatbox on your website to allow your visitors to communicate with you directly. No need to install multiple plugins for social reviews, social feeds, or social chat individually. **WP Social Reviews** does it entirely all alone.
+
+= WP Social Reviews Offers Unlimited Google Reviews =
+Get yourself the feature to import and display unlimited Google Reviews on your website. Most users struggle because of the limitation of the plugin they use. Using **WP Social Reviews**, users can import unlimited Google My Business Reviews, and this feature comes completely free with the plugin.
+
+= Elegant Review Presentation =
+Showcase your reviews smartly and beautifully with the prebuilt templates and customization setting with **WP Social Reviews**. Prebuilt Grid, Slide, Masonry layouts to display all your reviews on your website very smarty and elegantly. You can rearrange reviews, recommendations, ratings using completely customizable pre-built templates.
+
+= Show the reviews you want to show (Pro) =
+With **WP Social Reviews**, you will be able to set the minimum rating you want to exhibit on your website. Set it on 3-star, and reviews below 3-star will not be fetched on the website from your social channel. You can also exclude specific user reviews from being fetched if it bothers your business. With **WP Social Reviews** Pro, you will be in complete control of your PR from your home!
+
+= Super Easy Integration =
+**WP Social Reviews** provides super easy and smart integration with different social platforms. Adding Twitter, Messenger, and Google Reviews are made super easy for you. Only a few clicks are required for attaching the social platform reviews on your WordPress sites using **WP Social Reviews**.
+Instead of complicated processes, very simple and effortless APK email integration for Google My Business, simple login integration with Messenger and Twitter.
+
+= Reviews, Recommendations, Ratings =
+**WP Social Reviews** do not limit you only with the reviews. Alongside the reviews, it offers recommendations and ratings also. You can very efficiently display the authentic ratings and recommendations on your website to boost up your business and increase the branding value. Reveal the proficiency of your business to your visitors without any struggle.
+
+= WP Social Reviews is Super Easy and Super Fast =
+Using **WP Social Reviews**, you are always just a few clicks away from displaying all your reviews on your WordPress website. Just integrate your platform, and all your reports will be ready to publish. Select the template you want to use it, maybe a few customizations if you like. It is super fast with zero interval times in between clicks.
 
 == Awesome Support ==
-Get dedicated support from our excellent happiness managers and developers. And Yes! It’s completely free.
+The **WP Social Reviews** team always stays with the users to make the user experience better every day. Get dedicated support from our excellent happiness managers and developers. And Yes! It's completely free. Enjoy the 24/7 premium support for FREE.
 
 If you have any suggestions or queries, feel free to open a ticket [here](https://gutendev.com/submit-ticket/).
 
-== Request Feature ==
+= Request Feature =
 You can also request any features you want to come with the installation of the WP Social Reviews. You may also suggest if you wish to have any social site to be integrated or you can submit the bug reports too.
 
 = Liked WP Social Reviews? =
-- You can find us on the following social networks: [Facebook](https://www.facebook.com/GutenDev), [Twitter](https://twitter.com/GutenDev), [Instagram](https://www.instagram.com/gutendev/), [Pinterest](https://www.pinterest.ca/gutendev/)
 - Learn from our tutorials on [YouTube Channel.](https://www.youtube.com/channel/UCqWjKW7OXzmQz9V3px1zgaQ?view_as=subscriber)
-- Subscribe out [Newsletter](https://gutendev.com/)
 - Review our plugin at [WordPress.org](https://wordpress.org/support/plugin/wp-social-reviews/reviews/)
+
+== WP Social Reviews Business Version ==
+* Add Facebook, Yelp, Zomato social reviews
+* Display Instagram, Pinterest, Dribble, Behance, Tumblr Social Feeds
+* WhatsApp, Telegram(coming Soon) Social Chat Integration
+* Display Merged Reviews from all Integrated Social Platforms
+* Display Average Rating
+* Display High Rating Using Rating Filter.
+* Select Particular Reviews to Display Using Review Filter (Include Reviews)
+* Select Reviews You Don't Want to Display Using review Filter (Exclude Reviews)
+* Slider and Masonry Layouts
+* All Templates (Grid, Slide, Masonry)
+* Slider Layout Settings
+* Header Settings
+* Manually Write or Edit a Review.
+* Filter Reviews without Texts
+* Fluent Forms Integration
+* Pagination Settings.
+
 
 == Installation ==
 This section describes how to install the plugin and get it working.
@@ -61,7 +137,7 @@ Install From WordPress Admin Panel:
 3. Type "WP Social Reviews" into the Search and hit Enter.
 4. Find this plugin Click "install now"
 5. Activate The Plugin
-6. Use [wpsocialreviews="template_id"] Shortcode on your next page or post.
+6. Use [wpsocialreviews id="template_id" platform="platform_name"] Shortcode on your next page or post.
 
 = Manual Installation =
 1. Download the plugin from WordPress.org repository
@@ -80,6 +156,19 @@ Install From WordPress Admin Panel:
 7. Twitter Template
 
 == Changelog ==
+
+1.2.0
+New - Added Google My Business API
+New - Fetch unlimited numbers of review from google my business
+New - Added Ajax Load More Button on reviews template
+New - Added configuration clear button
+New - Twitter Feeds Ajax Load More Button
+New - Added chat template select option
+New - Added 1 new chat template
+New - Added chat button text change option
+New - Added chat button icon select option
+New - Fixed chat icon and prompt display issue on editor
+
 
 1.1.1
 New - Twitter Feeds Real Time Syncing

@@ -43,7 +43,7 @@ add_action('wpsocialreviews/reviewer_name', 'wpsr_render_reviewer_name_html', 10
  * @see wpsr_render_reviewer_rating_html()
  * @since  1.0.0
  */
-add_action('wpsocialreviews/reviewer_rating', 'wpsr_render_reviewer_rating_html', 10, 3);
+add_action('wpsocialreviews/reviewer_rating', 'wpsr_render_reviewer_rating_html', 10, 5);
 
 
 /**
@@ -61,3 +61,11 @@ add_action('wpsocialreviews/review_date', 'wpsr_render_review_date_html', 10, 2)
  * @since  1.0.0
  */
 add_action('wpsocialreviews/review_content', 'wpsr_render_review_content_html', 10, 6);
+
+/**
+ * Template header
+ *
+ * @see wpsr_render_review_template_business_info()
+ * @since  1.0.0
+ */
+add_filter('wpsocialreviews/business_info_template_header', 'wpsr_render_review_template_business_info', 10, 3);

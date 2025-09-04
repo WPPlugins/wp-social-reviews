@@ -60,20 +60,24 @@ class Helper
 	 */
     public static function reviewIcon($rating)
     {
+        $icons = '';
         foreach (array(1, 2, 3, 4, 5) as $val) {
             $score = $rating - $val;
-            if ($score >= 0) { ?>
-                <span class="wpsr-star"><svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 1792 1792"><path
-                                d="M1728 647q0 22-26 48l-363 354 86 500q1 7 1 20 0 21-10.5 35.5t-30.5 14.5q-19 0-40-12l-449-236-449 236q-22 12-40 12-21 0-31.5-14.5t-10.5-35.5q0-6 2-20l86-500-364-354q-25-27-25-48 0-37 56-46l502-73 225-455q19-41 49-41t49 41l225 455 502 73q56 9 56 46z"></path></svg></span>
-            <?php } else if ($score > -1 && $score < 0) { ?>
-                <span class="wpsr-star"><svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 1792 1792"><path
-                                d="M1250 957l257-250-356-52-66-10-30-60-159-322v963l59 31 318 168-60-355-12-66zm452-262l-363 354 86 500q5 33-6 51.5t-34 18.5q-17 0-40-12l-449-236-449 236q-23 12-40 12-23 0-34-18.5t-6-51.5l86-500-364-354q-32-32-23-59.5t54-34.5l502-73 225-455q20-41 49-41 28 0 49 41l225 455 502 73q45 7 54 34.5t-24 59.5z"></path></svg></span>
-            <?php } else { ?>
-                <span class="wpsr-star"><svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 1792 1792"><path
-                                d="M1201 1004l306-297-422-62-189-382-189 382-422 62 306 297-73 421 378-199 377 199zm527-357q0 22-26 48l-363 354 86 500q1 7 1 20 0 50-41 50-19 0-40-12l-449-236-449 236q-22 12-40 12-21 0-31.5-14.5t-10.5-35.5q0-6 2-20l86-500-364-354q-25-27-25-48 0-37 56-46l502-73 225-455q19-41 49-41t49 41l225 455 502 73q56 9 56 46z"></path></svg></span>
-                <?php
+
+            if ($score >= 0) {
+                $icons .= '<span class="wpsr-star"><svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 1792 1792"><path
+                                d="M1728 647q0 22-26 48l-363 354 86 500q1 7 1 20 0 21-10.5 35.5t-30.5 14.5q-19 0-40-12l-449-236-449 236q-22 12-40 12-21 0-31.5-14.5t-10.5-35.5q0-6 2-20l86-500-364-354q-25-27-25-48 0-37 56-46l502-73 225-455q19-41 49-41t49 41l225 455 502 73q56 9 56 46z"></path></svg></span>';
+
+             } else if ($score > -1 && $score < 0) {
+                $icons .= '<span class="wpsr-star"><svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 1792 1792"><path
+                                d="M1250 957l257-250-356-52-66-10-30-60-159-322v963l59 31 318 168-60-355-12-66zm452-262l-363 354 86 500q5 33-6 51.5t-34 18.5q-17 0-40-12l-449-236-449 236q-23 12-40 12-23 0-34-18.5t-6-51.5l86-500-364-354q-32-32-23-59.5t54-34.5l502-73 225-455q20-41 49-41 28 0 49 41l225 455 502 73q45 7 54 34.5t-24 59.5z"></path></svg></span>';
+            } else {
+                $icons .= '<span class="wpsr-star"><svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 1792 1792"><path
+                                d="M1201 1004l306-297-422-62-189-382-189 382-422 62 306 297-73 421 378-199 377 199zm527-357q0 22-26 48l-363 354 86 500q1 7 1 20 0 50-41 50-19 0-40-12l-449-236-449 236q-22 12-40 12-21 0-31.5-14.5t-10.5-35.5q0-6 2-20l86-500-364-354q-25-27-25-48 0-37 56-46l502-73 225-455q19-41 49-41t49 41l225 455 502 73q56 9 56 46z"></path></svg></span>';
             }
+
         }
+        return $icons;
     }
 
 	/**
@@ -92,7 +96,9 @@ class Helper
 
 		if( $reviews_template_config ){
 			return $reviews_template_config ? implode(', ', $reviews_template_config['platform']) : '';
-		} else {
+		}
+
+		if( $twitter_template_config ){
 			return $twitter_template_config['feed_settings']['platform'];
 		}
 	}
@@ -186,6 +192,57 @@ class Helper
 		}
 	}
 
+
+	public static function getMultiBusinessInfo( $platforms = array() ){
+
+        $multi_business_info = [];
+        $avg_rating = 0;
+        $total_rating = 0;
+        $platform_urls = [];
+
+        if( !empty($platforms) && is_array($platforms) ){
+            foreach( $platforms as $index => $platform ){
+
+                $business_info = get_option('social_review_'.$platform.'_business_info',false);
+
+				if($business_info){
+					$avg_rating += isset($business_info['average_rating']) ? $business_info['average_rating'] : 0;
+					$total_rating += isset($business_info['total_rating']) ? $business_info['total_rating'] : 0;
+					$platform_urls[$business_info['platform_name']] =  isset($business_info['url']) ? $business_info['url'] : '';
+
+					$multi_business_info['average_rating'] = $platform_urls && $avg_rating ? $avg_rating/sizeof($platform_urls) : '';
+					$multi_business_info['total_rating'] = $total_rating;
+					$multi_business_info['platforms'] = $platform_urls;
+				}
+            }
+
+        }
+        return $multi_business_info;
+
+    }
+
+    public static function getFormsList(){
+        if( !defined('FLUENTFORM')){
+            return;
+        }
+
+        $fluent_cf_list = wpSocialReviewsDB()->table('fluentform_forms')->select('id', 'title')->get();
+
+        $fluent_cf_value = array();
+
+        if( $fluent_cf_list ){
+            $fluent_cf_value[] = array( 'value' => '' , 'label' =>  esc_html__( 'Select a form', 'wpsocialreviews') );
+
+            foreach ( $fluent_cf_list as $value ) {
+                $fluent_cf_value[] = array( 'value' => $value->id.'', 'label' => $value->title ) ;
+            }
+        } else {
+            $fluent_cf_value[] = array( 'value' => '' , 'label' =>  esc_html__( 'No contact forms found', 'wpsocialreviews') );
+        }
+
+        return $fluent_cf_value;
+
+    }
 
 
 
