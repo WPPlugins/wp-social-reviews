@@ -245,7 +245,7 @@ class GoogleMyBusiness extends BaseReview
             'platform_name' => $this->platform,
             'source_id'     => $placeId,
             'reviewer_name' => ArrayHelper::get($review['reviewer'], 'displayName'),
-            'review_title'  => $this->platform.'_'.($index+1),
+            'review_title'  => 'google_'.($index+1),
             'reviewer_url'  => 'http://search.google.com/local/reviews?placeid='.$locationId,
             'reviewer_img'  => ArrayHelper::get($review['reviewer'], 'profilePhotoUrl'),
             'reviewer_text' => ArrayHelper::get($review, 'comment'),
@@ -351,75 +351,21 @@ class GoogleMyBusiness extends BaseReview
 
             $accessCode = sanitize_text_field($_REQUEST['verificationData']);
 
-            // $url = 'https://oauth2.googleapis.com/token';
+            if(empty($accessCode) || !$accessCode) {
 
-            // $headers = array(
-            //     'Content-Type' => 'application/http',
-            //     'Content-Transfer-Encoding' => 'binary',
-            //     'MIME-Version' => '1.0',
-            // );
-        
-            // $args = [
-            //     'headers' => $headers
-            // ];
-        
-            // $body = [
-            //     'code'          => $accessCode,//'4/zgHZdKC7zYHHwlwiaL0kR2sVzpjpprpPiV-Xw-QN7fG3J2i12ltsoh4',
-            //     'grant_type'    => 'authorization_code',
-            //     'redirect_uri'  => $this->redirect,// 'urn:ietf:wg:oauth:2.0:oob',
-            //     'client_id'     => $this->clientId,//'1066221839285-ckecknkno31o1ma3ti37lv4fb3vlidhi.apps.googleusercontent.com',
-            //     'client_secret' => $this->clientSecret//'mkhMmZ-0T2VEYuwEkfn5umqm'
-            // ];
-        
-            // $args['body'] = json_encode($body);
-        
-            // $args['method'] = 'POST';
-        
-            // $request = wp_remote_request($url, $args);
-
-            // if (is_wp_error($request)) {
-            //     throw new \Exception($request->get_error_message());
-            // }
-
-            // $body = json_decode(wp_remote_retrieve_body($request), true);
-
-            // if(!empty($body['error'])) {
-            //     $error = 'Unknown Error';
-            //     if(isset($body['error_description'])) {
-            //         $error = $body['error_description'];
-            //     } else if(!empty($body['error']['message'])) {
-            //         $error = $body['error']['message'];
-            //     }
-            //     //return new \WP_Error(423, $error);
-            //     wp_send_json_error([
-            //         'message' => $error
-            //     ], 423);
-            // }
+                wp_send_json_error([
+    
+                    'message' =>  __('Access code should not be empty', 'wpsocialreviews')
+    
+                ],423);
+    
+            }
 
             $body = $this->generateAccessKey($accessCode);
             $body['created_at'] = time(); 
             update_option('google_api_settings',$body);
 
-            // wp_send_json_success([
-
-            //     'settings'  => 'Successfully added user info',
-            //     'body'      => $body
-
-            // ]);
-            
             $accessToken = $body['access_token'];
-
-            // wp_send_json_success(
-            // 	[
-            //         'settings'  => 'Successfully added user info',
-            //         //'account'   => $account,
-            //         'body' => $body,
-            //         'access_token' => $accessCode,
-            //         'accessToken'   => $accessToken
-            //     ]
-            // );
-            
-            //$accessToken = 'ya29.a0AfH6SMCEYs6phzOqYlRsv3g_DLfweP_3gUuHipAsTlcZES9GDCIu2ANnws6jah2GXXr-iZd1ai89-aTHrMAvky5-arYwnnUQdoDHhO9OVEHM6vTUQK49P9nCoULfPd1WpNKkU2BsRhEbH7CqwU3kZw9BDugbd0r8s2Y';
 
             $args = array(
                 'headers'    => array(

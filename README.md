@@ -1,34 +1,33 @@
-=== WP Social Reviews - Fastest and Lightest Plugin for adding Social Reviews, Live Chat and Feeds on Your Websites===
+=== WP Social Ninja - The all-in-one WordPress Social Plugin for Social Reviews, Social Feeds, and Live Chat ===
 Contributors: devutpol, gutendev, chntito, codemonksuvro, kawsar007
-Tags: google, facebook, messenger, Twitter, reviews, recommendations, feeds, chat
+Tags: social feed, social reviews, social chat, google reviews, airbnb reviews, facebook reviews, yelp reviews, trustpilot, twitter feed, live chat, messenger chat, whatsapp chat
 Requires at least: 4.7
 Tested up to: 5.4
-Requires PHP: 5.7
-Stable tag: 1.2.1
+Requires PHP: 5.6
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Using WP Social Reviews plugin, you can add user's reviews on your WordPress site from Google, Facebook, Airbnb, Yelp, Zomato and so on. We are working everyday to add more social sites with our plugin. You can also use the freedom to add feeds from different social network sites and you can also add live chats on your sites using our plugin.
+Using WP Social Ninja plugin, you can add user's reviews on your WordPress site from Google, Facebook, Airbnb, Yelp, Zomato and so on. We are working everyday to add more social sites with our plugin. You can also use the freedom to add feeds from different social network sites and you can also add live chats on your sites using our plugin.
 
 == Description ==
 [Demo](https://wpmanageninja.com/wp-social-reviews/) | [User Guide](https://gutendev.com/docs/wp-social-reviews/) | [Get Support](https://gutendev.com/submit-ticket/)
 
-**WP Social Reviews** is the all-in-one WordPress plugin for automatically integrating your social media reviews, news feeds, and chat functionalities on your website.
+**WP Social Ninja** is the all-in-one WordPress plugin for automatically integrating your social media reviews, news feeds, and chat functionalities on your website.
 
-The power of real and authentic testimonials on your business website site is limitless. Nothing assures the visitors more than the real and genuine business testimonials and reviews before hitting the purchase button. Your business may have plenty of reviews on different social platforms like Facebook, Google My Business, Yelp or Zomato. Still, you are struggling to import social reviews on your website manually. If it is, **WP Social Reviews** is your solution. It brings all your business's social channels under one umbrella, making them easy to manage, showcase and filter.
+The power of real and authentic testimonials on your business website site is limitless. Nothing assures the visitors more than the real and genuine business testimonials and reviews before hitting the purchase button. Your business may have plenty of reviews on different social platforms like Facebook, Google My Business, Yelp or Zomato. Still, you are struggling to import social reviews on your website manually. If it is, **WP Social Ninja** is your solution. It brings all your business's social channels under one umbrella, making them easy to manage, showcase and filter.
 
 Not just that, this plugin also allows you to import your business's social media feeds (Facebook, Instagram, Twitter, etc.) hashtag campaigns, automatically! And what makes it better? The ability to manage live chats on your website using the business's Facebook/WhatsApp/Telegram messenger.
 
-**WP Social Reviews** is the most efficient plugin to gather all your social reviews and recommendations from multiple social sites to your website and boost your business. As mentioned earlier, **WP Social Reviews** offers 3 significant services in one single plugin:
+**WP Social Ninja** is the most efficient plugin to gather all your social reviews and recommendations from multiple social sites to your website and boost your business. As mentioned earlier, **WP Social Ninja** offers 3 significant services in one single plugin:
 * Social Reviews
 * Social Feeds
 * Social Chats
 
 = Social Reviews =
-**WP Social Reviews** allows you to import all the Google reviews from Google My Business to your WordPress site more quickly and efficiently. WP Social Reviews is the perfect solution to import reviews from different social platforms. The review platforms you can import using **WP Social Reviews** in a nutshell:
+**WP Social Ninja** allows you to import all the Google reviews from Google My Business to your WordPress site more quickly and efficiently. WP Social Ninja is the perfect solution to import reviews from different social platforms. The review platforms you can import using **WP Social Ninja** in a nutshell:
 * Google Places
 * Airbnb (Up to 5 reviews in the free version)
-* Facebook (Pro)
 * Amazon (Pro)
 * Yelp (Pro)
 * Zomato (Pro)
@@ -36,9 +35,10 @@ Not just that, this plugin also allows you to import your business's social medi
 * Trustpilot (Pro)
 * Zillow (Pro)
 * Tripadvisor (Pro)
+* Facebook (Coming Soon)
 
 = Social Feeds =
-Not only reviews! Can import all of your social media updates to your website. You can even use **WP Social Reviews** to showcase your social feeds like showing Facebook Posts, Tweets, Instagram Feeds, Pinterest Pins, etc. Here goes the list of social media channels this plugin supports:
+Not only reviews! Can import all of your social media updates to your website. You can even use **WP Social Ninja** to showcase your social feeds like showing Facebook Posts, Tweets, Instagram Feeds, Pinterest Pins, etc. Here goes the list of social media channels this plugin supports:
 * Twitter
 * Instagram (Coming soon)
 * Pinterest (Coming soon)
@@ -49,7 +49,7 @@ Not only reviews! Can import all of your social media updates to your website. Y
 * Tumblr (Coming soon)
 
 = Social Chat =
-**WP Social Reviews** allows your visitors to chat with you using different popular social chat platforms like Messenger, Whatsapp, Telegram, etc. directly from your website pages. The plugin supports Facebook Messenger, which is free for all users. Besides WhatsApp and Telegram comes in the pro version. Some other platforms will be integrated in the future.
+**WP Social Ninja** allows your visitors to chat with you using different popular social chat platforms like Messenger, Whatsapp, Telegram, etc. directly from your website pages. The plugin supports Facebook Messenger, which is free for all users. Besides WhatsApp and Telegram comes in the pro version. Some other platforms will be integrated in the future.
 * Messenger
 * WhatsApp
 * Telegram
@@ -58,7 +58,7 @@ Not only reviews! Can import all of your social media updates to your website. Y
 In this version of **WP Social reviews**, you get **Google My Business** integration for **FREE**. Also, you get to import unlimited Google My Business reviews with Google auto-sync feature. **Messenger** integration with any of your WordPress sites is free to give your users a unique touch of on-site social chat. You can also fetch **Twitter** feeds on your website for FREE just by one click!
 
 
-== WP Social Reviews Features ==
+== WP Social Ninja Features ==
 * Easy integration with social platforms (Google, Messenger, Twitter)
 * Shortcode supported
 * 100% SEO friendly
@@ -86,41 +86,41 @@ In this version of **WP Social reviews**, you get **Google My Business** integra
 * 24/7 Premium Support
 
 
-= WP Social Reviews is versatile =
-One single plugin to serve you in multiple social aspects, that's **WP Social Reviews**. This super-smart plugin takes care of importing your social reviews, automatically manages your social posts on your WordPress website, and provides a social chatbox on your website to allow your visitors to communicate with you directly. No need to install multiple plugins for social reviews, social feeds, or social chat individually. **WP Social Reviews** does it entirely all alone.
+= WP Social Ninja is versatile =
+One single plugin to serve you in multiple social aspects, that's **WP Social Ninja**. This super-smart plugin takes care of importing your social reviews, automatically manages your social posts on your WordPress website, and provides a social chatbox on your website to allow your visitors to communicate with you directly. No need to install multiple plugins for social reviews, social feeds, or social chat individually. **WP Social Ninja** does it entirely all alone.
 
-= WP Social Reviews Offers Unlimited Google Reviews =
-Get yourself the feature to import and display unlimited Google Reviews on your website. Most users struggle because of the limitation of the plugin they use. Using **WP Social Reviews**, users can import unlimited Google My Business Reviews, and this feature comes completely free with the plugin. Also, enjoy the Google auto-sync feature for free.
+= WP Social Ninja Offers Unlimited Google Reviews =
+Get yourself the feature to import and display unlimited Google Reviews on your website. Most users struggle because of the limitation of the plugin they use. Using **WP Social Ninja**, users can import unlimited Google My Business Reviews, and this feature comes completely free with the plugin. Also, enjoy the Google auto-sync feature for free.
 
 = Elegant Review Presentation =
-Showcase your reviews smartly and beautifully with the prebuilt templates and customization setting with **WP Social Reviews**. Prebuilt Grid, Slide, Masonry layouts to display all your reviews on your website very smarty and elegantly. You can rearrange reviews, recommendations, ratings using completely customizable pre-built templates.
+Showcase your reviews smartly and beautifully with the prebuilt templates and customization setting with **WP Social Ninja**. Prebuilt Grid, Slide, Masonry layouts to display all your reviews on your website very smarty and elegantly. You can rearrange reviews, recommendations, ratings using completely customizable pre-built templates.
 
 = Show the reviews you want to show (Pro) =
-With **WP Social Reviews**, you will be able to set the minimum rating you want to exhibit on your website. Set it on 3-star, and reviews below 3-star will not be fetched on the website from your social channel. You can also exclude specific user reviews from being fetched if it bothers your business. With **WP Social Reviews** Pro, you will be in complete control of your PR from your home!
+With **WP Social Ninja**, you will be able to set the minimum rating you want to exhibit on your website. Set it on 3-star, and reviews below 3-star will not be fetched on the website from your social channel. You can also exclude specific user reviews from being fetched if it bothers your business. With **WP Social Ninja** Pro, you will be in complete control of your PR from your home!
 
 = Super Easy Integration =
-**WP Social Reviews** provides super easy and smart integration with different social platforms. Adding Twitter, Messenger, and Google Reviews are made super easy for you. Only a few clicks are required for attaching the social platform reviews on your WordPress sites using **WP Social Reviews**.
+**WP Social Ninja** provides super easy and smart integration with different social platforms. Adding Twitter, Messenger, and Google Reviews are made super easy for you. Only a few clicks are required for attaching the social platform reviews on your WordPress sites using **WP Social Ninja**.
 Instead of complicated processes, very simple and effortless APK email integration for Google My Business, simple login integration with Messenger and Twitter.
 
 = Reviews, Recommendations, Ratings =
-**WP Social Reviews** do not limit you only with the reviews. Alongside the reviews, it offers recommendations and ratings also. You can very efficiently display the authentic ratings and recommendations on your website to boost up your business and increase the branding value. Reveal the proficiency of your business to your visitors without any struggle.
+**WP Social Ninja** do not limit you only with the reviews. Alongside the reviews, it offers recommendations and ratings also. You can very efficiently display the authentic ratings and recommendations on your website to boost up your business and increase the branding value. Reveal the proficiency of your business to your visitors without any struggle.
 
-= WP Social Reviews is Super Easy and Super Fast =
-Using **WP Social Reviews**, you are always just a few clicks away from displaying all your reviews on your WordPress website. Just integrate your platform, and all your reports will be ready to publish. Select the template you want to use it, maybe a few customizations if you like. It is super fast with zero interval times in between clicks.
+= WP Social Ninja is Super Easy and Super Fast =
+Using **WP Social Ninja**, you are always just a few clicks away from displaying all your reviews on your WordPress website. Just integrate your platform, and all your reports will be ready to publish. Select the template you want to use it, maybe a few customizations if you like. It is super fast with zero interval times in between clicks.
 
 == Awesome Support ==
-The **WP Social Reviews** team always stays with the users to make the user experience better every day. Get dedicated support from our excellent happiness managers and developers. And Yes! It's completely free. Enjoy the 24/7 premium support for FREE.
+The **WP Social Ninja** team always stays with the users to make the user experience better every day. Get dedicated support from our excellent happiness managers and developers. And Yes! It's completely free. Enjoy the 24/7 premium support for FREE.
 
 If you have any suggestions or queries, feel free to open a ticket [here](https://gutendev.com/submit-ticket/).
 
 = Request Feature =
-You can also request any features you want to come with the installation of the WP Social Reviews. You may also suggest if you wish to have any social site to be integrated or you can submit the bug reports too.
+You can also request any features you want to come with the installation of the WP Social Ninja. You may also suggest if you wish to have any social site to be integrated or you can submit the bug reports too.
 
-= Liked WP Social Reviews? =
+= Liked WP Social Ninja? =
 - Learn from our tutorials on [YouTube Channel.](https://www.youtube.com/channel/UCqWjKW7OXzmQz9V3px1zgaQ?view_as=subscriber)
 - Review our plugin at [WordPress.org](https://wordpress.org/support/plugin/wp-social-reviews/reviews/)
 
-== WP Social Reviews Business Version ==
+== WP Social Ninja Business Version ==
 * Add Facebook, Amazon, Yelp, Zomato, Aliexpress, Trustpilot, Zillow, Tripadvisor reviews
 * Display Instagram, Pinterest, Dribble, Behance, Tumblr Social Feeds (Coming soon)
 * WhatsApp, Telegram, Social Chat Integration
@@ -145,28 +145,35 @@ Install From WordPress Admin Panel:
 
 1. Login to your WordPress Admin Area
 2. Go to Plugins -> Add New
-3. Type "WP Social Reviews" into the Search and hit Enter.
+3. Type "WP Social Ninja" into the Search and hit Enter.
 4. Find this plugin Click "install now"
 5. Activate The Plugin
-6. Use [wpsocialreviews id="template_id" platform="platform_name"] Shortcode on your next page or post.
+6. Use [wp_social_ninja id="template_id" platform="platform_name"] Shortcode on your next page or post.
 
 = Manual Installation =
 1. Download the plugin from WordPress.org repository
 2. On your WordPress admin dashboard, go to Plugins -> Add New -> Upload Plugin
 3. Upload the downloaded plugin file (wp-social-reviews.zip) and click Install Now
-4. Activate "WP Social Reviews" from your Plugins page.
-5. Use WP Social Reviews on your site form the dashboard.
+4. Activate "WP Social Ninja" from your Plugins page.
+5. Use WP Social Ninja on your site form the dashboard.
 
 == Screenshots ==
 1. Google Review Template
-2. WP Social Reviews Editor
-3. WP Social Reviews Platforms
+2. WP Social Ninja Editor
+3. WP Social Ninja Platforms
 4. Social Platforms Authentication
-5. WP Social Reviews Setting Panel
+5. WP Social Ninja Setting Panel
 6. Messenger Chat Template
 7. Twitter Template
 
 == Changelog ==
+
+1.2.2
+New - Fixed: Google access code field message
+New - Fixed: Messenger greeting text color, align issue
+New - Fixed: Messenger always typing issue
+New - Improve: Plugin name
+New - Improve: Shortcode name
 
 1.2.1
 New - Added Airbnb review platform

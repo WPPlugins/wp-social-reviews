@@ -32,7 +32,7 @@ class MessengerChat extends BaseChat{
 		$messengerSettings = get_option('messenger_settings',false);
 
 		Helper::sendSuccess([
-			'message'   => 'Messenger Successfully Connected!',
+			'message'   => __('Messenger Successfully Connected!', 'wpsocialreviews'),
 			'connection_details'   => $messengerSettings,
 		]);
 	}
@@ -72,11 +72,20 @@ class MessengerChat extends BaseChat{
 						'display_greeting' => 'false',
 						
 						//schedule time for chat to show
-						'day_time_schedule'	=> 'false',
-						'day_list'			=> array('Saturday', 'Sunday', 'Monday', 'Tuesday','Wednesday','Thursday','Friday'),
+						'day_time_schedule'	=> 'true',
+                        'day_list'			=> array(
+                            __('Saturday', 'wpsocialreviews'),
+                            __('Sunday', 'wpsocialreviews'),
+                            __('Monday', 'wpsocialreviews'),
+                            __('Tuesday', 'wpsocialreviews'),
+                            __('Wednesday', 'wpsocialreviews'),
+                            __('Thursday', 'wpsocialreviews'),
+                            __('Friday', 'wpsocialreviews')
+                        ),
 						'time_schedule'		=> 'false',
 						'start_time'		=> "03:07:26 PM",
-						'end_time'			=> "03:07:26 PM"
+						'end_time'			=> "03:07:26 PM",
+                        'caption_when_offline'	=> __('I will be back soon', 'wpsocialreviews')
 		            ),
 		            'styles' => array(
 						'button_color' =>  $settings->color ? $settings->color : '',
@@ -112,11 +121,20 @@ class MessengerChat extends BaseChat{
 						'display_greeting' => 'false',
 						
 						//schedule time for chat to show
-						'day_time_schedule'	=> 'false',
-						'day_list'			=> array('Saturday', 'Sunday', 'Monday', 'Tuesday','Wednesday','Thursday','Friday'),
+						'day_time_schedule'	=> 'true',
+                        'day_list'			=> array(
+                            __('Saturday', 'wpsocialreviews'),
+                            __('Sunday', 'wpsocialreviews'),
+                            __('Monday', 'wpsocialreviews'),
+                            __('Tuesday', 'wpsocialreviews'),
+                            __('Wednesday', 'wpsocialreviews'),
+                            __('Thursday', 'wpsocialreviews'),
+                            __('Friday', 'wpsocialreviews')
+                        ),
 						'time_schedule'		=> 'false',
 						'start_time'		=> "03:07:26 PM",
-						'end_time'			=> "03:07:26 PM"
+						'end_time'			=> "03:07:26 PM",
+                        'caption_when_offline'	=> __('I will be back soon', 'wpsocialreviews')
 	                ),
 	                'styles' => array(
 						'button_color' =>  $settings->color ? $settings->color : '',
@@ -152,11 +170,20 @@ class MessengerChat extends BaseChat{
 						'display_greeting' => 'false',
 						
 						//schedule time for chat to show
-						'day_time_schedule'	=> 'false',
-						'day_list'			=> array('Saturday', 'Sunday', 'Monday', 'Tuesday','Wednesday','Thursday','Friday'),
+						'day_time_schedule'	=> 'true',
+                        'day_list'			=> array(
+                            __('Saturday', 'wpsocialreviews'),
+                            __('Sunday', 'wpsocialreviews'),
+                            __('Monday', 'wpsocialreviews'),
+                            __('Tuesday', 'wpsocialreviews'),
+                            __('Wednesday', 'wpsocialreviews'),
+                            __('Thursday', 'wpsocialreviews'),
+                            __('Friday', 'wpsocialreviews')
+                        ),
 						'time_schedule'		=> 'false',
 						'start_time'		=> "03:07:26 PM",
-						'end_time'			=> "03:07:26 PM"
+						'end_time'			=> "03:07:26 PM",
+                        'caption_when_offline'	=> __('I will be back soon', 'wpsocialreviews')
 	                ),
 	                'styles' => array(
 						'button_color' =>  $settings->color ? $settings->color : '',
@@ -192,11 +219,20 @@ class MessengerChat extends BaseChat{
 						'display_greeting' => 'false',
 						
 						//schedule time for chat to show
-						'day_time_schedule'	=> 'false',
-						'day_list'			=> array('Saturday', 'Sunday', 'Monday', 'Tuesday','Wednesday','Thursday','Friday'),
+						'day_time_schedule'	=> 'true',
+                        'day_list'			=> array(
+                            __('Saturday', 'wpsocialreviews'),
+                            __('Sunday', 'wpsocialreviews'),
+                            __('Monday', 'wpsocialreviews'),
+                            __('Tuesday', 'wpsocialreviews'),
+                            __('Wednesday', 'wpsocialreviews'),
+                            __('Thursday', 'wpsocialreviews'),
+                            __('Friday', 'wpsocialreviews')
+                        ),
 						'time_schedule'		=> 'false',
 						'start_time'		=> "03:07:26 PM",
-						'end_time'			=> "03:07:26 PM"
+						'end_time'			=> "03:07:26 PM",
+                        'caption_when_offline'	=> __('I will be back soon', 'wpsocialreviews')
 		            ),
 		            'styles' => array(
 						'button_color' =>  $settings->color ? $settings->color : '',

@@ -11,7 +11,7 @@ if( !empty($reviews) && is_array($reviews) ){
 
 				    <?php if ( $template_meta['isPlatformIcon'] === 'true' ) { ?>
                         <div class="wpsr-review-platform">
-                            <span><?php echo esc_html( $review->platform_name ); ?></span>
+                            <span><?php echo esc_html( Helper::getFirstWord($review->platform_name) ); ?></span>
                         </div>
 				    <?php } ?>
 

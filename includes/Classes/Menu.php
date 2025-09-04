@@ -27,42 +27,42 @@ class Menu
 	 **/
     public function addMenus()
     {
-        $title = __('WP Social Reviews', 'wpsocialreviews');
+        $title = __('WP Social Ninja', 'wpsocialreviews');
 
         global $submenu;
         add_menu_page(
             $title,
             $title,
             'manage_options',
-            'wpsocialreviews.php',
+            'wpsocialninja.php',
             array($this, 'render'),
             $this->getIcon(),
             25
         );
-        $submenu['wpsocialreviews.php']['all-platforms'] = array(
+        $submenu['wpsocialninja.php']['all-platforms'] = array(
             __('All Platforms', 'wpsocialreviews'),
             'manage_options',
-            'admin.php?page=wpsocialreviews.php#/',
+            'admin.php?page=wpsocialninja.php#/',
         );
-        $submenu['wpsocialreviews.php']['all-reviews'] = array(
+        $submenu['wpsocialninja.php']['all-reviews'] = array(
             __('All Reviews', 'wpsocialreviews'),
             'manage_options',
-            'admin.php?page=wpsocialreviews.php#/all-reviews',
+            'admin.php?page=wpsocialninja.php#/all-reviews',
         );
-        $submenu['wpsocialreviews.php']['review_templates'] = array(
+        $submenu['wpsocialninja.php']['review_templates'] = array(
             __('All Templates', 'wpsocialreviews'),
             'manage_options',
-            'admin.php?page=wpsocialreviews.php#/all-templates',
+            'admin.php?page=wpsocialninja.php#/all-templates',
         );
-	    $submenu['wpsocialreviews.php']['settings'] = array(
+	    $submenu['wpsocialninja.php']['settings'] = array(
 		    __('Settings', 'wpsocialreviews'),
 		    'manage_options',
-		    'admin.php?page=wpsocialreviews.php#/settings/google-settings',
+		    'admin.php?page=wpsocialninja.php#/settings/google-settings',
         );
-	    $submenu['wpsocialreviews.php']['support'] = array(
+	    $submenu['wpsocialninja.php']['support'] = array(
 		    __('Support', 'wpsocialreviews'),
 		    'manage_options',
-		    'admin.php?page=wpsocialreviews.php#/support',
+		    'admin.php?page=wpsocialninja.php#/support',
         );
     }
 
@@ -99,7 +99,7 @@ class Menu
 	 **/
     public function enqueueAssets()
     {
-        if (isset($_GET['page']) && $_GET['page'] == 'wpsocialreviews.php') {
+        if (isset($_GET['page']) && $_GET['page'] == 'wpsocialninja.php') {
 
             if (function_exists('wp_enqueue_editor')) {
                 wp_enqueue_editor();
@@ -131,9 +131,9 @@ class Menu
                 'ajaxurl'    => admin_url('admin-ajax.php'),
                 'image_upload_url'        =>  admin_url('admin-ajax.php?action=wpsocial_review_admin_ajax_chat&route=wpsr_upload_image'),
                 'custom_image_upload_url' =>  admin_url('admin-ajax.php?action=wpsocial_review_admin_ajax&route=wpsr_upload_image'),
-                'twitter_authorize_url'   => 'https://gutendev.com/wp-content/plugins/twitter-login/process.php?return_url='.admin_url('admin.php?page=wpsocialreviews.php'),
-                'google_authorize_url'    => 'https://gutendev.com/wp-content/plugins/google-login/examples/index.php?return_url='.admin_url('admin.php?page=wpsocialreviews.php'),
-                'admin_url'               =>  admin_url('admin.php?page=wpsocialreviews.php'),
+                'twitter_authorize_url'   => 'https://gutendev.com/wp-content/plugins/twitter-login/process.php?return_url='.admin_url('admin.php?page=wpsocialninja.php'),
+                'google_authorize_url'    => 'https://gutendev.com/wp-content/plugins/google-login/examples/index.php?return_url='.admin_url('admin.php?page=wpsocialninja.php'),
+                'admin_url'               =>  admin_url('admin.php?page=wpsocialninja.php'),
                 'google_my_business_admin_url'      => admin_url('admin.php')
 
             ));

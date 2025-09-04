@@ -327,7 +327,9 @@ abstract class BaseReview
         $business_info       = delete_option('social_review_'.$this->platform.'_business_info');
         $location_list       = delete_option('social_review_'.$this->platform.'_locations_list');
 
-        $this->deletePlatformReviews();
+        wpSocialReviewsDB()->table('wpsr_reviews')
+        ->where('platform_name', $this->platform)
+        ->delete();
 
 	    wp_send_json_success([
 

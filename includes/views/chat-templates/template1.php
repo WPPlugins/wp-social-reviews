@@ -1,4 +1,6 @@
 <?php
+use WPSocialReviews\Classes\Helper;
+
 $settings = isset($messenger_settings['chat_settings']) ? $messenger_settings['chat_settings'] : '';
 
 $settings = $settings[$settings['template']];
@@ -22,23 +24,33 @@ if( $settings ) {
 
         $greeting_classes['chat-greeting']   = $settings['platform'] ? 'wpsr-chat-greetings-'.$settings['platform'] : '';
         $greeting_classes['chat-message']    = $settings['platform'] ? 'wpsr-chat-message-'.$settings['platform'] : '';
-
     ?>
 
-    <div data-<?php echo $settings['platform'];?>side="front" class="wpsr-fm-chat-wrapper <?php echo esc_attr(implode(' ', $classes)); ?>">
+    <div data-<?php echo $settings['platform'];?>side="front" id="wpsr-<?php echo $settings['platform'];?>-params" class="wpsr-fm-chat-wrapper <?php echo esc_attr(implode(' ', $classes)); ?>">
 
     <div class="wpsr-fm-chat-box <?php echo $settings['additional_settings']['display_greeting'] === 'true' ? 'wpsr-fm-chat-box-display' : ''; ?>">
 
         <div class="wpsr-fm-chat-close"></div>
-        <div class="wpsr-fm-chat-header" style="background-color:<?php echo isset( $settings['styles']['header_color'] ) ? $settings['styles']['header_color'] : ''; ?>">
+        <div id="wpsr-<?php echo $settings['platform'];?>-status" class="wpsr-fm-chat-header" style="background-color:<?php echo isset( $settings['styles']['header_color'] ) ? $settings['styles']['header_color'] : ''; ?>">
+            <div class="wpsr-chat-user-img">
             <img src="<?php echo esc_url($settings['chat_header']['picture']); ?>" alt="<?php echo esc_html($settings['chat_header']['name']); ?>">
+            </div>
             <div class="wpsr-fm-group-details">
                 <h3 style="color:<?php echo isset( $settings['styles']['header_title_color'] ) ? $settings['styles']['header_title_color'] : ''; ?>">
                     <?php echo esc_html($settings['chat_header']['name']); ?>
                 </h3>
-                <p style="color:<?php echo isset( $settings['styles']['header_caption_color'] ) ? $settings['styles']['header_caption_color'] : ''; ?>">
+
+                <?php if( isset($settings['chat_header']['caption']) ){ ?>
+                <p class="wpsr-fm-caption" style="color:<?php echo isset( $settings['styles']['header_caption_color'] ) ? $settings['styles']['header_caption_color'] : ''; ?>">
                     <?php echo esc_html($settings['chat_header']['caption']); ?>
                 </p>
+                <?php } ?>
+
+                <?php if( isset($settings['additional_settings']['caption_when_offline']) ) { ?>
+                <p class="wpsr-fm-offline-caption" style="color:<?php echo isset( $settings['styles']['header_caption_color'] ) ? $settings['styles']['header_caption_color'] : ''; ?>">
+                    <?php echo esc_html($settings['additional_settings']['caption_when_offline']); ?>
+                </p>
+                <?php } ?>
             </div>
         </div>
 
@@ -64,7 +76,14 @@ if( $settings ) {
                     <?php if( $settings['platform'] === 'whatsapp' ) { ?>
                     <h3><?php echo esc_html($settings['chat_header']['name']); ?></h3>
                     <?php } ?>
-                    <p><?php echo $settings['chat_body']['greeting_msg']; ?></p>
+                    <?php if( isset($settings['chat_body']['greeting_msg']) ){ ?>
+                    <div class="wpsr-fm-msg-text">
+                        <?php
+                        $allowed_tags = Helper::allowed_html_tags();
+                        echo wp_kses($settings['chat_body']['greeting_msg'], $allowed_tags);
+                        ?>
+                    </div>
+                    <?php } ?>
                     <?php if( $settings['platform'] !== 'messenger' ) { ?>
                         <span class="wpsr-fm-time"><?php _e('10:00AM', 'wpsocialreviews'); ?></span>
                     <?php } ?>

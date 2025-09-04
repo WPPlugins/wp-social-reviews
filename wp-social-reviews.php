@@ -1,11 +1,11 @@
 <?php
 /**
- * Plugin Name: WP Social Reviews
+ * Plugin Name: WP Social Ninja
  * Plugin URI: https://wordpress.org/plugins/wp-social-reviews/
  * Description: Adding recommendations, reviews from all social sites is one click away! You can add live chats using many services. Adding social feeds has never been that easy. Go wild with adding different social site's services within a few clicks!
  * Author: GutenDev
  * Author URI:  https://gutendev.com
- * Version: 1.2.1
+ * Version: 1.2.2
  * Text Domain: wpsocialreviews
  */
 use WPSocialReviews\Classes\Builder\Render;
@@ -17,7 +17,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('WPSOCIALREVIEWS_VERSION')) {
-    define('WPSOCIALREVIEWS_VERSION', '1.2.1');
+    define('WPSOCIALREVIEWS_VERSION', '1.2.2');
     define('WPSOCIALREVIEWS_DB_VERSION', 120);
     define('WPSOCIALREVIEWS_PRO', false);
     define('WPSOCIALREVIEWS_MAIN_FILE', __FILE__);
@@ -37,10 +37,10 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
 
 	        add_action('save_post', function ($postId, $post) {
 
-		        if(has_shortcode($post->post_content, 'wpsocialreviews')) {
-			        update_post_meta($postId, '_has_wpsocialreviews_shortcode', true);
+		        if(has_shortcode($post->post_content, 'wp_social_ninja')) {
+			        update_post_meta($postId, '_has_wp_social_ninja_shortcode', true);
 		        } else {
-			        update_post_meta($postId, '_has_wpsocialreviews_shortcode', 'false');
+			        update_post_meta($postId, '_has_wp_social_ninja_shortcode', 'false');
 		        }
 	        }, 10, 2);
 
@@ -74,7 +74,8 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
             $maxId   = ($sinceId + $paginate)-1;
 
 			$twitter_feed = new TwitterFeed();
-			$feeds = $twitter_feed->apiConnectionResponse($settings['feed_type'], $settings['feed_count']);
+            $response = $twitter_feed->apiConnectionResponse($settings['feed_type'], $settings['feed_count']);
+            $feeds = isset($response['feed']) ? $response['feed'] : $response;
 
             $html = '';
 			if( isset( $feeds['error_message']) ){
@@ -134,11 +135,6 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
 
             echo $html;
 
-            // $templateId = intval($_POST['templateId']);
-            // $page  = intval($_POST['page'])+1;
-            // $reviewTemplate = Render::renderReviewsTemplates($templateId,$page);
-            // echo $reviewTemplate;
-
             die();
 
         }
@@ -156,7 +152,7 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
         public function registerShortcodes()
         {
             // register shortcode
-            add_shortcode('wpsocialreviews', function ($args) {
+            add_shortcode('wp_social_ninja', function ($args) {
                 $args = shortcode_atts(array(
                     'id' => '',
 	                'platform' => ''
@@ -199,7 +195,7 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
 			//remove all admin notice
 	        add_action('admin_init', function () {
 		        $disablePages = [
-			        'wpsocialreviews.php',
+			        'wpsocialninja.php',
 		        ];
 		        if (isset($_GET['page']) && in_array($_GET['page'], $disablePages)) {
 			        remove_all_actions('admin_notices');
@@ -217,7 +213,7 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
 
 	        global $post;
 
-	        if( is_a( $post, 'WP_Post' ) && get_post_meta( $post->ID, '_has_wpsocialreviews_shortcode', true) ) {
+	        if( is_a( $post, 'WP_Post' ) && get_post_meta( $post->ID, '_has_wp_social_ninja_shortcode', true) ) {
 
 		        wp_enqueue_style(
 			        'slick',
@@ -246,12 +242,12 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
 			        WPSOCIALREVIEWS_VERSION
 		        );
 
-		        wp_enqueue_script( 'slick', WPSOCIALREVIEWS_URL . '/assets/libs/slick/slick.min.js', array('jquery'), '2.0', true );
+		        wp_enqueue_script( 'slick', WPSOCIALREVIEWS_URL . 'assets/libs/slick/slick.min.js', array('jquery'), '2.0', true );
 
 		        //wp_enqueue_script('imagesloaded');
 		        wp_enqueue_script('jquery-masonry');
 
-		        wp_enqueue_script( 'wp-social-review', WPSOCIALREVIEWS_URL . '/assets/js/wp-social-review.js', array('jquery', 'slick'), WPSOCIALREVIEWS_VERSION, true );
+		        wp_enqueue_script( 'wp-social-review', WPSOCIALREVIEWS_URL . 'assets/js/wp-social-review.js', array('jquery', 'slick'), WPSOCIALREVIEWS_VERSION, true );
 
                 wp_localize_script( 'wp-social-review', 'wpsr_loadmore_params', array(
                     'ajaxurl' => site_url() . '/wp-admin/admin-ajax.php', // WordPress AJAX

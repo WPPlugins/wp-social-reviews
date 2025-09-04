@@ -94,8 +94,21 @@ class Helper
 		$reviews_template_config = get_post_meta( $post_id, '_wpsr_template_config', true );
 		$twitter_template_config = get_post_meta( $post_id, '_wpsr_twitter_template_config', true );
 
+
 		if( $reviews_template_config ){
-			return $reviews_template_config ? implode(', ', $reviews_template_config['platform']) : '';
+
+
+            $replacements = array(
+                'google_my_business' => 'google',
+            );
+
+            foreach ($reviews_template_config['platform'] as $key => $value) {
+                if ( isset($replacements[$value]) ) {
+                    $reviews_template_config['platform'][$key] = $replacements[$value];
+                }
+            }
+
+			return $reviews_template_config ? implode(', ',  $reviews_template_config['platform']) : '';
 		}
 
 		if( $twitter_template_config ){
@@ -245,6 +258,52 @@ class Helper
     }
 
 
+    public static function allowed_html_tags() {
 
+        $allowed_tags = array(
+            //formatting
+            'strong' => array(),
+            'strike' => array(),
+            'dl'     => array(),
+            'dt'     => array(),
+            'em'     => array(),
+            'b'      => array(),
+            'i'      => array(),
+
+            //links
+            'a'     => array(
+                'href' => array()
+            ),
+
+            'cite' => array(
+                'title' => array(),
+            ),
+            'code' => array(),
+            'del' => array(
+                'datetime' => array(),
+                'title' => array(),
+            ),
+            'blockquote' => array(
+                'cite' => true,
+            ),
+            'p' => array(
+                'class' => array(),
+                'style' => array(),
+            ),
+            'span' => array(
+                'class' => array(),
+                'title' => array(),
+                'style' => array(),
+            ),
+            'style' => array()
+        );
+
+        return $allowed_tags;
+    }
+
+    public static function getFirstWord( $str = '' ){
+        $words = explode('_',$str);
+        return $words[0];
+    }
 
 }

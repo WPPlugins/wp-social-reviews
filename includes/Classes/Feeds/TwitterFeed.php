@@ -120,10 +120,10 @@ class TwitterFeed extends BaseFeed{
             }else{
                 
                 $settings = array(
-                    'oauth_access_token' => $configs['dynamic']->oauth_token,
+                    'oauth_access_token'        => $configs['dynamic']->oauth_token,
                     'oauth_access_token_secret' =>  $configs['dynamic']->oauth_token_secret,
-                    'consumer_key' => '',
-                    'consumer_secret' => ''
+                    'consumer_key'              => '',
+                    'consumer_secret'           => ''
                 );
 
                 $url = ( $feed_type === 'home_timeline' ) ? 'https://api.twitter.com/1.1/statuses/home_timeline.json' : 'https://api.twitter.com/1.1/statuses/user_timeline.json';
@@ -137,10 +137,14 @@ class TwitterFeed extends BaseFeed{
                     $getfield = "?screen_name=".$name."&count=".intval($count)."";
                 }
 
-                $twitter = new TwitterApiSettings($settings);
-                $response = $twitter->setGetfield($getfield)->buildOauth($url, $requestMethod)->performRequest();
+               // $response = array();
+                $twitter  = new TwitterApiSettings($settings);
+                $response['feed'] = $twitter->setGetfield($getfield)->buildOauth($url, $requestMethod)->performRequest();
 
-                // Cache It.
+                $userHeaderDetailsUrl = 'https://api.twitter.com/1.1/users/show.json';
+                $response['header']  = $twitter->setGetfield('?screen_name='.$name)->buildOauth($userHeaderDetailsUrl, $requestMethod)->performRequest();
+                
+                // Cache It. 
                 if ( ! isset( $cache_used ) ) {
                     $this->createFeedCache( $data_cache, $response );
                 }
@@ -216,7 +220,8 @@ class TwitterFeed extends BaseFeed{
 
                     )
 			    ),
-			    'dynamic'	=> $response
+                'dynamic'	=> isset($response['feed']) ? $response['feed'] : $response,
+                'header'    => isset($response['header']) ? $response['header'] : []
 		    );
 	    }
 
@@ -234,7 +239,8 @@ class TwitterFeed extends BaseFeed{
                         'paginate'  => 6,
                     )
 			    ),
-			    'dynamic'	=> $response
+                'dynamic'	=> $response,
+                'header'    => null
 		    );
         }
 

@@ -165,7 +165,8 @@ class Render
 
 			$twitter_feed = new TwitterFeed();
 
-			$feeds = $twitter_feed->apiConnectionResponse($settings['feed_type'], $settings['feed_count']);
+			$response = $twitter_feed->apiConnectionResponse($settings['feed_type'], $settings['feed_count']);
+			$feeds = isset($response['feed'])?$response['feed']:$response;
 
 			$sinceId 	= 0;
 			$paginate   = intval($twitter_feed_template_meta['feed_settings']['pagination_settings']['paginate']);

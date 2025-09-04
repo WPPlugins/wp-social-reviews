@@ -125,7 +125,7 @@ class AdminAjaxHandler
     {
         $platform = sanitize_text_field($_REQUEST['platform']);
 
-
+        $platform = $platform == 'google_my_business' ? 'google' : $platform;
 
         $templateData = array(
             'post_title'            => $platform . ' template',

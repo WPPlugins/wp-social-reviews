@@ -22,12 +22,12 @@ class Chat{
 		$whatsappSettings  = get_option('whatsapp_settings',false);
 		$telegramSettings  = get_option('telegram_settings',false);
 
-		$cnt = 0;
-		$messengerSettings	?	$cnt++ : $cnt;
-		$whatsappSettings	?	$cnt++ : $cnt;
-		$telegramSettings	?	$cnt++ : $cnt;
+		$count = 0;
+		$messengerSettings	?	$count++ : $count;
+		$whatsappSettings	?	$count++ : $count;
+		$telegramSettings	?	$count++ : $count;
 
-		$check_has_multiplatform = $cnt>1 ? 'wpsr-multiplatform-chat' : '';
+		$check_has_multiplatform = $count > 1 ? 'wpsr-multiplatform-chat' : '';
 
 		if( $whatsappSettings ){
 			$html = '';

@@ -12,6 +12,17 @@ if (!defined('ABSPATH')) {
 }
 
 /**
+ * WP Kses style tag support
+ *
+ * @see safe_style_css()
+ * @since  1.2.2
+ */
+add_filter( 'safe_style_css', function( $styles ) {
+    $styles = array('color', 'text-align');
+    return $styles;
+}, 10, 1 );
+
+/**
  *
  * Render Reviewer Image HTML
  *
@@ -261,7 +272,7 @@ if( !function_exists('wpsr_render_review_template_business_info') ) {
 
                 $html .= ( isset($total_rating) && $display_header_reviews === 'true' ) ? '<p>'.$total_rating.'' : '';
 
-                $html .= (( isset($total_rating) && isset($platform_name) ) && ( $display_header_reviews === 'true' && empty($platforms) ) ) ? ' ' .  str_replace('_', ' ', $platform_name) . '' : '';
+                $html .= (( isset($total_rating) && isset($platform_name) ) && ( $display_header_reviews === 'true' && empty($platforms) ) ) ? ' ' .  Helper::getFirstWord($platform_name) . '' : '';
 
                 $html .= ( isset($total_rating) && $display_header_reviews === 'true' ) ? ''.__(' Reviews', 'wpsocialreviews').'' : '';
 
@@ -285,7 +296,7 @@ if( !function_exists('wpsr_render_review_template_business_info') ) {
                                 $html .= '<a href="'.esc_url($platform_url).'" target="_blank">';
                                 $html .= '<img itemprop="image" src="' . WPSOCIALREVIEWS_URL . 'assets/images/icon/icon-' . $platform_name . '.png" alt="' . esc_attr($platform_name) . '">';
                                 $html .= '<div class="wpsr-paltforms-url">';
-                                    $html .='<span class="wpsr-platform">'.ucfirst($platform_name).'</span>';
+                                    $html .='<span class="wpsr-platform">'.Helper::getFirstWord($platform_name).'</span>';
                                     $html .='<span class="wpsr-url">'.$platform_url.'</span>';
                                 $html .= '</div>';
                                 $html .= '</a>';
