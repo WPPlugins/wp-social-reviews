@@ -6,7 +6,7 @@
  * Author: WPManageNinja LLC
  * Author URI: https://wpsocialninja.com/
  * License: GPLv2 or later
- * Version: 1.3.0
+ * Version: 1.3.1
  * Text Domain: wpsocialreviews
  */
 
@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('WPSOCIALREVIEWS_VERSION')) {
-    define('WPSOCIALREVIEWS_VERSION', '1.3.0');
+    define('WPSOCIALREVIEWS_VERSION', '1.3.1');
     define('WPSOCIALREVIEWS_DB_VERSION', 120);
     define('WPSOCIALREVIEWS_MAIN_FILE', __FILE__);
     define('WPSOCIALREVIEWS_BASENAME', plugin_basename(__FILE__));
@@ -39,7 +39,7 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
                 if (has_shortcode($post->post_content, 'wp_social_ninja')) {
                     update_post_meta($postId, '_has_wp_social_ninja_shortcode', true);
                 } else {
-                    update_post_meta($postId, '_has_wp_social_ninja_shortcode', 'false');
+                    update_post_meta($postId, '_has_wp_social_ninja_shortcode', false);
                 }
             }, 10, 2);
 
@@ -154,7 +154,8 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
         public function registerScripts()
         {
             global $post;
-            if (is_a($post, 'WP_Post') && get_post_meta($post->ID, '_has_wp_social_ninja_shortcode', true)) {
+
+            if ( (is_a($post, 'WP_Post') && get_post_meta($post->ID, '_has_wp_social_ninja_shortcode', true) ) || is_active_widget(false, false, 'wpsn-widget', true) ) {
 
                 wp_enqueue_style(
                     'slick',

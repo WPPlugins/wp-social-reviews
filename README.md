@@ -4,7 +4,7 @@ Tags: social feed, social reviews, social chat, google reviews, airbnb reviews, 
 Requires at least: 4.7
 Tested up to: 5.6.1
 Requires PHP: 5.6
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -223,7 +223,16 @@ Install From WordPress Admin Panel:
 
 == Changelog ==
 
-1.3.0 ( Date: February 12, 2021 )
+1.3.1 ( Date: February 17, 2021 )
+- Added: Reviews Filters ( Order by )
+- Fixed: Reviews Pagination Issue
+- Fixed: jQuery.differed exception error issue
+- Fixed: Chat.php file PHP header already sent issue
+- Fixed: Assets loading on specific page
+- Fixed: Assets loading for sidebar widget
+- Fixed: Twitter Load more issue
+
+1.3.0 ( Date: February 13, 2021 )
 - Added: Instagram Feed
 - Added: WP Social Ninja sidebar widget
 - Added: Twitter Filters Option

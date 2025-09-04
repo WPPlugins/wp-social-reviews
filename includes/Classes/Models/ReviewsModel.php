@@ -21,13 +21,18 @@ class ReviewsModel
         $includeIds = isset($filters['selectedIncList']) ? $filters['selectedIncList'] : array();
         $excludeIds = isset($filters['selectedExcList']) ? $filters['selectedExcList'] : array();
 
-        $totalReviews = isset($filters['totalReviewsVal']) ? intval($filters['totalReviewsVal']) : -1;
+        $totalReviews  = isset($filters['totalReviewsVal']) ? intval($filters['totalReviewsVal']) : -1;
         $starFilterVal = isset($filters['starFilterVal']) ? intval($filters['starFilterVal']) : 6;
         $filterByTitle = isset($filters['filterByTitle']) ? $filters['filterByTitle'] : 'all';
+        $order  = isset($filters['dateFilterVal']) ? $filters['dateFilterVal'] : 'none';
 
         $reviews = wpSocialReviewsDB()
             ->table('wpsr_reviews')
             ->whereIn('platform_name', $platforms);
+
+        if( $order !== 'none' ) {
+            $reviews = $reviews->orderBy('review_time', $order);
+        }
 
         //filter by star rating
         if ($starFilterVal < 6) {
@@ -89,16 +94,23 @@ class ReviewsModel
         $includeIds = isset($filters['selectedIncList']) ? $filters['selectedIncList'] : array();
         $excludeIds = isset($filters['selectedExcList']) ? $filters['selectedExcList'] : array();
 
-        $totalReviews = isset($filters['totalReviewsVal']) ? intval($filters['totalReviewsVal']) : -1;
+        $totalFilterReviews = isset($filters['totalReviewsVal']) ? intval($filters['totalReviewsVal']) : -1;
+
         $starFilterVal = isset($filters['starFilterVal']) ? intval($filters['starFilterVal']) : 6;
         $filterByTitle = isset($filters['filterByTitle']) ? $filters['filterByTitle'] : 'all';
 
         $paginationType = isset($filters['pagination_type']) ? $filters['pagination_type'] : '';
         $templateType = isset($filters['templateType']) ? $filters['templateType'] : 'grid';
 
+        $order  = isset($filters['dateFilterVal']) ? $filters['dateFilterVal'] : 'none';
+
         $reviews = wpSocialReviewsDB()
             ->table('wpsr_reviews')
             ->whereIn('platform_name', $platforms);
+
+        if( $order !== 'none' ) {
+            $reviews = $reviews->orderBy('review_time', $order);
+        }
 
         //filter by star rating
         if ($starFilterVal < 6) {
@@ -115,14 +127,32 @@ class ReviewsModel
         }
 
         //filtered by total reviews
-        if ($totalReviews > -1) {
-            $reviews = $reviews->limit($totalReviews);
+        if ($totalFilterReviews > -1) {
+            $reviews = $reviews->limit($totalFilterReviews);
         }
 
         $totalReviews = $reviews->count();
 
         // activate pagination
         if ($paginationType === 'load_more' && $templateType !== 'slider') {
+
+            if( $totalFilterReviews > -1 ) { 
+
+                if( $totalFilterReviews < $paginate ) {
+                    $paginate = $totalFilterReviews;
+                }else {
+
+                    $reviewsNow    = $page * $paginate ;
+
+                    if($reviewsNow>$totalFilterReviews) {
+                        $extraReviews = ($reviewsNow-$totalFilterReviews); 
+                        $paginate = $paginate-$extraReviews;
+                    }
+
+                }
+
+            }
+
             $reviews = $reviews->orderby('id', 'asc')
                 ->offset($offset)
                 ->limit($paginate);
@@ -368,6 +398,7 @@ class ReviewsModel
             'filterByTitle' => isset($settings['filterByTitle']) ? $settings['filterByTitle'] : 'all',
             'selectedIncList' => isset($settings['selectedIncList']) ? $settings['selectedIncList'] : [],
             'selectedExcList' => isset($settings['selectedExcList']) ? $settings['selectedExcList'] : [],
+            'dateFilterVal'   => isset($settings['dateFilterVal']) ? $settings['dateFilterVal'] : 'none',
 
             //header
             'show_header' => isset($settings['show_header']) ? $settings['show_header'] : 'false',

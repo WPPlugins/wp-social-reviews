@@ -44,6 +44,11 @@ class FrontEndAjaxHandler
         $activePlatforms = apply_filters('wpsocialreviews/available_valid_platforms', []);
         $validTemplatePlatforms = array_intersect($platforms, array_keys($activePlatforms));
 
+        $isCustomReviewsExists = ReviewsModel::isCustomFound();
+        if ($isCustomReviewsExists && in_array('custom', $platforms)) {
+            $validTemplatePlatforms['custom'] = __('Custom', 'wpsocialreviews');
+        }
+
         $data = ReviewsModel::getPaginatedFilteredReviewsByPlatforms($validTemplatePlatforms, $template_meta, $page);
         $reviews = $data['reviews'];
 
@@ -154,7 +159,7 @@ class FrontEndAjaxHandler
             $feed_settings = isset($formatted_feed_template_meta['feed_settings']) ? $formatted_feed_template_meta['feed_settings'] : array();
 
             $paginate = intval($feed_settings['pagination_settings']['paginate']);
-            $sinceId = ($page * $paginate) + 1;
+            $sinceId = ($page * $paginate);
             $maxId = ($sinceId + $paginate) - 1;
 
             //get dynamic response

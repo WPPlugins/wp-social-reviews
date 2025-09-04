@@ -159,6 +159,7 @@ class Render
 
             do_action('wpsocialreviews/reviews_template_wrapper_end');
 
+            $totalReviews = ( $template_meta['totalReviewsVal'] && $template_meta['totalReviewsVal'] === -1 ) ? $totalReviews : (int)$template_meta['totalReviewsVal'] ; 
             if (($template_meta['templateType'] !== 'slider' && $template_meta['pagination_type'] === 'load_more') && ($totalReviews > $template_meta['paginate'])) {
                 $html .= '<div class="wpsr-reviews-loadmore" id="wpsr-reviews-load-more-btn' . esc_attr($templateId) . '" data-paginate="' . esc_attr($template_meta['paginate']) . '" data-template-id="' . esc_attr($templateId) . '" data-template-type="' . $template_meta['templateType'] . '" data-total="' . $totalReviews . '"><span>' . __('More Reviews', 'wpsocialreviews') . '</span></div>';
             }
@@ -257,7 +258,11 @@ class Render
             $paginate = isset($feed_settings['pagination_settings']) ? intval($feed_settings['pagination_settings']['paginate']) : 6;
             $maxId = ($sinceId + $paginate) - 1;
 
-            $total = isset($feed_settings['filters']) ? $feed_settings['filters']['total_posts'] : 10;
+            $totalFeed = is_array($feeds) ? count($feeds) : 0;
+            $totalFilterFeed = isset($filterSettings['total_posts']) ? (int)$filterSettings['total_posts'] : 0;
+
+            $total = ( $totalFeed < $totalFilterFeed ) ? $totalFeed : $totalFilterFeed;
+
             $pagination_type = isset($feed_settings['pagination_settings']) ? $feed_settings['pagination_settings']['pagination_type'] : 'none';
             if ($layout_type === 'carousel' || $pagination_type === 'none') {
                 $sinceId = 0;
@@ -330,7 +335,7 @@ class Render
             $html .= '</div>'; // row end
 
             //pagination
-            if ( count($feeds) > $paginate && $layout_type !== 'carousel' && $pagination_type === 'load_more') {
+            if ( $total > $paginate && $layout_type !== 'carousel' && $pagination_type === 'load_more') {
                 $html .= '<div class="wpsr-row"><div class="wpsr-yt-load-more wpsr-load-more-default"
                 id="wpsr-yt-load-more-btn-' . esc_attr($templateId) . '"
                 data-paginate="' . esc_attr($paginate) . '"
@@ -388,9 +393,6 @@ class Render
             } else {
                 $filterResponse = (new FeedFilters)->filterFeedResponse('instagram', $filterSettings, $response);
             }
-//            echo '<pre>';
-//            var_dump($filterResponse);
-//            echo '</pre>';
 
             //template mapping
             $templateMapping = apply_filters(
@@ -601,7 +603,13 @@ class Render
             $sinceId = 0;
             $paginate = intval($feed_settings['pagination_settings']['paginate']);
             $maxId = ($sinceId + $paginate) - 1;
-            $total = is_array($feeds) ? count($feeds) : 0;
+
+            $totalFeed = is_array($feeds) ? count($feeds) : 0;
+            $totalFilterFeed = isset($filterSettings['total_posts']) ? (int)$filterSettings['total_posts'] : 0;
+
+            $total = ( $filterSettings['total_posts'] && $totalFeed < $totalFilterFeed ) ? $totalFeed : $totalFilterFeed; 
+
+
             $pagination_type = isset($feed_settings['pagination_settings']['pagination_type']) ? $feed_settings['pagination_settings']['pagination_type'] : 'none';
             $column_gaps = isset($feed_settings['column_gaps']) ? $feed_settings['column_gaps'] : 'default';
 
@@ -668,11 +676,8 @@ class Render
 
             $html .= '</div>';
 
-            // var_dump($pagination_type);
-            // die();
-
             //render pagination
-            if ( count($feeds) > $paginate && $layout_type !== 'carousel' && $pagination_type !== 'none') {
+            if ( $total > $paginate && $layout_type !== 'carousel' && $pagination_type !== 'none') {
                 $html .= '<div class="wpsr-twitter-loadmore wpsr-load-more-default" id="wpsr-twitter-load-more-btn' . esc_attr($templateId) . '" data-template-id="' . esc_attr($templateId) . '" data-template-type="' . esc_attr($layout_type) . '" data-total="' . esc_attr($total) . '" data-paginate="' . esc_attr($paginate) . '" >' . __('Load More', 'wpsocialreviews') . '<div class="wpsr-load-icon-wrapper"><span></span></div></div>';
             }
 
