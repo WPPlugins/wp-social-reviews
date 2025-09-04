@@ -2,6 +2,7 @@
 
 namespace WPSocialReviews\Classes\Models;
 
+use WPSocialReviews\Classes\Helper;
 use WPSocialReviews\Classes\PostType;
 
 if (!defined('ABSPATH')) {
@@ -24,7 +25,7 @@ class Templates
 	 * @since 1.0.0
 	 *
 	 **/
-    public static function getTemplates($args)
+    public static function getTemplates($args = array(), $with = array())
     {
         $whereArgs = array(
             'post_type'   => PostType::$CPTName,
@@ -54,7 +55,15 @@ class Templates
 
         $total = $templateQuery->count();
         $templates = $templateQuery->get();
-        $templates = apply_filters('wpsocialreviews/get_all_templates', $templates);
+
+	    foreach ($templates as $template) {
+		    if (in_array('platform_name', $with)) {
+			    $template->platform_name = Helper::getPlatformNameByPostId($template->ID);
+		    }
+	    }
+
+
+	    $templates = apply_filters('wpsocialreviews/get_all_templates', $templates);
 
         $lastPage = ceil($total / $args['posts_per_page']);
 

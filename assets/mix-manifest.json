@@ -1,6 +1,9 @@
 {
+    "/js/messenger.js": "/js/messenger.js",
     "/js/social-review-admin.js": "/js/social-review-admin.js",
     "/js/social-review-boot.js": "/js/social-review-boot.js",
     "/css/social-review-admin.css": "/css/social-review-admin.css",
-    "/css/social-review-public.css": "/css/social-review-public.css"
+    "/css/social-review-public.css": "/css/social-review-public.css",
+    "/css/social-review-messenger.css": "/css/social-review-messenger.css",
+    "/css/social-review-feeds.css": "/css/social-review-feeds.css"
 }

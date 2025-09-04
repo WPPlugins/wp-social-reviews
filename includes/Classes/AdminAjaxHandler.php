@@ -55,7 +55,7 @@ class AdminAjaxHandler
 
             'delete_template'      => 'deleteTemplate',
             'save_template_title'  => 'saveTemplateTitle',
-            'duplicate_template'       => 'duplicateTemplate'
+            'duplicate_template'       => 'duplicateTemplate',
         );
         if (isset($validRoutes[$route])) {
             do_action('wpsocialreviews/doing_ajax_action_' . $route);
@@ -92,15 +92,22 @@ class AdminAjaxHandler
     public function addNewTemplate()
     {
         $platform = sanitize_text_field($_REQUEST['platform']);
+
+
+
         $templateData = array(
             'post_title'            => $platform . ' template',
             'post_content'          => 'empty_' . $platform,
             'post_type'             => PostType::$CPTName,
-            'post_status'           => 'publish',
-            'post_content_filtered' => 'empty_platform'
+            'post_status'           => 'publish'
         );
 
         $templateId = wp_insert_post($templateData);
+
+        if( $platform === 'twitter' ){
+            $twitterMeta = self::saveTwitterTemplateMeta($platform);
+            update_post_meta($templateId, '_wpsr_twitter_template_config', $twitterMeta);
+        }
 
         do_action('wpsocialreviews/before_create_template', $platform, $templateData);
 
@@ -121,6 +128,19 @@ class AdminAjaxHandler
             'message'     => __('Template Successfully created'),
             'template_id' => $templateId
         ), 200);
+    }
+
+
+    public static function saveTwitterTemplateMeta($platform) {
+        return array(
+            'feed_settings' => array(
+            	'platform' => $platform,
+                'additional_settings' => array(
+                    'feed_type' => 'user_timeline',
+                    'feed_count' => 6
+                ),
+            )
+        );
     }
 
     /**
@@ -280,14 +300,11 @@ class AdminAjaxHandler
             $args['s'] = $searchString;
         }
 
-        $allData = Templates::getTemplates($args);
-
-       $allMeta = Helper::getPlatformNameFromMeta('_wpsr_template_config', 'wp_social_reviews', $args );
+        $allData = Templates::getTemplates($args, $with = array('platform_name') );
 
         Helper::sendSuccess([
             'message'         => 'success',
             'allTemplateData' => $allData,
-	        'allMeta'         => $allMeta
         ]);
     }
 

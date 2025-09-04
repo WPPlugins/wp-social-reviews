@@ -40,6 +40,18 @@ class Helper
     }
 
 	/**
+	 * Json Error Message
+	 *
+	 * @param $data
+	 * @return string
+	 * @since 1.0.0
+	 */
+	public static function sendError($data)
+	{
+		wp_send_json_error($data, 423);
+	}
+
+	/**
 	 * Generate rating SVG icon based on rating value
 	 *
 	 * @param $rating
@@ -73,25 +85,109 @@ class Helper
 	 * @return array
 	 * @since 1.0.0
 	 */
-	public static function getPlatformNameFromMeta( $meta_key,  $post_type = 'post', $args ) {
+	public static function getPlatformNameByPostId( $post_id ){
 
-		$post_args = array(
-			'post_type' => $post_type,
-			'meta_key' => $meta_key,
-		);
-		$args = array_merge($post_args, $args);
+		$reviews_template_config = get_post_meta( $post_id, '_wpsr_template_config', true );
+		$twitter_template_config = get_post_meta( $post_id, '_wpsr_twitter_template_config', true );
 
-		$posts = get_posts(
-			$args
-		);
-
-		$meta_values = array();
-		foreach( $posts as $post ) {
-			$platforms = get_post_meta( $post->ID, $meta_key, true );
-			$meta_values[] = array( 'platform_name' => implode(', ', $platforms['platform']), 'post_id' => $post->ID );
+		if( $reviews_template_config ){
+			return $reviews_template_config ? implode(', ', $reviews_template_config['platform']) : '';
+		} else {
+			return $twitter_template_config['feed_settings']['platform'];
 		}
-
-		return $meta_values;
-
 	}
+
+	/**
+	 * Get all pages list
+     *
+	 * @return array
+	 * @since 1.1.0
+	 */
+	public static function getPagesList(){
+		$pages = get_pages();
+
+		$page_list = array( array('page_id' => '-1', 'page_title' => __('All Pages', 'wpsocialreviews')) );
+
+		if( !empty($pages) && !is_wp_error($pages) ){
+			foreach ( $pages as $page ) {
+				$page_list[] = array( 'page_id' => $page->ID.'', 'page_title' => $page->post_title ? $page->post_title : __('Untitled', 'wpsocialreviews')) ;
+			}
+        }
+
+		return $page_list;
+
+    }
+
+
+
+	/**
+	 * Format the tweet text (links, hashtags, mentions)
+	 *
+	 * @return array
+	 * @since 1.1.0
+	 */
+	public static function formatTweet($tweet) {
+		$linkified = '@(https?://([-\w\.]+[-\w])+(:\d+)?(/([\w/_\.#-]*(\?\S+)?[^\.\s])?)?)@';
+		$hashified = '/(^|[\n\s])#([^\s"\t\n\r<:]*)/is';
+		$mentionified = '/(^|[\n\s])@([^\s"\t\n\r<:]*)/is';
+
+		$prettyTweet = preg_replace(
+			array(
+				$linkified,
+				$hashified,
+				$mentionified
+			),
+			array(
+				'<a href="$1" class="wpsr-link-tweet" target="_blank">$1</a>',
+				'$1<a class="wpsr-link-hashtag" href="https://twitter.com/hashtag/$2" target="_blank">#$2</a>',
+				'$1<a class="wpsr-link-mention" href="http://twitter.com/$2" target="_blank">@$2</a>'
+			),
+			$tweet
+		);
+
+		return $prettyTweet;
+	}
+
+	/**
+	 * Format the time(ago) and date of each tweet
+	 *
+	 * @return string
+	 * @since 1.1.0
+	 */
+	public static function timeAgo($dateStr) {
+		$timestamp = strtotime($dateStr);
+		$day = 60 * 60 * 24;
+		$today = time(); // current unix time
+		$since = $today - $timestamp;
+
+		# If it's been less than 1 day since the tweet was posted, figure out how long ago in seconds/minutes/hours
+		if (($since / $day) < 1) {
+
+			$timeUnits = array(
+				array(60 * 60, 'h'),
+				array(60, 'm'),
+				array(1, 's')
+			);
+
+			for ($i = 0, $n = count($timeUnits); $i < $n; $i++) {
+				$seconds = $timeUnits[$i][0];
+				$unit = $timeUnits[$i][1];
+
+				if (($count = floor($since / $seconds)) != 0) {
+					break;
+				}
+			}
+
+			return "$count{$unit}";
+
+			# If it's been a day or more, return the date: day (without leading 0) and 3-letter month
+		} else {
+			return date('j M', strtotime($dateStr));
+		}
+	}
+
+
+
+
+
 }

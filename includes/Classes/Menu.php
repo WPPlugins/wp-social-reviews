@@ -45,9 +45,9 @@ class Menu
             'admin.php?page=wpsocialreviews.php#/',
         );
         $submenu['wpsocialreviews.php']['review_templates'] = array(
-            __('All Review Templates', 'wpsocialreviews'),
+            __('All Templates', 'wpsocialreviews'),
             'manage_options',
-            'admin.php?page=wpsocialreviews.php#/all-review-templates',
+            'admin.php?page=wpsocialreviews.php#/all-templates',
         );
 
     }
@@ -100,6 +100,9 @@ class Menu
                 'assets_url' => WPSOCIALREVIEWS_URL . 'assets/',
                 'has_pro'    => defined('WPSOCIALREVIEWS_PRO') && WPSOCIALREVIEWS_PRO,
                 'ajaxurl'    => admin_url('admin-ajax.php'),
+                'image_upload_url' => admin_url('admin-ajax.php?action=wpsocial_review_admin_ajax_chat&route=wpsr_upload_image'),
+                'twitter_authorize_url'   => 'https://gutendev.com/wp-content/plugins/twitter-login/process.php?return_url='.admin_url('admin.php?page=wpsocialreviews.php'),
+                'admin_url'     => admin_url('admin.php?page=wpsocialreviews.php'),
             ));
 
             wp_localize_script('wpsocialreviews_boot', 'WPSocialReviewsAdmin', $wpsocialreviewsAdminVars);

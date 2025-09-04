@@ -1,0 +1,348 @@
+<?php
+
+namespace WPSocialReviews\Classes\Feeds;
+
+use WPSocialReviews\Classes\Helper;
+
+use WPSocialReviews\Classes\Feeds\TwitterApiSettings;
+
+
+
+    if (!defined('ABSPATH')) {
+        exit;
+    }
+    class TwitterFeed extends BaseFeed{
+
+        private $cache_time;
+
+        public function __construct()
+        {
+        parent::__construct('twitter');
+        }
+
+        /**
+         *
+        * Get a valid platform name from wp social reviews table
+        *
+        * @return string
+        * @since 1.0.0
+        *
+        **/
+//        public function saveFeedSettings()
+//        {
+//
+//            $args = wp_unslash($_REQUEST['args']);
+//            $feedSettings = json_decode($args);
+//
+//            $platform = $feedSettings->platform;
+//            update_option('twitter_settings',$feedSettings,'no');
+//
+//            $connection = new \WPSocialReviews\Classes\Feeds\Twitter\TwitterOAuth($CONSUMER_KEY, $CONSUMER_SECRET, $_SESSION['token'] , $_SESSION['token_secret']);
+//            $access_token = $connection->getAccessToken($_REQUEST['oauth_verifier']);
+//
+//            Helper::sendSuccess([
+//                'message'   =>  __('Settings Successfully Saved!','wpsocialreviews'),
+//                'platform'  => $platform,
+//                'settings'  => $feedSettings
+//            ]);
+//
+//        }
+
+        public function getFeedSettings(){
+
+            $postId = intval($_REQUEST['post_id']);
+            $configs = get_post_meta($postId,'_wpsr_twitter_template_config',true);
+
+            $feed_type  = $configs['feed_settings']['additional_settings']['feed_type'];
+            $count      = $configs['feed_settings']['additional_settings']['feed_count'] ? $configs['feed_settings']['additional_settings']['feed_count'] : 6;
+	        $response   = $this->apiConnectionResponse($feed_type, $count);
+
+            $configs = self::formatTwitterConfig($configs['feed_settings']['additional_settings'], $response);
+
+
+	        $templateDetails = get_post($postId);
+
+	        Helper::sendSuccess([
+		        'message'   => __('Success', 'wpsocialreviews'),
+                'settings'   => $configs,
+                'template_details' => $templateDetails
+	        ]);
+
+        }
+
+        //login
+        public function platformVarificationLoginNow(){
+
+            $args = wp_unslash($_REQUEST['args']);
+            $verificationConfigs = json_decode($args);
+
+			$setTwitterConfigs = self::getTwitterConfig($verificationConfigs);
+            update_option('twitter_verification_configs',$setTwitterConfigs,'no');
+            $getTwitterConfig = get_option('twitter_verification_configs');
+
+            Helper::sendSuccess([
+                'message'   => __('Twitter Successfully Connected!', 'wpsocialreviews'),
+                'settings'   => $getTwitterConfig
+            ]);
+
+
+        }
+
+        public function getVerificationConfigs(){
+
+            $twitterConfig = get_option('twitter_verification_configs');
+            Helper::sendSuccess([
+                'message'   => __('Twitter Successfully Connected!', 'wpsocialreviews'),
+                'settings'   => $twitterConfig
+            ]);
+
+        }
+
+        public function disconnectVerificationConfigs(){
+
+            $twitterConfig = delete_option('twitter_verification_configs');
+            Helper::sendSuccess([
+                'message'   => __('Twitter Successfully Disconnected!', 'wpsocialreviews'),
+                'settings'   => $twitterConfig
+            ]);
+
+        }
+
+        public function apiConnectionResponse( $feed_type, $count ){
+
+            $configs = get_option('twitter_verification_configs',false);
+
+
+            if( $configs ){
+
+
+            $name = $configs['dynamic']->screen_name;
+
+            $data_cache = '';
+            if ( $feed_type === 'home_timeline' ) {
+				$data_cache = 'twitter_data_cache_' . $feed_type . '_num' . $count . '';
+			} else {
+				$data_cache = 'twitter_data_cache_' . $feed_type . '_num' . $count . '';
+			}
+            $response = array();
+            // Check Cache.
+			if ( false !== $this->checkFeedCacheExists( $data_cache ) ) {
+				$response = $this->getFeedCache( $data_cache );
+                $cache_used     = true;
+            }else{
+
+                $settings = array(
+                    'oauth_access_token' => $configs['dynamic']->oauth_token,
+                    'oauth_access_token_secret' =>  $configs['dynamic']->oauth_token_secret,
+                    'consumer_key' => '',
+                    'consumer_secret' => ''
+                );
+
+                $url = ( $feed_type === 'home_timeline' ) ? 'https://api.twitter.com/1.1/statuses/home_timeline.json' : 'https://api.twitter.com/1.1/statuses/user_timeline.json';
+                $requestMethod = "GET";
+
+                $getfield='?count='.intval($count);
+
+                if($feed_type == 'home_timeline'){
+                    $getfield = '?count='.intval($count);
+                }else if( $feed_type == 'user_timeline' ){
+                    $getfield = "?screen_name=".$name."&count=".intval($count)."";
+                }
+
+                $twitter = new TwitterApiSettings($settings);
+                $response = $twitter->setGetfield($getfield)->buildOauth($url, $requestMethod)->performRequest();
+
+                // Cache It.
+                if ( ! isset( $cache_used ) ) {
+                    $this->createFeedCache( $data_cache, $response );
+                }
+
+            }
+
+            return $response;
+
+            }else{
+                return array( 'error_message' => __( 'No Access Tokens have been set, Please retrieve Twitter API tokens on the Twitter Configuration settings of wp social reviews.', 'wpsocialreviews') );
+            }
+
+        }
+
+        public function saveUpdatedFeedEditorSettings(){
+
+            $postId = intval($_REQUEST['post_id']);
+	        $args = wp_unslash($_REQUEST['args']);
+
+            update_post_meta($postId,'_wpsr_twitter_template_config', array('feed_settings' => $args['feed_settings']) );
+
+            $configs = get_post_meta($postId,'_wpsr_twitter_template_config',true);
+
+            $this->cache_time   = isset($configs['feed_settings']['additional_settings']['feed_cache_time'])?$configs['feed_settings']['additional_settings']['feed_cache_time']:'86400';
+
+	        $feed_type  = $configs['feed_settings']['additional_settings']['feed_type'];
+            $count      = $configs['feed_settings']['additional_settings']['feed_count'] ? $configs['feed_settings']['additional_settings']['feed_count'] : 6;
+	        $response   = $this->apiConnectionResponse($feed_type, $count);
+
+            $configs = self::formatTwitterConfig($configs['feed_settings']['additional_settings'], $response);
+
+
+
+	        $templateDetails = get_post($postId);
+
+	        Helper::sendSuccess([
+		        'message'   => __('Template Saved Successfully!!', 'wpsocialreviews'),
+		        'settings'   => $configs,
+		        'template_details' => $templateDetails
+	        ]);
+
+        }
+
+
+        public function updateFeedEditorSettings(){
+	       $args = wp_unslash($_REQUEST['args']);
+	       $settings = $args['additional_settings'];
+	       $response = $this->apiConnectionResponse($settings['feed_type'], $settings['feed_count']);
+	       $configs = self::formatTwitterConfig($settings, $response);
+	        Helper::sendSuccess([
+		        'message'   => __('Twitter Settings Updated', 'wpsocialreviews'),
+		        'settings'   => $configs
+	        ]);
+        }
+
+
+	    public static function formatTwitterConfig($settings, $response ) {
+		    return array(
+			    'feed_settings' => array(
+                   'platform' => 'twitter',
+				    'additional_settings' => array(
+					    'feed_type' => $settings['feed_type'] ? $settings['feed_type'] : 'user_timeline',
+					    'feed_count' => $settings['feed_count'] ? $settings['feed_count'] : 6,
+					    'feed_cache_time' =>  isset($settings['feed_cache_time'])?$settings['feed_cache_time']:'86400',
+					    'feed_cache_clear' => 'cache_button'
+				    ),
+			    ),
+			    'dynamic'	=> $response
+		    );
+	    }
+
+	    public static function getTwitterConfig($response) {
+		    return array(
+			    'feed_settings' => array(
+                    'platform' => 'twitter',
+				    'additional_settings' => array(
+					    'feed_type' => 'user_timeline',
+					    'feed_count' => 6,
+					    'feed_cache_time' => '86400',
+					    'feed_cache_clear' => 'cache_button'
+				    ),
+			    ),
+			    'dynamic'	=> $response
+		    );
+        }
+
+        /**
+         * Create Feed Cache
+         *
+         * Create Feed Cache. This is also where the previous cache is deleted and replace with new cache.
+         *
+         * @param string $transient_name transient name.
+         * @param array  $response Data returned from response.
+         * @since 1.1.0
+         */
+        public function createFeedCache( $transient_name, $response ) {
+
+            // Is there old Cache? If so Delete it!
+            if ( true === $this->checkFeedCacheExists( $transient_name ) ) {
+                // Make Sure to delete old permanent cache before setting up new cache!
+                $this->deletePermanentFeedCache( $transient_name );
+            }
+            // Cache Time set on Settings Page under FTS Tab.
+            $cache_time_limit = $this->cache_time;
+
+            // Timed Cache.
+            set_transient( 'wpsr_twitter_tc_' . $transient_name, $response, $cache_time_limit );
+
+            // Permanent Feed cache. NOTE set to 0.
+            set_transient( 'wpsr_twitter_pc_' . $transient_name, $response, 0 );
+        }
+
+        /**
+         * Check Feed Cache Exists
+         *
+         * @param string $transient_name transient name.
+         * @param boolean $errored Error Check.
+         * @return bool
+         * @since 1.1.0
+         */
+        public function checkFeedCacheExists( $transient_name, $errored = null ) {
+
+            $transient_permanent_check = get_transient( 'wpsr_twitter_pc_' . $transient_name );
+            $transient_time_check      = get_transient( 'wpsr_twitter_tc_' . $transient_name );
+
+            // If error exists is set and old cache still exists.
+            if ( true === $errored && false !== $transient_permanent_check ) {
+                return true;
+            }
+            if ( true !== $errored && false !== $transient_permanent_check && false !== $transient_time_check ) {
+                return true;
+            }
+
+            return false;
+        }
+
+        /**
+         * Delete permanent feed Cache
+         *
+         * Clear ONLY permanent feed's cache.
+         *
+         * @return string
+         * @since 1.1.0
+         */
+        public function deletePermanentFeedCache( $transient_name ) {
+
+        	// Clear ONLY Specific Feeds Cache!
+	        wpSocialReviewsDB()->table('options')->where('option_name', 'LIKE', '_transient_wpsr_twitter_pc_'.$transient_name)->delete();
+
+            return __('Cache for this feed cleared!','wpsocialreviews');
+        }
+
+        /**
+         * Get Feed Cache
+         *
+         * @param string  $transient_name Transient name.
+         * @param boolean $errored Error Check.
+         * @return mixed
+         * @since 1.1.0
+         */
+        public function getFeedCache( $transient_name, $errored = null ) {
+
+            // If Error use Permanent Cache!
+            if ( true === $errored ) {
+                return get_transient( 'wpsr_twitter_pc_' . $transient_name );
+            }
+
+            // If no error use Timed Cache!
+            return get_transient( 'wpsr_twitter_tc_' . $transient_name );
+        }
+
+        /**
+         * Clear Cache
+         *
+         * Clear ALL Cache.
+         *
+         * @return string
+         * @since 1.1.0
+         */
+        public function clearCache() {
+	        // Clear UnExpired Timed Cache!
+        	wpSocialReviewsDB()->table('options')->where('option_name', 'LIKE', '_transient_wpsr_twitter_tc_%')->delete();
+
+	        // Clear Expired Timed Cache!
+        	wpSocialReviewsDB()->table('options')->where('option_name', 'LIKE', '_transient_timeout_wpsr_twitter_tc_%')->delete();
+
+            Helper::sendSuccess([
+		        'message'   => __('Cache Cleared!', 'wpsocialreviews'),
+	        ]);
+        }
+
+
+ }

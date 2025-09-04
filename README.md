@@ -1,6 +1,6 @@
-=== WP Social Reviews ===
+=== WP Social Reviews - Fastest and Lightest Plugin for adding Social Reviews, Live Chat and Feeds on Your Websites===
 Contributors: devutpol, gutendev, chntito, codemonksuvro, kawsar007
-Tags: social review, google reviews, review plugin, user review
+Tags: google, facebook, messenger, Twitter, reviews, recommendations, feeds, chat
 Requires at least: 4.7
 Tested up to: 5.3.2
 Requires PHP: 5.7
@@ -8,11 +8,10 @@ Requires PHP: 5.7
 Using WP Social Reviews plugin, you can add user's reviews on your WordPress site from Google, Facebook, Yelp, Zomato and so on. We are working everyday to add more social sites with our plugin. You can also use the freedom to add feeds from different social network sites and you can also add live chats on your sites using our plugin.
 
 == Description ==
-Have you ever thought about your business’s improvement? If yes, then you might know the power of real and authentic testimonials on your site. On social sites like Facebook, Google Map, Yelp, Zomato, or Trustpilot, you can have lots of reviews, but you are struggling with how you can add them to your site.
+Have you ever thought about your business’s improvement? If yes, then you might know the power of real and authentic testimonials on your site. On social sites like Facebook, Google Map, you can have lots of reviews, but you are struggling with how you can add them to your site. WP Social Reviews is your solution. WP Social Reviews allows you to add all the reviews from different social networking sites on your WordPress site more quickly and efficiently. WP Social Reviews is all in one solution to add reviews form different social platforms, add social feeds, or even add chats on your WordPress site. WP Social Reviews is the most efficient plugin to gather all your reviews and recommendations on your website and boost your business. If you are an individual, you can even use WP Social Reviews to showcase your social feeds like showing Facebook Posts, Twitter Tweets, Instagram Feeds, Pinterest Pins, etc. You can also add your page’s messenger on your site by using WP Social Reviews.
 
-WP Social Reviews is your solution. WP Social Reviews allows you to add all the reviews from different social networking sites on your WordPress site more quickly and efficiently. WP Social Reviews is all in one solution to add reviews form different social platforms, add social feeds, or even add chats on your WordPress site. WP Social Reviews is the most efficient plugin to gather all your reviews and recommendations on your website and boost your business. If you are an individual, you can even use WP Social Reviews to showcase your social feeds like showing Facebook Posts, Twitter Tweets, Instagram Feeds, Pinterest Pins, etc. You can also add your page’s messenger on your site by using WP Social Reviews.
-
-This is the very first release of WP Social Reviews, and we will release the next version very soon, including the premium version too.
+In this version we have Messenger integration with any of your WordPress site. You can also fetch Twitter feeds on your site with a number of filters just by one click!
+Adding Twitter, Messenger and Google Reviews are made super easy for you. Only a few clicks are required for adding the social services on your WordPress sites.
 
 == WP Social Reviews Features ==
 - Freemium
@@ -34,6 +33,9 @@ This is the very first release of WP Social Reviews, and we will release the nex
 - Hide Google Reviews if they do not include text
 - You can use Grid, Slider, Masonry on your site
 - No need to use multiple plugins for reviews
+- Add Messenger on your site by one click login
+- Add Twitter feeds on your site by a click only
+- Customize your template and filter your Tweets easily
 
 == Awesome Support ==
 Get dedicated support from our excellent happiness managers and developers. And Yes! It’s completely free.
@@ -73,8 +75,20 @@ Install From WordPress Admin Panel:
 3. WP Social Reviews Platforms
 4. Social Platforms Authentication
 5. WP Social Reviews Setting Panel
+6. Messenger Chat Template
 
 == Changelog ==
+
+1.1.0
+New - Twitter Feeds
+New - Twitter OAuth login system
+New - Twitter live editor
+New - Facebook Messenger Chat
+New - Facebook Messenger Auto Page Connection Option
+New - Facebook Messenger Chat live editor
+Improve - Shortcode generating
+Improve - All Templates Data
+
 1.0.1
 New - Added Rigel and Procyon Template
 New - Added few filter and action hooks for developers.
