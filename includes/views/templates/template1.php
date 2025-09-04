@@ -11,10 +11,9 @@
                 <div class="wpsr-col-<?php echo esc_attr( $template_meta['column'] ) ?>">
 
                     <div itemprop="review" itemscope itemtype="http://schema.org/Review"
-                         class="wpsr-review-template-one <?php echo $review->platform_name ? 'wpsr-review-template-'
-			                                                                                 . $review->platform_name
-				             : '';
-			             echo $template_meta['equal_height'] === 'true' ? ' wpsr-equal-height' : ''; ?>">
+                         class="wpsr-review-template-one <?php echo $review->platform_name ? 'wpsr-review-template-'. $review->platform_name: '';?>"
+						 style="height:<?php echo ($template_meta['equal_height'] === 'true' ) ? $template_meta['equalHeightLen'].'px'  : '';  ?>"
+						 >
 				        <?php
 				        /**
 				         * reviewer_image hook.

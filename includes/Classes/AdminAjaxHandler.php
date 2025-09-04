@@ -367,6 +367,13 @@ class AdminAjaxHandler
 	    $oldTemplate['post_title'] = '(Duplicate) ' . $oldTemplate['post_title'];
 	    $oldTemplate = apply_filters('wpsocialreviews/template_duplicate', $oldTemplate);
 
+
+        // Helper::sendSuccess([
+        //     'message' => 'success',
+        //     'id'      => $templateId,
+        //     'result'  => $oldTemplate
+        // ]);
+
         if (!$oldTemplate) {
             wp_send_json_error(array(
                 'message' => __('No template found when duplicating the template', 'wpsocialreviews')
@@ -377,7 +384,8 @@ class AdminAjaxHandler
 
         wp_send_json_success(array(
             'message' => __('Template successfully duplicated', 'wpsocialreviews'),
-            'template'    => $newTemplate
+            'template'    => $newTemplate,
+            'templateIdnew'
         ), 200);
     }
 }

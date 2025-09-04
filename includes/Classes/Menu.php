@@ -49,6 +49,11 @@ class Menu
             'manage_options',
             'admin.php?page=wpsocialreviews.php#/all-templates',
         );
+	    $submenu['wpsocialreviews.php']['settings'] = array(
+		    __('Settings', 'wpsocialreviews'),
+		    'manage_options',
+		    'admin.php?page=wpsocialreviews.php#/settings/twitter-settings',
+	    );
 
     }
 

@@ -36,6 +36,7 @@ Adding Twitter, Messenger and Google Reviews are made super easy for you. Only a
 - Add Messenger on your site by one click login
 - Add Twitter feeds on your site by a click only
 - Customize your template and filter your Tweets easily
+- Easy to integrate your APIs
 
 == Awesome Support ==
 Get dedicated support from our excellent happiness managers and developers. And Yes! It’s completely free.
@@ -76,8 +77,18 @@ Install From WordPress Admin Panel:
 4. Social Platforms Authentication
 5. WP Social Reviews Setting Panel
 6. Messenger Chat Template
+7. Twitter Template
 
 == Changelog ==
+
+1.1.1
+New - Twitter Feeds Real Time Syncing
+New - Twitter advanced settings option
+Improve - Twitter configuration modal ui/ux
+Improve - Reviews placeholder image
+Improve - CSS file enqueue on header
+Fixed - Feed cache timeout issue
+Fixed - All Templates edit/delete/duplicate issue
 
 1.1.0
 New - Twitter Feeds

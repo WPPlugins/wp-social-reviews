@@ -49,7 +49,11 @@ class AdminAjaxFeedHandler
             'save_updated_feed_editor_settings'  => 'saveUpdatedFeedSettings',
 
             //clear twitter cache
-            'clear_twitter_cache'                => 'clearTwitterCache'
+            'clear_twitter_cache'                => 'clearTwitterCache',
+
+	        // global settings
+	        'save_global_settings'                => 'saveGlobalSettings',
+	        'get_global_settings'                => 'getGlobalSettings',
         );
         if (isset($validRoutes[$route])) {
             do_action('wpsocialreviews/doing_ajax_chat_action_' . $route);
@@ -83,7 +87,6 @@ class AdminAjaxFeedHandler
 
 
     // editor
-
     public function updateFeedEditorSettings(){
         $platform = sanitize_text_field($_REQUEST['platform']);
         do_action('wpsocialreviews/update_feed_editor_settings_' . $platform);
@@ -98,6 +101,17 @@ class AdminAjaxFeedHandler
     public function clearTwitterCache(){
         $platform = sanitize_text_field($_REQUEST['platform']);
         do_action('wpsocialreviews/clear_cache_' . $platform);
+    }
+
+
+    public function saveGlobalSettings(){
+	    $platform = sanitize_text_field($_REQUEST['platform']);
+	    do_action('wpsocialreviews/save_global_settings_' . $platform);
+    }
+
+    public function getGlobalSettings(){
+	    $platform = sanitize_text_field($_REQUEST['platform']);
+	    do_action('wpsocialreviews/get_global_settings_' . $platform);
     }
 
 }

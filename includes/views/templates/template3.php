@@ -10,8 +10,9 @@ if( !empty($reviews) && is_array($reviews) ){
 		if (  ( $numberOfReviews ) && ($filterByRating) ) {
 		    ?>
             <div class="wpsr-col-<?php echo esc_attr( $template_meta['column'] ) ?>">
-                <div class="wpsr-review-template-three <?php echo $review->platform_name ? 'wpsr-review-template-'. $review->platform_name: '';
-			        echo $template_meta['equal_height'] === 'true' ? ' wpsr-equal-height' : ''; ?>">
+                <div class="wpsr-review-template-three <?php echo $review->platform_name ? 'wpsr-review-template-'. $review->platform_name: ''; ?>"
+                     style="height:<?php echo ($template_meta['equal_height'] === 'true' ) ? $template_meta['equalHeightLen'].'px'  : '';  ?>"
+                    >
 
 				    <?php if ( $template_meta['isPlatformIcon'] === 'true' ) { ?>
                         <div class="wpsr-review-platform">

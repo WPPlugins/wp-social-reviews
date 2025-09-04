@@ -94,8 +94,7 @@ class GoogleBusiness extends BaseReview
 
     public function formatData($review, $index)
     {
-        $apiSettings = $this->getApiSettings();
-        
+        $apiSettings = $this->getApiSettings();     
         return [
             'platform_name' => $this->platform,
             'source_id'     => ArrayHelper::get($apiSettings, 'place_id'),

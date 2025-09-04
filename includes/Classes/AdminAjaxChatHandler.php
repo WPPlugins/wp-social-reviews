@@ -124,7 +124,7 @@ class AdminAjaxChatHandler
 	            'additional_settings' => array(
 	            	'chat_bubble_position' => 'bottom-right',
 		            'page_list' => array('-1'),
-                    'display_greeting' => true
+                    'display_greeting' => false
                 ),
                 'styles' => array(
                     'button_color' => $settings->color ? $settings->color : '#0084ff'

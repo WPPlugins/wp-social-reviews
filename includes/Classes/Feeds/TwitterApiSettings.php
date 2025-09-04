@@ -241,124 +241,14 @@ class TwitterApiSettings
         $header =  array($this->buildAuthorizationHeader($this->oauth), 'Expect:');
         $getfield = $this->getGetfield();
         $url = $this->url.$getfield;
-        // methodL 00
-        // $args = array(
-        //     'headers' => $header,
-        //     'timeout' => 60,
-        //     'sslverify' => false
-        // );
-
-        // $result = wp_remote_get( $url, $args );
-
-        /* step 01 */
-        $key = urlencode( '' );
-        $secret = urlencode( '' );
-        $concatenated = $key . ':' . $secret;
-        $encoded = base64_encode( $concatenated );
-
-        /* step 02 */
-        $args = array(
-            'headers' => array(
-                'Authorization' => 'Basic ' . $encoded,
-                'Content-Type' => 'application/x-www-form-urlencoded;charset=UTF-8'
-            ),
-            'body' => 'grant_type=client_credentials'
-        );
-        $response = wp_remote_post( 'https://api.twitter.com/oauth2/token', $args );
-
-
-        /* step 03 */
-        $body = wp_remote_retrieve_body( $response );
-        $body = json_decode( $body, true );
-        $access_token = $body['access_token'];
-
-
-        /* step 04*/
-        //$url = 'https://api.twitter.com/1.1/statuses/user_timeline.json?screen_name=danielpataki&count=3';
-
-        $getfield = $this->getGetfield();
-        $url = $this->url.$getfield;
-       // $url = 'https://api.twitter.com/1.1/statuses/home_timeline.json';
-
         $args = array(
             'headers' => $header[0],
             'timeout' => 60,
             'sslverify' => false
         );
         $result = wp_remote_get( $url, $args );
-
         return json_decode($result['body'],true);
 
-        //wp_send_json_success($tweets, 200);
-
-        // $token="MAJ45hZ0ntFCHkvwnP7Htvu88LONNjpLLm0w0B5TOOWI5r3Fcz";
-        // $request = wp_remote_get('https://api.twitter.com/1.1/followers/ids.json?screen_name=danielpataki&count=5', array(
-        //     'headers' => array(
-        //         'Authorization' => 'Bearer ' . $token,
-        //         'Content-Type' => 'application/x-www-form-urlencoded;charset=UTF-8'
-        //     ),
-        //     'httpversion' => '1.1'
-        // ));
-        // $token = json_decode( $request['body'] );
-
-        // wp_send_json_success($token, 200);
-
-        // Method: 01
-
-        // $opts = array(
-        //     'http' => array(
-        //         'method' => 'GET',
-        //         'header' => $header
-        //     )
-        // );
-
-        // $context = stream_context_create( $opts );
-        // $result = file_get_contents( $url, false, $context );
-        // wp_send_json_success($result, 200);
-
-        // return $this->url;
-
-
-        // if (!is_bool($return))
-        // {
-        //     throw new Exception('performRequest parameter must be true or false');
-        // }
-        // $header =  array($this->buildAuthorizationHeader($this->oauth), 'Expect:');
-        // $getfield = $this->getGetfield();
-        // $postfields = $this->getPostfields();
-        // if (in_array(strtolower($this->requestMethod), array('put', 'delete')))
-        // {
-        //     $curlOptions[CURLOPT_CUSTOMREQUEST] = $this->requestMethod;
-        // }
-        // $options = $curlOptions + array(
-        //     CURLOPT_HTTPHEADER => $header,
-        //     CURLOPT_HEADER => false,
-        //     CURLOPT_URL => $this->url,
-        //     CURLOPT_RETURNTRANSFER => true,
-        //     CURLOPT_TIMEOUT => 10,
-        // );
-        // if (!is_null($postfields))
-        // {
-        //     $options[CURLOPT_POSTFIELDS] = http_build_query($postfields, '', '&');
-        // }
-        // else
-        // {
-        //     if ($getfield !== '')
-        //     {
-        //         $options[CURLOPT_URL] .= $getfield;
-        //     }
-        // }
-        // $feed = curl_init();
-        // curl_setopt_array($feed, $options);
-        // $json = curl_exec($feed);
-        // $this->httpStatusCode = curl_getinfo($feed, CURLINFO_HTTP_CODE);
-        // if (($error = curl_error($feed)) !== '')
-        // {
-        //     curl_close($feed);
-        //     throw new \Exception($error);
-        // }
-        // curl_close($feed);
-        // return $json;
     }
     /**
      * Private method to generate the base string used by cURL

@@ -6,47 +6,17 @@ use WPSocialReviews\Classes\Helper;
 
 use WPSocialReviews\Classes\Feeds\TwitterApiSettings;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 
-    if (!defined('ABSPATH')) {
-        exit;
-    }
-    class TwitterFeed extends BaseFeed{
+class TwitterFeed extends BaseFeed{
 
-        private $cache_time;
 
-        public function __construct()
-        {
-        parent::__construct('twitter');
+        public function __construct() {
+            parent::__construct('twitter');
         }
-
-        /**
-         *
-        * Get a valid platform name from wp social reviews table
-        *
-        * @return string
-        * @since 1.0.0
-        *
-        **/
-//        public function saveFeedSettings()
-//        {
-//
-//            $args = wp_unslash($_REQUEST['args']);
-//            $feedSettings = json_decode($args);
-//
-//            $platform = $feedSettings->platform;
-//            update_option('twitter_settings',$feedSettings,'no');
-//
-//            $connection = new \WPSocialReviews\Classes\Feeds\Twitter\TwitterOAuth($CONSUMER_KEY, $CONSUMER_SECRET, $_SESSION['token'] , $_SESSION['token_secret']);
-//            $access_token = $connection->getAccessToken($_REQUEST['oauth_verifier']);
-//
-//            Helper::sendSuccess([
-//                'message'   =>  __('Settings Successfully Saved!','wpsocialreviews'),
-//                'platform'  => $platform,
-//                'settings'  => $feedSettings
-//            ]);
-//
-//        }
 
         public function getFeedSettings(){
 
@@ -66,12 +36,14 @@ use WPSocialReviews\Classes\Feeds\TwitterApiSettings;
 		        'message'   => __('Success', 'wpsocialreviews'),
                 'settings'   => $configs,
                 'template_details' => $templateDetails
-	        ]);
+            ]);
 
         }
 
         //login
         public function platformVarificationLoginNow(){
+
+            $this->intervalCacheSettings();
 
             $args = wp_unslash($_REQUEST['args']);
             $verificationConfigs = json_decode($args);
@@ -79,6 +51,20 @@ use WPSocialReviews\Classes\Feeds\TwitterApiSettings;
 			$setTwitterConfigs = self::getTwitterConfig($verificationConfigs);
             update_option('twitter_verification_configs',$setTwitterConfigs,'no');
             $getTwitterConfig = get_option('twitter_verification_configs');
+
+            // add global twitter settings when user verified
+	        $args = array(
+		        'global_settings' => array(
+			        'feed_cache_time' => '86400',
+			        'feed_cache_clear' => 'clear_cache_button',
+
+			        'auto_syncing'  => 'true',
+			        'cache_recurrence'   => 'daily'
+		        )
+	        );
+
+	        update_option('twitter_global_settings', $args);
+
 
             Helper::sendSuccess([
                 'message'   => __('Twitter Successfully Connected!', 'wpsocialreviews'),
@@ -114,8 +100,7 @@ use WPSocialReviews\Classes\Feeds\TwitterApiSettings;
 
 
             if( $configs ){
-
-
+            	
             $name = $configs['dynamic']->screen_name;
 
             $data_cache = '';
@@ -168,23 +153,17 @@ use WPSocialReviews\Classes\Feeds\TwitterApiSettings;
         }
 
         public function saveUpdatedFeedEditorSettings(){
-
             $postId = intval($_REQUEST['post_id']);
-	        $args = wp_unslash($_REQUEST['args']);
+            $args = wp_unslash($_REQUEST['args']);
 
-            update_post_meta($postId,'_wpsr_twitter_template_config', array('feed_settings' => $args['feed_settings']) );
-
+            update_post_meta($postId,'_wpsr_twitter_template_config', array('feed_settings'=>$args) );
             $configs = get_post_meta($postId,'_wpsr_twitter_template_config',true);
-
-            $this->cache_time   = isset($configs['feed_settings']['additional_settings']['feed_cache_time'])?$configs['feed_settings']['additional_settings']['feed_cache_time']:'86400';
 
 	        $feed_type  = $configs['feed_settings']['additional_settings']['feed_type'];
             $count      = $configs['feed_settings']['additional_settings']['feed_count'] ? $configs['feed_settings']['additional_settings']['feed_count'] : 6;
 	        $response   = $this->apiConnectionResponse($feed_type, $count);
 
             $configs = self::formatTwitterConfig($configs['feed_settings']['additional_settings'], $response);
-
-
 
 	        $templateDetails = get_post($postId);
 
@@ -208,7 +187,7 @@ use WPSocialReviews\Classes\Feeds\TwitterApiSettings;
 	        ]);
         }
 
-
+        //workds on save new template
 	    public static function formatTwitterConfig($settings, $response ) {
 		    return array(
 			    'feed_settings' => array(
@@ -216,14 +195,13 @@ use WPSocialReviews\Classes\Feeds\TwitterApiSettings;
 				    'additional_settings' => array(
 					    'feed_type' => $settings['feed_type'] ? $settings['feed_type'] : 'user_timeline',
 					    'feed_count' => $settings['feed_count'] ? $settings['feed_count'] : 6,
-					    'feed_cache_time' =>  isset($settings['feed_cache_time'])?$settings['feed_cache_time']:'86400',
-					    'feed_cache_clear' => 'cache_button'
 				    ),
 			    ),
 			    'dynamic'	=> $response
 		    );
 	    }
 
+        //its workds on varification
 	    public static function getTwitterConfig($response) {
 		    return array(
 			    'feed_settings' => array(
@@ -231,8 +209,6 @@ use WPSocialReviews\Classes\Feeds\TwitterApiSettings;
 				    'additional_settings' => array(
 					    'feed_type' => 'user_timeline',
 					    'feed_count' => 6,
-					    'feed_cache_time' => '86400',
-					    'feed_cache_clear' => 'cache_button'
 				    ),
 			    ),
 			    'dynamic'	=> $response
@@ -255,8 +231,9 @@ use WPSocialReviews\Classes\Feeds\TwitterApiSettings;
                 // Make Sure to delete old permanent cache before setting up new cache!
                 $this->deletePermanentFeedCache( $transient_name );
             }
-            // Cache Time set on Settings Page under FTS Tab.
-            $cache_time_limit = $this->cache_time;
+
+            $settings = get_option('twitter_global_settings', false);
+            $cache_time_limit = isset($settings['global_settings']['feed_cache_time']) ? intval($settings['global_settings']['feed_cache_time']) : 86400;
 
             // Timed Cache.
             set_transient( 'wpsr_twitter_tc_' . $transient_name, $response, $cache_time_limit );
@@ -343,6 +320,73 @@ use WPSocialReviews\Classes\Feeds\TwitterApiSettings;
 		        'message'   => __('Cache Cleared!', 'wpsocialreviews'),
 	        ]);
         }
+
+        //clear cache on interval
+        public function intervalCacheSettings(){
+
+	        $settings = get_option('twitter_global_settings',false);
+	        $cron_clear_cache   = isset( $settings['global_settings']['auto_syncing'] ) ? $settings['global_settings']['auto_syncing'] : 'false';
+	        $recurrence   = isset( $settings['global_settings']['cache_recurrence'] ) ? $settings['global_settings']['cache_recurrence'] : 'daily';
+
+            if ( $cron_clear_cache === 'false' ) {
+                wp_clear_scheduled_hook( 'interval_cron_job' );
+            } else if ( $cron_clear_cache === 'true' ) {
+            //Clear the existing cron event
+            wp_clear_scheduled_hook( 'interval_cron_job' );
+                wp_schedule_event( time(), $recurrence, 'interval_cron_job' );
+            }
+
+        }
+
+        /**
+         * manually clears the cached tweets in case of error or user preference
+         *
+         * @return mixed bool whether or not it was successful
+         */
+        public function clear_interval_cache() {
+
+            // Clear UnExpired Timed Cache!
+        	wpSocialReviewsDB()->table('options')->where('option_name', 'LIKE', '_transient_wpsr_twitter_tc_%')->delete();
+
+	        // Clear Expired Timed Cache!
+        	wpSocialReviewsDB()->table('options')->where('option_name', 'LIKE', '_transient_timeout_wpsr_twitter_tc_%')->delete();
+
+        }
+
+        /**
+         * clear the cache and unschedule an cron jobs when deactivated
+         */
+        public function twitter_deactivate() {
+            $this->clear_interval_cache();
+            wp_clear_scheduled_hook( 'interval_cron_job' );
+        }
+
+
+        public function saveGlobalSettings(){
+
+        	$args = wp_unslash( $_REQUEST['args'] );
+        	update_option('twitter_global_settings', $args, 'no' );
+	        $settings = get_option('twitter_global_settings', false);
+	        Helper::sendSuccess([
+		        'message'   => __('Settings Saved Successfully', 'wpsocialreviews'),
+		        'settings'   => $settings
+	        ]);
+
+
+        }
+
+        public function getGlobalSettings(){
+
+	        $settings = get_option('twitter_global_settings', false);
+
+	        Helper::sendSuccess([
+		        'message'   => __('Settings Saved Successfully', 'wpsocialreviews'),
+		        'settings'   => $settings
+	        ]);
+
+
+        }
+
 
 
  }

@@ -31,5 +31,13 @@ abstract class BaseFeed{
 
 		//clear cache
 		add_action('wpsocialreviews/clear_cache_' . $this->platform, array($this, 'clearCache'));
+
+		//clear cache on interval
+		add_action('interval_cron_job', array($this,'clear_interval_cache'));
+
+		register_deactivation_hook( __FILE__, array($this,'twitter_deactivate') );
+
+		add_action('wpsocialreviews/save_global_settings_'. $this->platform, array($this, 'saveGlobalSettings'));
+		add_action('wpsocialreviews/get_global_settings_'. $this->platform, array($this, 'getGlobalSettings'));
 	}
 }

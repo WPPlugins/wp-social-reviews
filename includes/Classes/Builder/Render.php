@@ -43,14 +43,12 @@ class Render
 		$template_meta = get_post_meta( $templateId, '_wpsr_template_config', true );
 		$reviews = [];
 
-		if ( isset( $template_meta['platform'] )
-		     && ( isset( $template_meta['platformType'] )
-		          && $template_meta['platformType'] === 'single' )
-		) {
-			$reviews = ReviewsModel::getReviews( $template_meta['platform'], '' );
-		} elseif ( isset( $template_meta['platformType'] ) && $template_meta['platformType'] === 'multiple' ) {
-			$reviews = ReviewsModel::getMultipleReviews( $template_meta['platform'], '' );
-		}
+		$platforms = isset($template_meta['platform'])?$template_meta['platform']:[];
+		$activePlatforms = apply_filters('wpsocialreviews/available_valid_platforms', []);
+		$validTemplatePlatforms = array_intersect($platforms, array_keys($activePlatforms));
+
+
+        $reviews = ReviewsModel::getReviewsByPlatforms($validTemplatePlatforms);
 
 		$templateMapping = [
 			'grid1' => 'templates/template1',
@@ -88,7 +86,6 @@ class Render
 
 		$html .= '</div>';
 		$html .= '</div>';
-		$this->addReviewsAssets();
 
 		return apply_filters( 'wpsocialreviews/rendered_reviews_template_html', $html, $reviews, $template_meta );
 	}
@@ -100,7 +97,6 @@ class Render
 		// load all feed templates
 		if( isset($twitter_feed_template_meta['feed_settings']) ){
 
-			//var_dump($twitter_feed_template_meta);
 			$settings = $twitter_feed_template_meta['feed_settings']['additional_settings'];
 
 			$twitter_feed = new TwitterFeed();
@@ -114,8 +110,6 @@ class Render
 					'feeds' => $feeds,
 					'template_meta' => $twitter_feed_template_meta['feed_settings']
 				) );
-
-				$this->addFeedsAssets();
 
 			}
 		}
@@ -149,35 +143,4 @@ class Render
         return ob_get_clean();
     }
 
-
-	/**
-	 *  Enqueue All Reviews Front-End Assets
-	 *
-	 * @param
-	 */
-    public function addReviewsAssets()
-    {
-	    wp_enqueue_style(
-            'wpsocialreviews_public',
-            WPSOCIALREVIEWS_URL . 'assets/css/social-review-public.css',
-            array(),
-            WPSOCIALREVIEWS_VERSION
-        );
-    }
-
-
-	/**
-	 *  Enqueue All Feeds Front-End Assets
-	 *
-	 * @param
-	 */
-	public function addFeedsAssets()
-	{
-		wp_enqueue_style(
-			'wpsocialreviews_feeds',
-			WPSOCIALREVIEWS_URL . 'assets/css/social-review-feeds.css',
-			array(),
-			WPSOCIALREVIEWS_VERSION
-		);
-	}
 }

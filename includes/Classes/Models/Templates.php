@@ -127,8 +127,22 @@ class Templates
             return false;
         }
 
-        $templatemeta = get_post_meta($templateId, '_wpsr_template_config', true);
-        $template['template_meta'] = $templatemeta;
+
+
+        // $templatemeta = get_post_meta($templateId, '_wpsr_template_config', true);
+        // $template['template_meta'] = $templatemeta;
+
+
+        $reviews_template_config = get_post_meta( $templateId, '_wpsr_template_config', true );
+        $twitter_template_config = get_post_meta( $templateId, '_wpsr_twitter_template_config', true );
+
+        if( $reviews_template_config ){
+            $templatemeta = get_post_meta($templateId, '_wpsr_template_config',true);
+            $template['template_meta'] = $templatemeta;
+		} else {
+            $templatemeta = get_post_meta($templateId, '_wpsr_twitter_template_config', true);
+            $template['template_meta'] = $templatemeta;
+        }
 
         return $template;
     }
@@ -154,7 +168,18 @@ class Templates
 
         $metaValue = $template['template_meta'];
 
-        update_post_meta($post, '_wpsr_template_config', $metaValue);
+
+        $reviews_template_config = get_post_meta( $template['ID'], '_wpsr_template_config', true );
+        $twitter_template_config = get_post_meta( $template['ID'], '_wpsr_twitter_template_config', true );
+        
+
+        if( $reviews_template_config ){
+			update_post_meta($post, '_wpsr_template_config', $metaValue);
+		} else {
+			update_post_meta($post, '_wpsr_twitter_template_config', $metaValue);
+        }
+        
+        //update_post_meta($post, '_wpsr_template_config', $metaValue);
 
         return static::getTemplate($post);
     }
