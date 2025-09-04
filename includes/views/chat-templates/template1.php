@@ -32,6 +32,8 @@ if ($settings && $settings['chat_button']['button_url'] !== '') {
         if (isset($additional_settings['day_time_schedule']) && $additional_settings['day_time_schedule'] === 'true') {
             $dataParams = apply_filters('wpsocialreviews/display_user_online_status', $additional_settings);
         }
+
+        do_action('wpsocialreviews/render_chat_css', $settings );
         ?>
 
         <div data-<?php echo $settings['platform']; ?>side="front" id="wpsr-<?php echo $settings['platform']; ?>-params"

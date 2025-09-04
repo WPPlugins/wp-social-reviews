@@ -59,33 +59,6 @@ class Airbnb extends BaseReview
         return $platforms;
     }
 
-    //for using curl instead of fopen
-    public function wpsr_file_get_contents_curl_browser($url, $cookieval)
-    {
-        $agent = 'Mozilla/5.0 (Windows NT 6.1; Win64; x64; rv:60.0) Gecko/20100101 Firefox/60.0';
-        $ch = curl_init();
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($ch, CURLOPT_VERBOSE, true);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_USERAGENT, $agent);
-        curl_setopt($ch, CURLOPT_ENCODING, 'gzip, deflate');
-        curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-            //'authority: nextdoor.com',//default
-            'authority: gutendev.com',
-            'pragma: no-cache',
-            'cache-control: no-cache',
-            'upgrade-insecure-requests: 1',
-            'user-agent: Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/75.0.3770.100 Safari/537.36',
-            'accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3', 'accept-encoding: gzip, deflate, br',
-            'accept-language: en-US,en;q=0.9',
-            'cookie: ' . $cookieval . ''
-        ));
-        curl_setopt($ch, CURLOPT_URL, $url);
-        $result = curl_exec($ch);
-        curl_close($ch);
-        return $result;
-    }
-
     public function verifyCredential($downloadUrl)
     {
         if (empty($downloadUrl)) {
@@ -199,7 +172,8 @@ class Airbnb extends BaseReview
 
             $business_info = array();
 
-            $fileurlcontents = $this->wpsr_file_get_contents_curl_browser($downloadUrl, '');//file_get_contents($downloadUrl);
+            $fileurlcontents    = wp_remote_retrieve_body( wp_remote_get($downloadUrl) );
+
             $html = wpsr_str_get_html($fileurlcontents);
 
             if ($experiences) {
@@ -234,6 +208,12 @@ class Airbnb extends BaseReview
                     }
                 }
 
+                if( !$averageRating ) {
+                    if( $html->find('span._1di55y9',0) ) {
+                        $averageRating = strip_tags( $html->find('span._1di55y9',0) );
+                    }
+                }
+
                 //find total reviews
                 $totalReviews = '';
                 if ($html->find('span._yr6mxop')) {
@@ -243,22 +223,6 @@ class Airbnb extends BaseReview
                 if (!$totalReviews) {
                     if ($html->find('span._pog3hg')) {
                         $totalReviews = strip_tags($html->find('span._pog3hg', 0));
-                    }
-                }
-
-                if (!$totalReviews) {
-                    if ($html->find('span._krjbj', 0)) {
-                        $totalReviewsText = strip_tags($html->find('span._krjbj', 0));
-                        $reviewsArray = explode(" ", $totalReviewsText);
-                        $arrLen = count($reviewsArray);
-
-                        if (!$totalReviews) {
-                            $totalReviews = $reviewsArray[6];
-                        }
-
-                        if (!$averageRating) {
-                            $averageRating = $reviewsArray[1];
-                        }
                     }
                 }
 
@@ -308,6 +272,7 @@ class Airbnb extends BaseReview
                 $formated_business_info = $this->getBusinessInfo($business_info);
 
             }
+            
             $response = wp_remote_get($fetchUrl);
             $data = json_decode(wp_remote_retrieve_body($response), true);
             //end: find airbnb reviews

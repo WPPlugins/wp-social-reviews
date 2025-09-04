@@ -129,10 +129,11 @@ class Menu
                 'i18n' => array(
                     'All Collections' => __('All Collections', 'wpsocialreviews')
                 ),
+                'wpsr_admin_nonce' => wp_create_nonce('wpsr_admin_nonce'),
                 'assets_url' => WPSOCIALREVIEWS_URL . 'assets',
                 'has_pro' => defined('WPSOCIALREVIEWS_PRO') && WPSOCIALREVIEWS_PRO,
                 'ajaxurl' => admin_url('admin-ajax.php'),
-                'image_upload_url' => admin_url('admin-ajax.php?action=wpsocial_review_admin_ajax_chat&route=wpsr_upload_image'),
+                //'image_upload_url' => admin_url('admin-ajax.php?action=wpsocial_review_admin_ajax_chat&route=wpsr_upload_image'),
                 'custom_image_upload_url' => admin_url('admin-ajax.php?action=wpsocial_review_admin_ajax&route=wpsr_upload_image'),
                 'twitter_authorize_url' => 'https://wpsocialninja.com/api/twitter/process.php?return_url=' . admin_url('admin.php?page=wpsocialninja.php'),
                 //'google_authorize_url'    => 'https://gutendev.com/wp-content/plugins/google-login/examples/index.php?return_url='.admin_url('admin.php?page=wpsocialninja.php'),

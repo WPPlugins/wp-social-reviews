@@ -9,9 +9,9 @@ if (!defined('ABSPATH')) {
 class RefreshToken
 {
 
-    private $api = 'https://graph.instagram.com/refresh_access_token';
-    private $grant_type = 'ig_refresh_token';
-    private $optionKey = 'wpsr_instagram_configs';
+    public $api = 'https://graph.instagram.com/refresh_access_token';
+    public $grant_type = 'ig_refresh_token';
+    public $optionKey = 'wpsr_instagram_configs';
 
     public function __construct()
     {
@@ -19,7 +19,7 @@ class RefreshToken
     }
 
     public function makeRequest($url, $bodyArgs, $type = 'GET', $headers = false)
-    {
+    {   
         if (!$headers) {
             $headers = array(
                 'Content-Type' => 'application/http',
@@ -36,13 +36,15 @@ class RefreshToken
         $args['method'] = $type;
 
         $url = $url . '?grant_type=ig_refresh_token&access_token=' . $bodyArgs['access_token'];
-        $request = wp_remote_retrieve_body(wp_remote_request($url));
+        $request = wp_remote_request($url);
 
         if (is_wp_error($request)) {
             $message = $request->get_error_message();
             return new \WP_Error(423, $message);
         }
-//        $body = json_decode(wp_remote_retrieve_body($request), true);
+        $body = json_decode(wp_remote_retrieve_body($request), true);
+
+        
 //        if(!empty($body['error'])) {
 //            $error = 'Unknown Error';
 //            if(isset($body['error_description'])) {
@@ -53,7 +55,7 @@ class RefreshToken
 //            return new \WP_Error(423, $error);
 //        }
 
-        return $request;
+        return $body;
     }
 
     public function generateAccessKey($token)
@@ -68,41 +70,32 @@ class RefreshToken
     public function getAccessToken($connected_account)
     {
 
-        $options = get_option($this->optionKey);
-        if (!$options) {
-            return false;
-        }
-        $connected_accounts = isset($options['connected_accounts']) ? $options['connected_accounts'] : array();
+        $options            = get_option( 'wpsr_instagram_configs', array() );
+        $connected_accounts = isset( $options['connected_accounts'] ) ? $options['connected_accounts'] : array();
 
         $connectedId = isset($connected_account['user_id']) ? $connected_account['user_id'] : '';
-        $connected_account = isset($connected_accounts[$connectedId]) ? $connected_accounts[$connectedId] : array();
 
-        if (empty($connected_accounts)) {
-            return false;
-        }
-
-        $t = 24 * 60 * 60;
-
-        if (!empty($connected_account['expires_in'] && !empty($connected_account['created_at'])) && ($connected_account['created_at'] + $connected_account['expires_in'] - $t) < time()) {
-
+        if( $this->should_attempt_refresh( $connected_account ) ) {
+        
             // It's expired so we have to re-issue again
             $refreshTokens = $this->refreshToken($connected_account);
 
             if (!is_wp_error($refreshTokens)) {
-
                 $accessToken = isset($refreshTokens['access_token']) ? $refreshTokens['access_token'] : '';
-                $connected_accounts[$connectedId] = array(
-                    'access_token' => $accessToken,
-                    'expires_in' => isset($refreshTokens['expires_in']) ? $refreshTokens['expires_in'] : '',
-                    'created_at' => time(),
-                    'user_id' => $connectedId,
-                    'username' => isset($connected_account['username']) ? $connected_account['username'] : '',
-                    'api_type' => isset($connected_account['api_type']) ? $connected_account['api_type'] : '',
-                    'user_avatar' => isset($connected_account['user_avatar']) ? $connected_account['user_avatar'] : '',
-                    'name' => isset($connected_account['name']) ? $connected_account['name'] : ''
-                );
-
-                update_option($this->optionKey, array('connected_accounts' => $connected_accounts, 'no'));
+                if(!empty($accessToken)) {
+                    $connected_accounts[$connectedId] = array(
+                        'access_token' => $accessToken,
+                        'expires_in' => isset($refreshTokens['expires_in']) ? $refreshTokens['expires_in'] : '',
+                        'created_at' => time(),
+                        'user_id' => $connectedId,
+                        'username' => isset($connected_account['username']) ? $connected_account['username'] : '',
+                        'api_type' => isset($connected_account['api_type']) ? $connected_account['api_type'] : '',
+                        'user_avatar' => isset($connected_account['user_avatar']) ? $connected_account['user_avatar'] : '',
+                        'name' => isset($connected_account['name']) ? $connected_account['name'] : ''
+                    );
+                    update_option($this->optionKey, array('connected_accounts' => $connected_accounts, 'no'));
+                }
+                
                 return $accessToken;
 
             } else {
@@ -113,9 +106,22 @@ class RefreshToken
 
     }
 
-    private function refreshToken($token)
+    public function should_attempt_refresh( $connected_account )
     {
+        if( isset( $connected_account['expires_in'] ) && !empty( $connected_account['expires_in'] ) ) {
+            $expiration_timestamp = isset( $connected_account['expires_in'] ) ? $connected_account['expires_in'] : time();
+            $current_time = time();
+            $refresh_time = $connected_account['created_at'] + $expiration_timestamp - (50 * 86400);
+            if ( $refresh_time < $current_time ) {
+                return true;
+            }
+            return false;
+        }
+        return false;
+    }
 
+    public function refreshToken($token)
+    {
         $args = [
             'access_token' => $token['access_token'],
             'grant_type' => $this->grant_type

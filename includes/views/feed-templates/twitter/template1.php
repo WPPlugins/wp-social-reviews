@@ -80,7 +80,7 @@ if (!empty($feeds) && is_array($feeds)) {
                      *
                      * @hooked wpsr_render_tweet_content_html 10
                      * */
-                    do_action('wpsocialreviews/tweet_content', $feed, $template_meta);
+                    do_action('wpsocialreviews/tweet_content', $feed, $template_meta, $templateId, $index);
                     ?>
 
                     <div class="wpsr-tweet-actions">

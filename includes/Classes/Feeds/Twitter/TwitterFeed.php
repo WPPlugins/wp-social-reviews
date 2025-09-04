@@ -413,7 +413,7 @@ class TwitterFeed extends BaseFeed
                     'show_total_tweets' => isset($settings['header_settings']['show_total_tweets']) ? $settings['header_settings']['show_total_tweets'] : 'true',
                     'show_following' => isset($settings['header_settings']['show_following']) ? $settings['header_settings']['show_following'] : 'true',
                     'show_followers' => isset($settings['header_settings']['show_followers']) ? $settings['header_settings']['show_followers'] : 'true',
-                    'show_follow_button' => isset($settings['header_settings']['show_follow_button']) ? $settings['header_settings']['show_follow_button'] : 'true',
+                    // 'show_follow_button' => isset($settings['header_settings']['show_follow_button']) ? $settings['header_settings']['show_follow_button'] : 'true',
                     'show_name' => isset($settings['header_settings']['show_name']) ? $settings['header_settings']['show_name'] : 'true',
                     'show_user_name' => isset($settings['header_settings']['show_user_name']) ? $settings['header_settings']['show_user_name'] : 'true',
                     'show_avatar' => isset($settings['header_settings']['show_avatar']) ? $settings['header_settings']['show_avatar'] : 'true',
@@ -423,11 +423,18 @@ class TwitterFeed extends BaseFeed
 
                 ),
 
+                'follow_button_settings' => array(
+                    'display_follow_button' => isset($settings['follow_button_settings']['display_follow_button']) ? $settings['follow_button_settings']['display_follow_button'] : 'true',
+                    'follow_button_text'    => isset($settings['follow_button_settings']['follow_button_text']) ? $settings['follow_button_settings']['follow_button_text'] : __('Follow', 'wpsocialreviews'),
+                    'follow_button_position' => isset($settings['follow_button_settings']['follow_button_position']) ? $settings['follow_button_settings']['follow_button_position'] : 'header',
+                ),
+
                 'filters' => array(
-                    'total_posts' => isset($settings['filters']['total_posts']) ? intval($settings['filters']['total_posts']) : 50,
-                    'post_order' => isset($settings['filters']['post_order']) ? $settings['filters']['post_order'] : 'ascending',
+                    'total_posts'     => isset($settings['filters']['total_posts']) ? intval($settings['filters']['total_posts']) : 50,
+                    'post_order'      => isset($settings['filters']['post_order']) ? $settings['filters']['post_order'] : 'ascending',
                     'includes_inputs' => isset($settings['filters']['includes_inputs']) ? $settings['filters']['includes_inputs'] : '',
                     'excludes_inputs' => isset($settings['filters']['excludes_inputs']) ? $settings['filters']['excludes_inputs'] : '',
+                    'hide_posts_by_id'     => isset($settings['filters']['hide_posts_by_id']) ? $settings['filters']['hide_posts_by_id'] : ''
                 ),
 
                 'popup_settings' => array(

@@ -6,7 +6,7 @@
  * Author: WPManageNinja LLC
  * Author URI: https://wpsocialninja.com/
  * License: GPLv2 or later
- * Version: 1.3.1
+ * Version: 1.3.2
  * Text Domain: wpsocialreviews
  */
 
@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('WPSOCIALREVIEWS_VERSION')) {
-    define('WPSOCIALREVIEWS_VERSION', '1.3.1');
+    define('WPSOCIALREVIEWS_VERSION', '1.3.2');
     define('WPSOCIALREVIEWS_DB_VERSION', 120);
     define('WPSOCIALREVIEWS_MAIN_FILE', __FILE__);
     define('WPSOCIALREVIEWS_BASENAME', plugin_basename(__FILE__));
@@ -227,6 +227,11 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
             (new \WPSocialReviews\Classes\Feeds\Twitter\TwitterFeed())->registerHooks();
             (new \WPSocialReviews\Classes\Feeds\Instagram\InstagramFeed())->registerHooks();
             (new \WPSocialReviews\Classes\Feeds\Youtube\YoutubeFeed())->registerHooks();
+
+            if ( ! wp_next_scheduled( 'wpsr_instagram_twicedaily' ) )
+            {
+                wp_schedule_event( time(), 'twicedaily', 'wpsr_instagram_twicedaily' );
+            }
 
             //add chats
             (new \WPSocialReviews\Classes\Chats\MessengerChat())->registerHooks();

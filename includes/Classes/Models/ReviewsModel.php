@@ -375,6 +375,7 @@ class ReviewsModel
             'reviewer_image' => isset($settings['reviewer_image']) ? $settings['reviewer_image'] : 'true',
             'timestamp' => isset($settings['timestamp']) ? $settings['timestamp'] : 'true',
             'reviewerrating' => isset($settings['reviewerrating']) ? $settings['reviewerrating'] : 'true',
+            'date_format' => isset($settings['date_format']) ? $settings['date_format'] : 'd-m-Y',
 
             'equal_height' => isset($settings['equal_height']) ? $settings['equal_height'] : 'false',
             'equalHeightLen' => isset($settings['equalHeightLen']) ? intval($settings['equalHeightLen']) : 250,

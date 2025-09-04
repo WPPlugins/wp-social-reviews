@@ -62,3 +62,19 @@ if (!function_exists('wpsrCustomCronJobRecurrence')) {
 
     add_filter('cron_schedules', 'wpsrCustomCronJobRecurrence');
 }
+
+function wpsrValidateNonce($key = 'wpsr_admin_nonce')
+{
+    $nonce = \WPSocialReviews\Classes\ArrayHelper::get($_REQUEST, $key);
+    $shouldVerify = apply_filters('wpsocialreviews/nonce_verify', true);
+
+    if ($shouldVerify && !wp_verify_nonce($nonce, $key)) {
+        $errors = apply_filters('wpsocialreviews/nonce_error', [
+            'error' => [
+                __('Nonce verification failed, please try again.', 'wpsocialreviews')
+            ]
+        ]);
+
+        wp_send_json($errors['error'], 422);
+    }
+}

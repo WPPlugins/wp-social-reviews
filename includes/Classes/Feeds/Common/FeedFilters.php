@@ -133,6 +133,9 @@ class FeedFilters
             //we have to get include or exclude feeds from here
             $includesWords = array();
             $excludesWords = array();
+            $hidePostIds   = array();
+
+            $hasHidePost = false;
 
             if (!empty($filterSettings['includes_inputs'])) {
                 $includesWords = array_map('trim', explode(",", $filterSettings['includes_inputs']));
@@ -140,23 +143,39 @@ class FeedFilters
             if (!empty($filterSettings['excludes_inputs'])) {
                 $excludesWords = array_map('trim', explode(",", $filterSettings['excludes_inputs']));
             }
+            if( !empty($filterSettings['hide_posts_by_id']) ) {
+                $hidePostIds = array_map('trim', explode(",", $filterSettings['hide_posts_by_id']));
+            }
 
             $totalPostsIterator = 0;
             $res = array();
             foreach ($newArray as $index => $feed) {
 
                 $text_description = '';
+                $feed_id = '';
 
                 if ($this->platform === 'instagram') {
                     $text_description = isset($feed['caption']) ? $feed['caption'] : '';
+                    $feed_id = isset( $feed['permalink'] ) ? $feed['permalink'] : '';
                 }
 
                 if ($this->platform === 'youtube') {
                     $text_description = isset($feed['snippet']['description']) ? $feed['snippet']['description'] : '';
+                    $feed_id = isset( $feed['id'] ) ? $feed['id'] : '';
                 }
 
                 if ($this->platform === 'twitter') {
+
+                    if( isset($feed['id_str']) ) {
+                        $feed_id = $feed['id_str'];
+                    }elseif( isset($feed['quoted_status']['id_str']) ) {
+                        $feed_id = $feed['quoted_status']['id_str'];
+                    }elseif( isset($feed['retweeted_status']['id_str']) ) {
+                        $feed_id = $feed['retweeted_status']['id_str'];
+                    }
+
                     $text_description = isset($feed['retweeted_status']) ? $feed['retweeted_status']['full_text'] : $feed['full_text'];
+
                 }
 
                 $post_caption = ' ' . str_replace(array('+', '%0A'), ' ', urlencode(str_replace(array('#', '@'), array(' HASHTAG', ' MENTION'), strtolower($text_description)))) . ' ';
@@ -170,6 +189,7 @@ class FeedFilters
 
                 $hasIncludeword = false;
                 $hasExcludeword = false;
+                
 
                 if (!empty($includesWords)) {
                     $hasIncludeword = apply_filters('wpsocialreviews/include_or_exclude_feed', true, $includesWords, $post_caption);
@@ -177,6 +197,14 @@ class FeedFilters
 
                 if (!empty($excludesWords)) {
                     $hasExcludeword = apply_filters('wpsocialreviews/include_or_exclude_feed', false, $excludesWords, $post_caption);
+                }
+
+                if ( !empty($hidePostIds) ) {
+                    $hasHidePost = apply_filters('wpsocialreviews/hide_feed', $hidePostIds, $feed_id);
+                }
+
+                if( !defined('WPSOCIALREVIEWS_PRO') ){
+                    $hasHidePost = false;
                 }
 
                 $word_filter_passed = false;
@@ -192,7 +220,8 @@ class FeedFilters
                 if ($word_filter_passed) {
                     $totalPostsIterator++;
 
-                    if ($this->platform === 'instagram') {
+                    if ($this->platform === 'instagram' && !$hasHidePost) {
+
                         // 3rd filter: start of filters for Types Of Posts
                         if ($filterSettings['post_type'] === 'all') {
                             $filterResponse[] = $feed;
@@ -202,18 +231,28 @@ class FeedFilters
                             $filterResponse[] = $feed;
                         }
                         //3rd filter: end of filters for Types Of Posts
+
                     }
 
-                    if ($this->platform === 'youtube' || $this->platform === 'twitter') {
+                    if ( ($this->platform === 'youtube' || $this->platform === 'twitter' ) && !$hasHidePost) {
                         $filterResponse[] = $feed;
                     }
+
+//                    if($this->platform === 'twitter' && !$hasHidePost) {
+//                        $filterResponse[] = $feed;
+//                    }
+
+                    // if ($this->platform === 'youtube'  || $this->platform === 'twitter') {
+                    //     $filterResponse[] = $feed;
+                    // }
                 }
             }
 
             if ($this->platform === 'instagram') {
                 $data = array(
                     'header' => $header,
-                    'items' => $filterResponse
+                    'items' => $filterResponse,
+                    'error_message' => isset($response['error_message']) ? $response['error_message'] : ''
                 );
 
                 return $data;

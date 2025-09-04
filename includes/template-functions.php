@@ -182,7 +182,7 @@ if (!function_exists('wpsr_render_reviewer_rating_html')) {
  *
  **/
 if (!function_exists('wpsr_render_review_date_html')) {
-    function wpsr_render_review_date_html($display_review_date, $review_time)
+    function wpsr_render_review_date_html($display_review_date, $review_time,$format)
     {
         if ($display_review_date === 'false') {
             return;
@@ -190,7 +190,7 @@ if (!function_exists('wpsr_render_review_date_html')) {
         ?>
         <span class="wpsr-review-date" itemprop="datePublished">
 			 <?php $date = new \DateTime($review_time);
-             echo $date->format('d-m-Y');
+             echo $date->format($format);
              ?>
         </span>
         <?php
@@ -419,7 +419,7 @@ if (!function_exists('wpsr_render_tweet_time_html')) {
 
 if (!function_exists('wpsr_render_tweet_quoted_status_html')) {
 
-    function wpsr_render_tweet_quoted_status_html($feed = array(), $template_meta = array())
+    function wpsr_render_tweet_quoted_status_html($feed = array(), $template_meta = array(), $templateId, $index)
     {
 
         $permalink = 'https://twitter.com/' . $feed['user']['screen_name'] . '/status/' . $feed['id'];
@@ -471,7 +471,7 @@ if (!function_exists('wpsr_render_tweet_quoted_status_html')) {
              *
              * @hooked wpsr_render_tweet_content_html 10
              * */
-            do_action('wpsocialreviews/tweet_content', $feed, $template_meta);
+            do_action('wpsocialreviews/tweet_content', $feed, $template_meta, $templateId, $index);
             ?>
 
         </div>
@@ -493,7 +493,7 @@ if (!function_exists('wpsr_render_tweet_quoted_status_html')) {
 
 if (!function_exists('wpsr_render_tweet_content_html')) {
 
-    function wpsr_render_tweet_content_html($feed = array(), $template_meta = array())
+    function wpsr_render_tweet_content_html($feed = array(), $template_meta = array(), $templateId, $index)
     {
 
         if (isset($feed['quoted_status']['entities']['media'][0]['type'])) {
@@ -568,7 +568,7 @@ if (!function_exists('wpsr_render_tweet_content_html')) {
                  *
                  * @hooked wpsr_render_tweet_quoted_status_html 10
                  * */
-                do_action('wpsocialreviews/tweet_quoted_status', $feed['quoted_status'], $template_meta);
+                do_action('wpsocialreviews/tweet_quoted_status', $feed['quoted_status'], $template_meta, $templateId, $index);
             }
 
             if (isset($feed['retweeted_status']['quoted_status'])) {
@@ -578,8 +578,9 @@ if (!function_exists('wpsr_render_tweet_content_html')) {
                  *
                  * @hooked wpsr_render_tweet_quoted_status_html 10
                  * */
-                do_action('wpsocialreviews/tweet_quoted_status', $feed['retweeted_status']['quoted_status'], $template_meta);
+                do_action('wpsocialreviews/tweet_quoted_status', $feed['retweeted_status']['quoted_status'], $template_meta, $templateId, $index);
             }
+
 
             if (!isset($feed['quoted_status'])) {
                 if (
@@ -603,7 +604,7 @@ if (!function_exists('wpsr_render_tweet_content_html')) {
                      *
                      * @hooked wpsr_render_tweet_video_html 10
                      * */
-                    do_action('wpsocialreviews/tweet_video', $feed, $template_meta);
+                    do_action('wpsocialreviews/tweet_video', $feed, $template_meta,$templateId, $index);
                 } else {
 
                     /**
@@ -611,7 +612,7 @@ if (!function_exists('wpsr_render_tweet_content_html')) {
                      *
                      * @hooked wpsr_render_tweet_image_html 10
                      * */
-                    do_action('wpsocialreviews/tweet_image', $feed, $template_meta);
+                    do_action('wpsocialreviews/tweet_image', $feed, $template_meta, $templateId, $index);
 
                 }
             }
@@ -633,7 +634,7 @@ if (!function_exists('wpsr_render_tweet_content_html')) {
 
 if (!function_exists('wpsr_render_tweet_image_html')) {
 
-    function wpsr_render_tweet_image_html($feed = array(), $template_meta = array())
+    function wpsr_render_tweet_image_html($feed = array(), $template_meta = array(), $templateId, $index)
     {
 
         $advanced_settings = isset($template_meta['advance_settings']) ? $template_meta['advance_settings'] : '';
@@ -656,11 +657,15 @@ if (!function_exists('wpsr_render_tweet_image_html')) {
             $media_url = '';
         }
 
+        $feed_type = isset( $template_meta['advance_settings']['show_image_video_popup'] ) && $template_meta['advance_settings']['show_image_video_popup'] === 'true' ? 'popup' : 'no-popup';
+
         if (!empty($media_url) && !isset($feed['retweeted_status']['entities']['urls'][0]['expanded_url'])) {
             ?>
             <div class="wpsr-tweet-media">
                 <?php if ($show_image_video_popup === 'true') { ?>
-                <a href="<?php echo esc_url($media_url) ?>" target="_blank" rel="nofollow" class="wpsr-twitter-venobox">
+
+                <a href="<?php echo esc_url($media_url) ?>" target="_blank" rel="nofollow" class="wpsr-twitter-playmode" data-index="<?php echo esc_attr($index); ?>" data-playmode="<?php echo esc_attr('popup'); ?>" data-template-id="<?php echo esc_attr($templateId); ?>"
+                   data-permalink="<?php echo esc_url($permalink); ?>" data-image="<?php echo esc_url($media_url); ?>">
                     <?php } else { ?>
                     <a href="<?php echo esc_url($permalink) ?>" target="_blank" rel="nofollow">
                         <?php } ?>
@@ -683,7 +688,7 @@ if (!function_exists('wpsr_render_tweet_image_html')) {
 
 if (!function_exists('wpsr_render_tweet_video_html')) {
 
-    function wpsr_render_tweet_video_html($feed = array(), $template_meta = array())
+    function wpsr_render_tweet_video_html($feed = array(), $template_meta = array(), $templateId, $index)
     {
 
         $advanced_settings = isset($template_meta['advance_settings']) ? $template_meta['advance_settings'] : '';
@@ -731,11 +736,10 @@ if (!function_exists('wpsr_render_tweet_video_html')) {
 
             $iframe_video_url = 'https://www.youtube.com/embed/' . $video_id . '?autoplay=0';
 
-
             if (isset($iframe_video_url)) { ?>
                 <div class="wpsr-tweet-media">
                 <?php if ($show_image_video_popup === 'true') { ?>
-                <a href="<?php echo esc_url($iframe_video_url) ?>" class="wpsr-tweet-video-frame wpsr-twitter-venobox"
+                <a href="<?php echo esc_url($iframe_video_url) ?>" class="wpsr-tweet-video-frame"
                    data-autoplay="true" data-vbtype="iframe">
                 <svg viewBox="0 0 24 24">
                     <g>
@@ -773,7 +777,7 @@ if (!function_exists('wpsr_render_tweet_video_html')) {
             if (isset($iframe_video_url)) { ?>
                 <div class="wpsr-tweet-media">
                 <?php if ($show_image_video_popup === 'true') { ?>
-                <a href="<?php echo esc_url($iframe_video_url) ?>" class="wpsr-tweet-video-frame wpsr-twitter-venobox"
+                <a href="<?php echo esc_url($iframe_video_url) ?>" class="wpsr-tweet-video-frame"
                    data-autoplay="true" data-vbtype="iframe">
                 <svg viewBox="0 0 24 24">
                     <g>
@@ -808,7 +812,6 @@ if (!function_exists('wpsr_render_tweet_video_html')) {
             $retweeted_status_variants = isset($feed['retweeted_status']['extended_entities']['media'][0]['video_info']['variants']) ? $feed['retweeted_status']['extended_entities']['media'][0]['video_info']['variants'] : '';
             $quoted_status_variants = isset($feed['quoted_status']['extended_entities']['media'][0]['video_info']['variants']) ? $feed['quoted_status']['extended_entities']['media'][0]['video_info']['variants'] : '';
 
-
             if (!empty($extended_entities_variants)) {
                 $video_url = Helper::get_twitter_high_quality_video($extended_entities_variants);
             } else if (!empty($retweeted_status_variants)) {
@@ -818,13 +821,13 @@ if (!function_exists('wpsr_render_tweet_video_html')) {
             }
             ?>
 
-
             <?php if (isset($video_url)) { ?>
                 <div class="wpsr-tweet-media">
 
                     <?php if ((($default_media_type === 'animated_gif' || $retweeted_media_type === 'animated_gif' || $quoted_media_type === 'animated_gif')) && ($advanced_settings['show_tweet_gif'] === 'true')) { ?>
                         <?php if ($show_image_video_popup === 'true') { ?>
-                            <a href="<?php echo esc_url($video_url) ?>" class="wpsr-twitter-venobox" data-autoplay="true" data-vbtype="iframe">
+                            <a href="<?php echo esc_url($video_url) ?>" class="wpsr-twitter-playmode" target="_blank" data-index="<?php echo esc_attr($index); ?>" data-playmode="<?php echo esc_attr('popup'); ?>" data-template-id="<?php echo esc_attr($templateId); ?>"
+                            data-video="<?php echo esc_url($video_url); ?>">
                         <?php } ?>
                         <video loop muted="muted" autoplay="" poster="<?php echo $preview_image; ?>" width="100%;">
                             <source src="<?php echo $video_url; ?>" type="video/mp4">
@@ -837,8 +840,8 @@ if (!function_exists('wpsr_render_tweet_video_html')) {
                         <?php if ((($default_media_type === 'video' || $retweeted_media_type === 'video' || $quoted_media_type === 'video')) && $show_tweet_video === 'true') { ?>
 
                             <?php if ($show_image_video_popup === 'true') { ?>
-                                <a href="<?php echo esc_url($video_url); ?>" class="wpsr-twitter-venobox"
-                                   data-autoplay="true" data-vbtype="iframe">
+                                <a href="<?php echo esc_url($video_url); ?>" class="wpsr-twitter-playmode" target="_blank" data-index="<?php echo esc_attr($index); ?>" data-playmode="<?php echo esc_attr('popup'); ?>" data-template-id="<?php echo esc_attr($templateId); ?>"
+                                   data-video="<?php echo esc_url($video_url); ?>">
                                     <img src="<?php echo esc_url($preview_image); ?>" alt="">
                                     <svg viewBox="0 0 24 24">
                                         <g>

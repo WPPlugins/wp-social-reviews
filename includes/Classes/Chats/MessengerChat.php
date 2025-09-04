@@ -92,7 +92,6 @@ class MessengerChat extends BaseChat
         $data = array(
 
             'chat_settings' => array(
-
                 'template' => isset($settings['chat_settings']['template']) ? $settings['chat_settings']['template'] : 'template1',
                 'page_id' => $pageId, //isset( $settings['chat_settings']['page_id'] ) ? $settings['chat_settings']['page_id'] : $pageId,
                 'template1' => array(
@@ -119,6 +118,7 @@ class MessengerChat extends BaseChat
                     ),
                     'additional_settings' => array(
                         'chat_bubble_position' => isset($settings['chat_settings']['template1']['additional_settings']['chat_bubble_position']) ? $settings['chat_settings']['template1']['additional_settings']['chat_bubble_position'] : 'bottom-right',
+                        'chat_bubble_scroll_position' => isset($settings['chat_settings']['template1']['additional_settings']['chat_bubble_scroll_position']) ? $settings['chat_settings']['template1']['additional_settings']['chat_bubble_scroll_position'] : 20,
                         'page_list' => isset($settings['chat_settings']['template1']['additional_settings']['page_list']) ? $settings['chat_settings']['template1']['additional_settings']['page_list'] : array('-1'),
                         'display_greeting' => isset($settings['chat_settings']['template1']['additional_settings']['display_greeting']) ? $settings['chat_settings']['template1']['additional_settings']['display_greeting'] : 'false',
 
@@ -169,6 +169,7 @@ class MessengerChat extends BaseChat
                     ),
                     'additional_settings' => array(
                         'chat_bubble_position' => isset($settings['chat_settings']['template2']['additional_settings']['chat_bubble_position']) ? $settings['chat_settings']['template2']['additional_settings']['chat_bubble_position'] : 'bottom-right',
+                        'chat_bubble_scroll_position' => isset($settings['chat_settings']['template2']['additional_settings']['chat_bubble_scroll_position']) ? $settings['chat_settings']['template2']['additional_settings']['chat_bubble_scroll_position'] : 20,
                         'page_list' => isset($settings['chat_settings']['template2']['additional_settings']['page_list']) ? $settings['chat_settings']['template2']['additional_settings']['page_list'] : array('-1'),
                         'display_greeting' => isset($settings['chat_settings']['template2']['additional_settings']['display_greeting']) ? $settings['chat_settings']['template2']['additional_settings']['display_greeting'] : 'false',
 
@@ -219,6 +220,7 @@ class MessengerChat extends BaseChat
                     ),
                     'additional_settings' => array(
                         'chat_bubble_position' => isset($settings['chat_settings']['template3']['additional_settings']['chat_bubble_position']) ? $settings['chat_settings']['template3']['additional_settings']['chat_bubble_position'] : 'bottom-right',
+                        'chat_bubble_scroll_position' => isset($settings['chat_settings']['template3']['additional_settings']['chat_bubble_scroll_position']) ? $settings['chat_settings']['template3']['additional_settings']['chat_bubble_scroll_position'] : 20,
                         'page_list' => isset($settings['chat_settings']['template3']['additional_settings']['page_list']) ? $settings['chat_settings']['template3']['additional_settings']['page_list'] : array('-1'),
                         'display_greeting' => isset($settings['chat_settings']['template3']['additional_settings']['display_greeting']) ? $settings['chat_settings']['template3']['additional_settings']['display_greeting'] : 'false',
 
@@ -245,7 +247,6 @@ class MessengerChat extends BaseChat
                         'header_caption_color' => isset($settings['chat_settings']['template3']['styles']['header_caption_color']) ? $settings['chat_settings']['template3']['styles']['header_caption_color'] : ''
                     )
                 ),
-
                 'template4' => array(
                     'template' => 'template4',
                     'platform' => 'messenger',
@@ -269,6 +270,7 @@ class MessengerChat extends BaseChat
                     ),
                     'additional_settings' => array(
                         'chat_bubble_position' => isset($settings['chat_settings']['template4']['additional_settings']['chat_bubble_position']) ? $settings['chat_settings']['template4']['additional_settings']['chat_bubble_position'] : 'bottom-right',
+                        'chat_bubble_scroll_position' => isset($settings['chat_settings']['template4']['additional_settings']['chat_bubble_scroll_position']) ? $settings['chat_settings']['template4']['additional_settings']['chat_bubble_scroll_position'] : 20,
                         'page_list' => isset($settings['chat_settings']['template4']['additional_settings']['page_list']) ? $settings['chat_settings']['template4']['additional_settings']['page_list'] : array('-1'),
                         'display_greeting' => isset($settings['chat_settings']['template4']['additional_settings']['display_greeting']) ? $settings['chat_settings']['template4']['additional_settings']['display_greeting'] : 'false',
 

@@ -32,6 +32,7 @@ class AdminAjaxChatHandler
      **/
     public function handeEndPoint()
     {
+        wpsrValidateNonce('wpsr_admin_nonce');
         $route = sanitize_text_field($_REQUEST['route']);
         $validRoutes = array(
 
@@ -39,7 +40,6 @@ class AdminAjaxChatHandler
             'get_chat_settings' => 'getChatCredential',
             'disconnect_chat_settings' => 'deleteChatCredential',
             'save_updated_chat_config' => 'updateChatCredential',
-            'wpsr_upload_image' => 'handleFileUpload',
 
         );
         if (isset($validRoutes[$route])) {
@@ -79,35 +79,6 @@ class AdminAjaxChatHandler
     {
         $platform = sanitize_text_field($_REQUEST['platform']);
         do_action('wpsocialreviews/delete_chat_credential_' . $platform);
-    }
-
-    protected function handleFileUpload()
-    {
-        if (!function_exists('wp_handle_upload')) {
-            require_once(ABSPATH . 'wp-admin/includes/file.php');
-        }
-        $uploadedfile = $_FILES['file'];
-
-        $acceptedFilles = array(
-            'image/png',
-            'image/jpeg'
-        );
-
-        if (!in_array($uploadedfile['type'], $acceptedFilles)) {
-            wp_send_json(__('Please upload only jpg/png format files', 'wpsocialreviews'), 423);
-        }
-
-        $upload_overrides = array('test_form' => false);
-
-        $movefile = wp_handle_upload($uploadedfile, $upload_overrides);
-
-        if ($movefile && !isset($movefile['error'])) {
-            wp_send_json_success(array(
-                'file' => $movefile
-            ), 200);
-        } else {
-            wp_send_json(__('Something is wrong when uploading the file', 'wpsocialreviews'), 423);
-        }
     }
 
 }

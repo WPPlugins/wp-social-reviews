@@ -71,7 +71,6 @@ class YoutubeFeed extends BaseFeed
             'settings' => $configs,
             'template_details' => $templateDetails,
             'errorCode' => $this->errorCode
-
         ]);
     }
 
@@ -146,10 +145,18 @@ class YoutubeFeed extends BaseFeed
         $searchTerm = isset($apiSettings['search_term']) ? $apiSettings['search_term'] : '';
         $videoIds = isset($apiSettings['video_id']) ? $apiSettings['video_id'] : '';
         $eventType = isset($apiSettings['event_type']) ? $apiSettings['event_type'] : '';
+
         if (empty($channelId) && empty($playlistId) && empty($searchTerm) && empty($videoIds)) {
+            $position = strpos($feedType, '_');
+            $type = substr($feedType, 0, $position);
+            $type = ( ($type === 'live') ? 'channel' : (($type === 'single') ? 'single videos' : $type) );
+            $suffix = $feedType === 'search_feed' ? 'term' : 'id';
+
+            // sending validation error
             $message = array(
-                'error_message' => __('Please enter channel id, playlist id, search term or single video id to fetch videos!! ', 'wpsocialreviews')
+                'error_message' => __('Please enter '.$type.' '.$suffix.' to fetch videos!! ', 'wpsocialreviews')
             );
+
             return $message;
         }
 
@@ -205,11 +212,6 @@ class YoutubeFeed extends BaseFeed
     /**
      * Youtube Feeds Without Single Video
      *
-     * @string $feedType feed type
-     * @string $youtubeFeedApiUrl feed api url
-     * @string $feedCacheName cache name
-     * @string  $channelId channel id
-     * @integer $total total
      * @return array
      * @throws /Exception
      * @since 1.2.5
@@ -363,6 +365,13 @@ class YoutubeFeed extends BaseFeed
             return $data;
 
         }
+
+        if( strpos($channelId, 'UC') === false ){
+            $message =  __('Please enter a valid channel id!! ', 'wpsocialreviews');
+            wp_send_json_error([ 'message' => $message], 423);
+            //return $data;
+        }
+
         $channelApiParams = 'mine=true';
         if ($channelId) {
             $channelApiParams = 'id=' . $channelId;
@@ -422,8 +431,13 @@ class YoutubeFeed extends BaseFeed
             }
         }
 
+        $feedData = array();
         $response = wp_remote_get($youtubeUrl . $youtubeApiKeyOrToken);
-        $feedData = json_decode(wp_remote_retrieve_body($response), true);
+
+        if( !is_wp_error($response) ){
+            $feedData = json_decode(wp_remote_retrieve_body($response), true);
+        }
+//        wp_send_json_error(['data' => $response]);
 
         if (isset($feedData['items']) && strpos($cacheName, 'channel') === false && strpos($youtubeApiKeyOrToken, 'key') !== false) {
             foreach ($feedData['items'] as $index => $feed) {
@@ -453,7 +467,7 @@ class YoutubeFeed extends BaseFeed
                     $this->cacheHandler->createFeedCache($cacheName, array());
                 }
                 $message = array(
-                    'error_message' => isset($wpsr_error_check_complete[1]) ? $wpsr_error_check_complete[1] : __('Problem in api key or access token setting l!!', 'wpsocialreviews')
+                    'error_message' => isset($wpsr_error_check_complete[1]) ? $wpsr_error_check_complete[1] : __('Problem in api key or access token setting!!', 'wpsocialreviews')
                 );
                 return $message;
             } elseif (!$this->cacheHandler->checkFeedCacheExists($cacheName)) {
@@ -570,10 +584,14 @@ class YoutubeFeed extends BaseFeed
                     'display_views_counter' => isset($settings['header_settings']['display_views_counter']) ? $settings['header_settings']['display_views_counter'] : 'true',
                     'display_logo' => isset($settings['header_settings']['display_logo']) ? $settings['header_settings']['display_logo'] : 'true',
                     'display_banner' => isset($settings['header_settings']['display_banner']) ? $settings['header_settings']['display_banner'] : 'true',
-                    'display_subscribe_button' => isset($settings['header_settings']['display_subscribe_button']) ? $settings['header_settings']['display_subscribe_button'] : 'true',
+                   // 'display_subscribe_button' => isset($settings['header_settings']['display_subscribe_button']) ? $settings['header_settings']['display_subscribe_button'] : 'true',
 
                 ),
-
+                'subscribe_button_settings' => array(
+                    'display_subscribe_button' => isset($settings['subscribe_button_settings']['display_subscribe_button']) ? $settings['subscribe_button_settings']['display_subscribe_button'] : 'true',
+                    'subscribe_button_text'    => isset($settings['subscribe_button_settings']['subscribe_button_text']) ? $settings['subscribe_button_settings']['subscribe_button_text'] : __('SUBSCRIBE', 'wpsocialreviews'),
+                    'subscribe_button_position' => isset($settings['subscribe_button_settings']['subscribe_button_position']) ? $settings['subscribe_button_settings']['subscribe_button_position'] : 'header',
+                ),
                 'popup_settings' => array(
 
                     'display_title' => isset($settings['popup_settings']['display_title']) ? $settings['popup_settings']['display_title'] : 'true',
@@ -600,10 +618,10 @@ class YoutubeFeed extends BaseFeed
                     'post_order' => isset($settings['filters']['post_order']) ? $settings['filters']['post_order'] : 'ascending',
                     'includes_inputs' => isset($settings['filters']['includes_inputs']) ? $settings['filters']['includes_inputs'] : '',
                     'excludes_inputs' => isset($settings['filters']['excludes_inputs']) ? $settings['filters']['excludes_inputs'] : '',
+                    'hide_posts_by_id'     => isset($settings['filters']['hide_posts_by_id']) ? $settings['filters']['hide_posts_by_id'] : ''
                 ),
 
                 'pagination_settings' => array(
-
                     'pagination_type' => isset($settings['pagination_settings']['pagination_type']) ? $settings['pagination_settings']['pagination_type'] : 'none',
                     'paginate' => (isset($settings['pagination_settings']['paginate']) && !empty($settings['pagination_settings']['paginate'])) ? $settings['pagination_settings']['paginate'] : 6,
 
@@ -680,6 +698,7 @@ class YoutubeFeed extends BaseFeed
 
         if (isset($response['error_message'])) {
             $filterResponse = $response;
+           // wp_send_json_error( ['data' => $response] );
         } else {
             $filterResponse = (new FeedFilters)->filterFeedResponse($this->platform, $filterSettings, $response);
         }
@@ -732,6 +751,7 @@ class YoutubeFeed extends BaseFeed
             $configs['created_at'] = time();
             update_option('wpsr_youtube_verification_configs', $configs, 'no');
             $settings = get_option('wpsr_youtube_verification_configs');
+
             // add global youtube settings when user verified
             $args = array(
                 'global_settings' => array(
@@ -742,6 +762,7 @@ class YoutubeFeed extends BaseFeed
                 )
             );
             update_option('wpsr_youtube_global_settings', $args);
+
             $this->doCronEvent();
             wp_send_json_success([
                 'settings' => $settings,
@@ -817,7 +838,9 @@ class YoutubeFeed extends BaseFeed
     public function getAPIData($fetchUrl = '', $args = array())
     {
         $response = wp_remote_get($fetchUrl, $args);
-        $response = json_decode(wp_remote_retrieve_body($response), true);
+        if( !is_wp_error($response) ){
+            $response = json_decode(wp_remote_retrieve_body($response), true);
+        }
         return $response;
     }
 

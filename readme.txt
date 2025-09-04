@@ -2,9 +2,9 @@
 Contributors: devutpol, codemonksuvro, chntito, kawsar007, wpmanageninja
 Tags: social feed, social reviews, social chat, google reviews, airbnb reviews, facebook reviews, yelp reviews, trustpilot, twitter feed, instagram feed, youtube feed, messenger chat
 Requires at least: 4.7
-Tested up to: 5.6.1
+Tested up to: 5.7
 Requires PHP: 5.6
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,7 +40,7 @@ And what makes it even better? The ability to manage live chats on your website 
 * Trustpilot (Pro)
 * Booking.com (Pro)
 * Tripadvisor (Pro)
-* Facebook (Coming Soon)
+* Facebook (Pro)
 
 == Social Feeds ==
 Not only reviews! Can import all of your social media updates to your website. You can even use **WP Social Ninja** to showcase your social feeds like showing Facebook Posts, Youtube videos, Tweets, Instagram Feeds, etc. Here goes the list of social media channels this social plugin supports:
@@ -140,10 +140,10 @@ One single WordPress plugin to serve you in multiple social aspects, that's **WP
 == WP Social Ninja Offers Unlimited Google Reviews ==
 Get yourself the feature to import and display unlimited Google Reviews on your website. Most users struggle because of the limitation of the plugin they use. Using **WP Social Ninja**, unlike any other WordPress social plugin, users can import unlimited Google My Business Reviews, and this feature comes completely free with the plugin. Also, enjoy the Google auto-sync feature for free.
 
-= Advanced Customization Settings for Youtube Feed =
+== Advanced Customization Settings for Youtube Feed ==
 Display your Youtube videos on your WordPress website like never before. Wp Social Ninja youtube feed allows you to integrate your youtube channel for FREE on your website. You can source the videos to display by Playlist (pro), search (pro), Specific video (pro), and even your youtube live streams (pro). Not only that, but you also get an advanced settings panel for free to customize the video settings and the video header.
 
-= Advanced Feature for Twitter Feed =
+== Advanced Feature for Twitter Feed ==
 The Twitter feed in WP Social Ninja is packed with numerous exciting features. You can choose the Feed Type by User Timeline, Home Timeline, Hashtag, or Mentions. These will help you fetch the corresponding Twitter handle feed or tweets under those hashtags and mentions automatically to your webpage. In the User Timeline, you can input any Twitter username to fetch the feeds. An advanced settings panel is provided with options to enable/disable displaying Author name, Username, Date, Images, Videos, GIFs, and many more. In the PRO version, get Masonry and Carousel layouts, Heading Settings and Pagination Settings.
 
 == Elegant Review Presentation ==
@@ -222,6 +222,17 @@ Install From WordPress Admin Panel:
 6. Embed your Messenger Chat using WP Social Ninja
 
 == Changelog ==
+
+1.3.2 ( Date: March 22, 2021 )
+- Added: YouTube OAuth 2.0
+- Added: Instagram private account "get refresh token" generate button on configuration modal
+- Added: Reviews date format options
+- Improved: Generate Instagram Personal account refresh token after 50days
+- Improved: More details are provided for IG API errors
+- Improved: Display only valid platform for Add New Template on All templates
+- Improved: All platforms, support page UI,UX
+- Improved: Added nonc security for admin Ajax request
+- Fixed: Airbnb fetching reviews failed issue
 
 1.3.1 ( Date: February 17, 2021 )
 - Added: Reviews Filters ( Order by )

@@ -35,6 +35,7 @@ class AdminAjaxFeedHandler
      **/
     public function handeEndPoint()
     {
+        wpsrValidateNonce('wpsr_admin_nonce');
         $route = sanitize_text_field($_REQUEST['route']);
         $validRoutes = array(
             //'save_feed_settings'    => 'handleCredentialSave',
@@ -75,6 +76,7 @@ class AdminAjaxFeedHandler
 
     public function addNewTemplate()
     {
+
         $platform = sanitize_text_field($_REQUEST['platform']);
 
         $templateData = array(
@@ -85,22 +87,25 @@ class AdminAjaxFeedHandler
         );
 
         $templateId = wp_insert_post($templateData);
+        $saveTemplateMeta = 'save'.ucfirst($platform).'TemplateMeta';
 
-        if ($platform === 'twitter') {
-            $templateMeta = self::saveTwitterTemplateMeta();
-            update_post_meta($templateId, '_wpsr_twitter_template_config', $templateMeta);
-        }
 
-        if ($platform === 'youtube') {
-            $templateMeta = self::saveYoutubeTemplateMeta();
-            update_post_meta($templateId, '_wpsr_youtube_template_config', $templateMeta);
-        }
+//        if ($platform === 'twitter') {
+//            $templateMeta = self::saveTwitterTemplateMeta();
+//        }
+//
+//        if ($platform === 'youtube') {
+//            $templateMeta = self::saveYoutubeTemplateMeta();
+//        }
+//
+//        if ($platform === 'instagram') {
+//            $templateMeta = self::saveInstagramTemplateMeta();
+//        }
 
-        if ($platform === 'instagram') {
-            $templateMeta = self::saveInstagramTemplateMeta();
-            update_post_meta($templateId, '_wpsr_instagram_template_config', $templateMeta);
-        }
-        do_action('wpsocialreviews/before_create_template', $platform, $templateData);
+        update_post_meta($templateId, '_wpsr_'.$platform.'_template_config', self::$saveTemplateMeta() );
+
+
+        do_action('wpsocialreviews/before_feed_create_template', $platform, $templateData);
 
         wp_update_post([
             'ID' => $templateId,
@@ -113,7 +118,7 @@ class AdminAjaxFeedHandler
             ), 423);
         }
 
-        do_action('wpsocialreviews/after_create_template', $templateId, $platform, $templateData);
+        do_action('wpsocialreviews/after_feed_create_template', $templateId, $platform, $templateData);
 
         wp_send_json_success(array(
             'message' => __('Template Successfully created', 'wpsocialreviews'),

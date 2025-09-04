@@ -39,7 +39,13 @@ class AdminAjaxHandler
     public function handeEndPoint()
     {
         $route = sanitize_text_field($_REQUEST['route']);
+        if( $route !== 'wpsr_upload_image' ){
+            wpsrValidateNonce('wpsr_admin_nonce');
+        }
+
         $validRoutes = array(
+
+            'get_all_enabled_platforms' => 'getAllEnabledPlatforms',
 
             //api verification related routes
             'save_api_settings' => 'handleCredentialSave',
@@ -83,6 +89,46 @@ class AdminAjaxHandler
             return $this->{$validRoutes[$route]}();
         }
         do_action('wpsocialreviews/admin_ajax_handler_catch', $route);
+    }
+
+    public function getAllEnabledPlatforms() 
+    {
+
+        $is_instagram_account = false;
+        $instagram = get_option('wpsr_instagram_configs');
+        if( $instagram ) {
+            $is_instagram_account = ( isset( $instagram['connected_accounts'] ) && count($instagram['connected_accounts']) ) ? true : false;
+        }
+
+        $messenger = get_option('wpsr_messenger_settings');
+        $messenger = $messenger && ( isset($messenger['chat_settings']['page_id']) && !empty($messenger['chat_settings']['page_id']) );
+        
+        $whatsapp = get_option('wpsr_whatsapp_settings');
+        $whatsapp = $whatsapp && ( isset($whatsapp['chat_settings']['phone_nmmber']) && !empty($whatsapp['chat_settings']['phone_nmmber']) );
+        
+        $telegram = get_option('wpsr_telegram_settings');
+        $telegram = $telegram && ( isset($telegram['chat_settings']['page_id']) && !empty($telegram['chat_settings']['page_id']) );
+        
+        $platforms = array(
+            'youtube'   => get_option('wpsr_youtube_verification_configs') ? true : false,
+            'twitter'   => get_option('wpsr_twitter_verification_configs') ? true : false,
+            'instagram' => $is_instagram_account ? true : false,
+            'messenger' => $messenger ? true : false,
+            'whatsapp'  => $whatsapp  ? true : false,
+            'telegram'  => $telegram  ? true : false,
+        );
+
+        $review_platforms = array( 'google_my_business','airbnb','zomato','yelp','trustpilot','tripadvisor','amazon','aliexpress','booking.com','facebook' );
+        
+        foreach( $review_platforms as $platform ) {
+            $platforms[$platform] = get_option('social_review_'.$platform.'_settings') ? true : false;
+        }
+
+        wp_send_json_success([
+            'message'   => 'success',
+            'platforms' => $platforms
+        ]);
+
     }
 
     /**
@@ -373,6 +419,29 @@ class AdminAjaxHandler
             'offset' => $perPage * ($pageNumber - 1)
         );
 
+
+        //find all available platforms for templating
+        $platforms = apply_filters('wpsocialreviews/available_valid_platforms', []);
+        //add custom with platforms if custom reviews exists
+        $isCustomReviewsExists = ReviewsModel::isCustomFound();
+        if ($isCustomReviewsExists) {
+            $platforms['custom'] = __('Custom', 'wpsocialreviews');
+        }
+
+        $is_instagram_account = false;
+        $instagram = get_option('wpsr_instagram_configs');
+        if( $instagram ) {
+
+            $is_instagram_account = ( isset( $instagram['connected_accounts'] ) && count($instagram['connected_accounts']) ) ? true : false;
+
+        }
+
+        $platforms = array(
+            'youtube'   => get_option('wpsr_youtube_verification_configs') ? true : false,
+            'twitter'   => get_option('wpsr_twitter_verification_configs') ? true : false,
+            'instagram' => $is_instagram_account ? true : false,
+            'reviews'   => count($platforms) ? true : false,
+        );
         apply_filters('wpsocialreviews/get_all_template_args', $args);
 
         $searchString = sanitize_text_field($_REQUEST['search_string']);
@@ -381,10 +450,13 @@ class AdminAjaxHandler
         }
 
         $allData = Templates::getTemplates($args, $with = array('platform_name'));
-        Helper::sendSuccess([
-            'message' => 'success',
+
+        wp_send_json_success([
+            'message'         => 'success',
             'allTemplateData' => $allData,
+            'valid_platforms' => $platforms
         ]);
+
     }
 
     /**

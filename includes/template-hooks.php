@@ -60,7 +60,7 @@ add_action('wpsocialreviews/reviewer_rating', 'wpsr_render_reviewer_rating_html'
  * @see wpsr_render_review_date_html()
  * @since  1.0.0
  */
-add_action('wpsocialreviews/review_date', 'wpsr_render_review_date_html', 10, 2);
+add_action('wpsocialreviews/review_date', 'wpsr_render_review_date_html', 10, 3);
 
 /**
  * Review Content
@@ -116,8 +116,8 @@ add_action('wpsocialreviews/tweet_retweeted_status', 'wpsr_render_tweet_retweete
  * @see wpsr_render_tweet_quoted_status_html()
  * @since  1.2.4
  */
-add_action('wpsocialreviews/tweet_content', 'wpsr_render_tweet_content_html', 10, 2);
-add_action('wpsocialreviews/tweet_quoted_status', 'wpsr_render_tweet_quoted_status_html', 10, 2);
+add_action('wpsocialreviews/tweet_content', 'wpsr_render_tweet_content_html', 10, 4);
+add_action('wpsocialreviews/tweet_quoted_status', 'wpsr_render_tweet_quoted_status_html', 10, 4);
 
 /**
  * Tweet Image
@@ -125,7 +125,7 @@ add_action('wpsocialreviews/tweet_quoted_status', 'wpsr_render_tweet_quoted_stat
  * @see wpsr_render_tweet_image_html()
  * @since  1.2.4
  */
-add_action('wpsocialreviews/tweet_image', 'wpsr_render_tweet_image_html', 10, 2);
+add_action('wpsocialreviews/tweet_image', 'wpsr_render_tweet_image_html', 10, 4);
 
 /**
  * Tweet Video
@@ -133,7 +133,7 @@ add_action('wpsocialreviews/tweet_image', 'wpsr_render_tweet_image_html', 10, 2)
  * @see wpsr_render_tweet_media_video_html()
  * @since  1.2.4
  */
-add_action('wpsocialreviews/tweet_video', 'wpsr_render_tweet_video_html', 10, 2);
+add_action('wpsocialreviews/tweet_video', 'wpsr_render_tweet_video_html', 10, 4);
 
 /**
  * Tweet actions

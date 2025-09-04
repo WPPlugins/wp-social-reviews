@@ -27,6 +27,7 @@ class Render
     public $popupSettings;
     public $additionalSettings;
     public $uniqueId;
+    public $platform;
 
     /**
      *  Render template by template id
@@ -291,7 +292,7 @@ class Render
                 if (!empty($header)) {
                     $html .= self::loadView('feed-templates/youtube/header', array(
                         'header' => $header,
-                        'template_header_meta' => $feed_settings,
+                        'settings' => $feed_settings,
                     ));
                 }
 
@@ -334,17 +335,30 @@ class Render
 
             $html .= '</div>'; // row end
 
+            $mt_30 = $column_gaps === 'no_gap' ? 'wpsr-mt-20' : '';
+
+            $html .= '<div class="wpsr-youtube-footer wpsr-row ' . esc_attr($mt_30) . '">';
+
             //pagination
             if ( $total > $paginate && $layout_type !== 'carousel' && $pagination_type === 'load_more') {
-                $html .= '<div class="wpsr-row"><div class="wpsr-yt-load-more wpsr-load-more-default"
+                $html .= '<div class="wpsr-yt-load-more wpsr-load-more-default"
                 id="wpsr-yt-load-more-btn-' . esc_attr($templateId) . '"
                 data-paginate="' . esc_attr($paginate) . '"
                 data-template-id="' . esc_attr($templateId) . '"
                 data-total="' . esc_attr($total) . '">
                 ' . __('Load More', 'wpsocialreviews') . '
                 <div class="wpsr-load-icon-wrapper"><span></span></div>
-            </div></div>';
+            </div>';
             }
+
+            if (!empty($header) && isset($feed_settings['subscribe_button_settings']['subscribe_button_position']) && $feed_settings['subscribe_button_settings']['subscribe_button_position'] !== 'header') {
+                $html .= self::loadView('feed-templates/youtube/footer', array(
+                    'user_info'     => $header,
+                    'subscribe_button_settings' => $feed_settings['subscribe_button_settings']
+                ));
+            }
+
+            $html .= '</div>';
 
             if (($layout_type !== 'carousel' && $pagination_type === 'prev_next' && defined('WPSOCIALREVIEWS_PRO')) && (isset($feed_settings['video_settings']) && $feed_settings['video_settings']['play_mode'] !== 'gallery')) {
                 $html .= apply_filters('wpsocialreviews/render_youtube_prev_next_pagination', $templateId, $paginate, $total, '');
@@ -367,6 +381,7 @@ class Render
 
     public function renderInstagramTemplates($templateId)
     {
+        $this->platform = 'instagram';
         $feed_template_meta = get_post_meta($templateId, '_wpsr_instagram_template_config', true);
 
         if ($feed_template_meta) {
@@ -388,7 +403,7 @@ class Render
             $filterSettings = isset($feed_settings['filters']) ? $feed_settings['filters'] : array();
 
             $filterResponse = array();
-            if (isset($response['error_message'])) {
+            if (isset($response['error_message']) && !empty($response['error_message'])) {
                 $filterResponse = $response;
             } else {
                 $filterResponse = (new FeedFilters)->filterFeedResponse('instagram', $filterSettings, $response);
@@ -407,7 +422,7 @@ class Render
             if (!isset($templateMapping[$template])) {
                 return '<p>' . __('No Templates found!! Please save and try again', 'wpsocialreviews') . '</p>';
             }
-            if (isset($filterResponse['error_message'])) {
+            if (isset($filterResponse['error_message']) && !empty($filterResponse['error_message']) ) {
                 return '<p>' . __($filterResponse['error_message'], 'wpsocialreviews') . '</p>';
             }
             $file = $templateMapping[$template];
@@ -470,7 +485,7 @@ class Render
             $this->uniqueId = $templateId;
 
             if (isset($feed_settings['post_settings']['display_mode'])) {
-                add_action('wp_footer', array($this, 'igPopupMetaSettings'));
+                add_action('wp_footer', array($this, 'popupMetaSettings'));
             }
 
             // render html
@@ -542,24 +557,31 @@ class Render
         }
     }
 
-    public function igPopupMetaSettings()
+    public function popupMetaSettings()
     {
+
+        $frontEndJson = str_replace('_', ucfirst($this->platform), '_FrontEndJson');
+        $popupSettings = str_replace('_', ucfirst($this->platform), '_PopupSettings');
+        $additionalSettings = str_replace('_', ucfirst($this->platform), '_AdditionalSettings');
+
         ?>
         <script type="text/javascript">
 
-            if (!window.InstagramFrontEndJson) {
-                window.InstagramFrontEndJson = {};
-            }
-            if (!window.InstagramPopupSettings) {
-                window.InstagramPopupSettings = {};
-            }
-            if (!window.InstagramAdditionalSettings) {
-                window.InstagramAdditionalSettings = {};
+            if (!window.<?=$frontEndJson?>) {
+                window.<?=$frontEndJson?> = {};
             }
 
-            window.InstagramFrontEndJson["<?= $this->uniqueId ?>"] = <?= $this->feedJson ?>;
-            window.InstagramPopupSettings["<?= $this->uniqueId ?>"] = <?= $this->popupSettings ?>;
-            window.InstagramAdditionalSettings["<?= $this->uniqueId ?>"] = <?= $this->additionalSettings ?>;
+            if (!window.<?=$popupSettings?>) {
+                window.<?=$popupSettings?> = {};
+            }
+
+            if (!window.<?=$additionalSettings?>) {
+                window.<?=$additionalSettings?> = {};
+            }
+
+            window.<?=$frontEndJson?>["<?= $this->uniqueId ?>"] = <?= $this->feedJson ?>;
+            window.<?=$popupSettings?>["<?= $this->uniqueId ?>"] = <?= $this->popupSettings ?>;
+            window.<?=$additionalSettings?>["<?= $this->uniqueId ?>"] = <?= $this->additionalSettings ?>;
 
         </script>
         <?php
@@ -567,6 +589,7 @@ class Render
 
     public function renderTwitterTemplates($templateId)
     {
+        $this->platform = 'twitter';
 
         $feed_template_meta = get_post_meta($templateId, '_wpsr_twitter_template_config', true);
 
@@ -617,6 +640,23 @@ class Render
             if ($layout_type === 'carousel' || $pagination_type === 'none') {
                 $sinceId = 0;
                 $maxId = is_array($feeds) ? count($feeds) : 0;
+            }
+
+            $popupSettings = isset($feed_settings['popup_settings']) ? $feed_settings['popup_settings'] : array();
+            $headerSettings = isset($feed_settings['header_settings']) ? $feed_settings['header_settings'] : array();
+
+            //set all data, settings for popup
+            $additionalSettings = array(
+                'header_settings' => $headerSettings
+            );
+
+            $this->feedJson = json_encode($feeds);
+            $this->popupSettings = json_encode($popupSettings);
+            $this->additionalSettings = json_encode($additionalSettings);
+            $this->uniqueId = $templateId;
+
+            if (isset($feed_settings['advance_settings']['show_image_video_popup'])) {
+                add_action('wp_footer', array($this, 'popupMetaSettings'));
             }
 
             //carousel 
@@ -676,10 +716,22 @@ class Render
 
             $html .= '</div>';
 
+            $mt_30 = $column_gaps === 'no_gap' ? 'wpsr-mt-20' : '';
+            $html .= '<div class="wpsr-twitter-footer wpsr-row ' . esc_attr($mt_30) . '">';
+
             //render pagination
             if ( $total > $paginate && $layout_type !== 'carousel' && $pagination_type !== 'none') {
                 $html .= '<div class="wpsr-twitter-loadmore wpsr-load-more-default" id="wpsr-twitter-load-more-btn' . esc_attr($templateId) . '" data-template-id="' . esc_attr($templateId) . '" data-template-type="' . esc_attr($layout_type) . '" data-total="' . esc_attr($total) . '" data-paginate="' . esc_attr($paginate) . '" >' . __('Load More', 'wpsocialreviews') . '<div class="wpsr-load-icon-wrapper"><span></span></div></div>';
             }
+
+            if (!empty($header) && isset($feed_settings['follow_button_settings']['follow_button_position']) && $feed_settings['follow_button_settings']['follow_button_position'] !== 'header') {
+                $html .= self::loadView('feed-templates/twitter/footer', array(
+                    'user_info'     => $header,
+                    'follow_button_settings' => $feed_settings['follow_button_settings']
+                ));
+            }
+
+            $html .= '</div>';
 
             $html .= '</div>';
 

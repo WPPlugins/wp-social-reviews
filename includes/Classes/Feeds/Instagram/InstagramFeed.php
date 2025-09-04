@@ -24,6 +24,8 @@ class InstagramFeed extends BaseFeed
 
         parent::__construct($this->platform);
         $this->cacheHandler = new CacheHandler('instagram');
+        
+        add_action( 'wpsr_instagram_twicedaily', array($this, 'doTokenRefreshes') );
 
     }
 
@@ -59,10 +61,10 @@ class InstagramFeed extends BaseFeed
             // add global instagram settings when user verified
             $args = array(
                 'global_settings' => array(
-                    'feed_cache_time' => '1209600',
+                    'feed_cache_time' => '604800',
                     'feed_cache_clear' => 'clear_cache_button',
                     'auto_syncing' => 'true',
-                    'cache_recurrence' => '2weeks',
+                    'cache_recurrence' => '1week',
                     'platform' => $this->platform
                 )
             );
@@ -82,10 +84,13 @@ class InstagramFeed extends BaseFeed
     {
         try {
 
+            //$this->doTokenRefreshes();
+
             $args = json_decode(wp_unslash($_REQUEST['args']));
             $args = json_decode(json_encode($args), true);
 
             $args['api_type'] = 'personal';
+            $args['is_private'] = false;
 
             $isConnected = false;
 
@@ -96,6 +101,12 @@ class InstagramFeed extends BaseFeed
                 $args['username'] = $response['username'];
                 $args['user_id'] = $response['id'];
                 $args['user_avatar'] = '';
+
+                $response = (new RefreshToken())->refreshToken( $args );
+
+                if( isset($response['error']['code']) && $response['error']['code'] === 10 ) {
+                    $args['is_private'] = true;
+                }
 
                 $isConnected = true;
 
@@ -144,7 +155,7 @@ class InstagramFeed extends BaseFeed
 
                 if (!$isConnected) {
                     wp_send_json_error([
-                        'message' => __('Configure your business account correctly!', 'wpsocialreviews')
+                        'message' => __('Please configure your business account correctly!', 'wpsocialreviews')
                     ], 423);
                 }
 
@@ -188,33 +199,39 @@ class InstagramFeed extends BaseFeed
      */
     public function instagramApiUrlSetup($args, $endpoint)
     {
-        $num = 100;
-        $accountType = $args['api_type'];
-        $num = min($num, 200);
-        $access_token = $args['access_token'];
 
-        $apiUrl = '';
-        if ($accountType === 'personal') {
-            if ($endpoint === 'verification_header') {
-                //header
-                $apiUrl = 'https://graph.instagram.com/me?fields=id,username,media_count&access_token=' . $access_token;
-            } else if ($endpoint === 'header') {
-                //header
-                $access_token = (new RefreshToken())->getAccessToken($args);
-                $apiUrl = 'https://graph.instagram.com/me?fields=id,username,media_count&access_token=' . $access_token;
-            }
-        } else if ($accountType === 'business') {
+        if( !empty($args) && isset($args['api_type']) && $args['access_token'] ) {
 
-            if ($endpoint === 'verification') {
-                //verification
-                $apiUrl = "https://graph.facebook.com/v8.0/me/accounts?fields=name,id&access_token=" . $access_token;
-            } else if ($endpoint === 'header') {
-                //header
-                $apiUrl = 'https://graph.facebook.com/' . $args['user_id'] . '?fields=biography,id,username,website,followers_count,media_count,profile_picture_url,name&access_token=' . $access_token;
+            $num = 100;
+            $accountType = $args['api_type'];
+            $num = min($num, 200);
+            $access_token = $args['access_token'];
+
+            $apiUrl = '';
+            if ($accountType === 'personal') {
+                if ($endpoint === 'verification_header') {
+                    //header
+                    $apiUrl = 'https://graph.instagram.com/me?fields=id,username,media_count&access_token=' . $access_token;
+                } else if ($endpoint === 'header') {
+                    //header
+                    $access_token = (new RefreshToken())->getAccessToken($args);
+                    $apiUrl = 'https://graph.instagram.com/me?fields=id,username,media_count&access_token=' . $access_token;
+                }
+            } else if ($accountType === 'business') {
+
+                if ($endpoint === 'verification') {
+                    //verification
+                    $apiUrl = "https://graph.facebook.com/v8.0/me/accounts?fields=name,id&access_token=" . $access_token;
+                } else if ($endpoint === 'header') {
+                    //header
+                    $apiUrl = 'https://graph.facebook.com/' . $args['user_id'] . '?fields=biography,id,username,website,followers_count,media_count,profile_picture_url,name&access_token=' . $access_token;
+                }
+
             }
+            return $apiUrl;
 
         }
-        return $apiUrl;
+
     }
 
     /**
@@ -282,7 +299,7 @@ class InstagramFeed extends BaseFeed
         //filter the feeds
         $filterSettings = isset($feed_settings['filters']) ? $feed_settings['filters'] : array();
 
-        if (isset($response['error_message'])) {
+        if ( isset($response['error_message']) && !empty($response['error_message']) ) {
             $filterResponse = $response;
         } else {
             $filterResponse = (new FeedFilters)->filterFeedResponse($this->platform, $filterSettings, $response);
@@ -324,7 +341,7 @@ class InstagramFeed extends BaseFeed
         $existsAccounts = array_intersect($actualConnectedIds, $accountIds);
 
         if (empty($existsAccounts)) {
-            return array('error_message' => 'Configure source settings from the template editor panel');
+            return array('error_message' => 'Please configure source settings correctly from the template editor panel');
         }
 
         $accountToShow = isset($headerSettings['account_to_show']) ? $headerSettings['account_to_show'] : '';
@@ -378,14 +395,20 @@ class InstagramFeed extends BaseFeed
                         return array('error_message' => $message);
                     }
                 } else {
-                    $message = __('Please enter hashtags to connect', 'wpsocialreviews');
+                    $message = __('Please enter a hashtag to fetch your instagram hashtags feed!!', 'wpsocialreviews');
                     return array('error_message' => $message);
                 }
             }
 
+            if( count($response) <= 0 ){
+                $message = __('We couldn\'t find any feed from your instagram account!!' , 'wpsocialreviews');
+                return array('error_message' => $message );
+            }
+
             $data = array(
                 'header' => $headerDetails,
-                'items' => $response
+                'items' => $response,
+                'error_message' => isset($response['error_message']) ? $response['error_message'] : ''
             );
 
             return $data;
@@ -432,7 +455,7 @@ class InstagramFeed extends BaseFeed
 
         //filter the feeds
         $filterSettings = isset($feed_settings['filters']) ? $feed_settings['filters'] : array();
-        if (isset($response['error_message'])) {
+        if (isset($response['error_message']) && !empty($response['error_message'])) {
             $filterResponse = $response;
         } else {
             $filterResponse = (new FeedFilters)->filterFeedResponse($this->platform, $filterSettings, $response);
@@ -447,7 +470,7 @@ class InstagramFeed extends BaseFeed
 
         wp_send_json_success([
             'message' => __('Instagram Settings Updated successfully', 'wpsocialreviews'),
-            'settings' => $configs
+            'settings' => $configs,
         ]);
     }
 
@@ -612,10 +635,11 @@ class InstagramFeed extends BaseFeed
 
                 'filters' => array(
                     'total_posts' => isset($settings['filters']['total_posts']) ? intval($settings['filters']['total_posts']) : 50,
-                    'post_order' => isset($settings['filters']['post_order']) ? $settings['filters']['post_order'] : 'ascending',
-                    'post_type' => isset($settings['filters']['post_type']) ? $settings['filters']['post_type'] : 'all',
+                    'post_order'  => isset($settings['filters']['post_order']) ? $settings['filters']['post_order'] : 'ascending',
+                    'post_type'   => isset($settings['filters']['post_type']) ? $settings['filters']['post_type'] : 'all',
                     'includes_inputs' => isset($settings['filters']['includes_inputs']) ? $settings['filters']['includes_inputs'] : '',
                     'excludes_inputs' => isset($settings['filters']['excludes_inputs']) ? $settings['filters']['excludes_inputs'] : '',
+                    'hide_posts_by_id'     => isset($settings['filters']['hide_posts_by_id']) ? $settings['filters']['hide_posts_by_id'] : ''
                 ),
 
                 'pagination_settings' => array(
@@ -646,10 +670,11 @@ class InstagramFeed extends BaseFeed
                 'access_token' => isset($args['access_token']) ? $args['access_token'] : '',
                 'expires_in' => isset($args['expires_in']) ? $args['expires_in'] : '',
                 'created_at' => time(),
-                'user_id' => $userId,
+                'user_id'  => $userId,
                 'username' => isset($args['username']) ? $args['username'] : '',
                 'api_type' => isset($args['api_type']) ? $args['api_type'] : '',
                 'user_avatar' => isset($args['user_avatar']) ? $args['user_avatar'] : '',
+                'is_private'  => isset( $args['is_private'] ) ? $args['is_private'] : false
             );
 
             update_option('wpsr_instagram_configs', array('connected_accounts' => $connected_accounts));
@@ -679,7 +704,7 @@ class InstagramFeed extends BaseFeed
      *
      * @return json
      * @since 1.2.5
-     */
+    */
     public function saveGlobalSettings()
     {
         $args = json_decode(wp_unslash($_REQUEST['args']));
@@ -714,6 +739,31 @@ class InstagramFeed extends BaseFeed
                 wp_schedule_event(time(), $recurrence, 'wpsr_daily_feed_event_' . $this->platform);
             }
         }
+    }
+
+    public function doTokenRefreshes()
+    {
+
+        $options            = get_option( 'wpsr_instagram_configs', array() );
+        $connected_accounts = isset( $options['connected_accounts'] ) ? $options['connected_accounts'] : array();
+
+        if ( is_array( $connected_accounts ) && ! empty( $connected_accounts ) ) {
+
+            foreach ( $connected_accounts as $connected_account ) {
+
+                $is_basic = (isset( $connected_account['api_type'] ) && $connected_account['api_type'] === 'personal');
+                $is_private = (isset($connected_account['is_private'])) ? $connected_account['is_private'] : false;
+
+                if ( $is_basic && isset($connected_account['expires_in']) && !empty($connected_account['expires_in']) && !$is_private) {
+                    if ( (new RefreshToken())->should_attempt_refresh($connected_account) ) {
+                        (new RefreshToken())->getAccessToken( $connected_account );
+                    }
+                }
+
+            }
+
+        }
+
     }
 
 }

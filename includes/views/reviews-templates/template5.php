@@ -63,7 +63,7 @@ if (!empty($reviews) && is_array($reviews)) {
                  *
                  * @hooked wpsr_render_review_date_html 10
                  * */
-                do_action('wpsocialreviews/review_date', $template_meta['timestamp'], $review->review_time);
+                do_action('wpsocialreviews/review_date', $template_meta['timestamp'], $review->review_time, $template_meta['date_format']);
 
                 ?>
 

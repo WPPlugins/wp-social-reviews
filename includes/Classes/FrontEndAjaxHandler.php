@@ -39,30 +39,45 @@ class FrontEndAjaxHandler
         $templateId = intval($_POST['templateId']);
         $page = intval($_POST['page']) + 1;
         $template_meta = get_post_meta($templateId, '_wpsr_template_config', true);
-        $reviews = array();
-        $platforms = isset($template_meta['platform']) ? $template_meta['platform'] : array();
-        $activePlatforms = apply_filters('wpsocialreviews/available_valid_platforms', []);
-        $validTemplatePlatforms = array_intersect($platforms, array_keys($activePlatforms));
 
-        $isCustomReviewsExists = ReviewsModel::isCustomFound();
-        if ($isCustomReviewsExists && in_array('custom', $platforms)) {
-            $validTemplatePlatforms['custom'] = __('Custom', 'wpsocialreviews');
+        if (!$template_meta || empty($template_meta)) {
+            $template_meta = array();
         }
 
-        $data = ReviewsModel::getPaginatedFilteredReviewsByPlatforms($validTemplatePlatforms, $template_meta, $page);
-        $reviews = $data['reviews'];
+        $template_meta = ReviewsModel::formattedTemplateMeta($template_meta);
 
-        $template = $template_meta['template'];
-        if (!isset($templateMapping[$template])) {
-            return __('No Templates found!! Please save and try again', 'wpsocialreviews');
+        if (empty($template_meta['platform'])) {
+            return __('Sorry! We could not get any reviews', 'wpsocialreviews');
         }
-        $file = $templateMapping[$template];
-        $html = '';
-        $html .= Render::loadView($file, array(
-            'reviews' => $reviews,
-            'template_meta' => $template_meta
-        ));
-        echo $html;
+
+        if( $template_meta ) {
+
+            $reviews = array();
+            $platforms = isset($template_meta['platform']) ? $template_meta['platform'] : array();
+            $activePlatforms = apply_filters('wpsocialreviews/available_valid_platforms', []);
+            $validTemplatePlatforms = array_intersect($platforms, array_keys($activePlatforms));
+
+            $isCustomReviewsExists = ReviewsModel::isCustomFound();
+            if ($isCustomReviewsExists && in_array('custom', $platforms)) {
+                $validTemplatePlatforms['custom'] = __('Custom', 'wpsocialreviews');
+            }
+
+            $data = ReviewsModel::getPaginatedFilteredReviewsByPlatforms($validTemplatePlatforms, $template_meta, $page);
+            $reviews = $data['reviews'];
+
+            $template = $template_meta['template'];
+            if (!isset($templateMapping[$template])) {
+                return __('No Templates found!! Please save and try again', 'wpsocialreviews');
+            }
+            $file = $templateMapping[$template];
+            $html = '';
+            $html .= Render::loadView($file, array(
+                'reviews' => $reviews,
+                'template_meta' => $template_meta
+            ));
+            echo $html;
+            
+        }
         die();
     }
 
