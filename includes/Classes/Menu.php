@@ -114,7 +114,6 @@ class Menu
             wp_enqueue_script('slick', WPSOCIALREVIEWS_URL . 'assets/libs/slick/slick.min.js', array('jquery', 'wpsocialreviews_boot'), '2.0', true);
 	        wp_enqueue_script('jquery-masonry');
 	        wp_enqueue_script('imagesloaded');
-	        //wp_enqueue_script( 'wp-social-review', WPSOCIALREVIEWS_URL . 'assets/js/wp-social-review.js', array('jquery', 'slick'), WPSOCIALREVIEWS_VERSION, true );
 
             wp_enqueue_style('slick', WPSOCIALREVIEWS_URL . 'assets/libs/slick/slick.css', array(), WPSOCIALREVIEWS_VERSION);
             wp_enqueue_style('slick-theme', WPSOCIALREVIEWS_URL . 'assets/libs/slick/slick-theme.css', array(), WPSOCIALREVIEWS_VERSION);
@@ -126,7 +125,7 @@ class Menu
                 'i18n'       => array(
                     'All Collections' => __('All Collections', 'wpsocialreviews')
                 ),
-                'assets_url' => WPSOCIALREVIEWS_URL . 'assets/',
+                'assets_url' => WPSOCIALREVIEWS_URL . 'assets',
                 'has_pro'    => defined('WPSOCIALREVIEWS_PRO') && WPSOCIALREVIEWS_PRO,
                 'ajaxurl'    => admin_url('admin-ajax.php'),
                 'image_upload_url'        =>  admin_url('admin-ajax.php?action=wpsocial_review_admin_ajax_chat&route=wpsr_upload_image'),

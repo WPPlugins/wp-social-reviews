@@ -42,6 +42,20 @@ if( !function_exists('wpsrCustomCronJobRecurrence') ){
             );
         }
 
+        if(!isset($schedules['1month'])) {
+            $schedules['1month'] = array(
+                'display' => __( '1 Month', 'wpsocialreviews' ),
+                'interval' => 60*60*24*30,
+            );
+        }
+
+        if(!isset($schedules['1year'])) {
+            $schedules['1year'] = array(
+                'display' => __( '1 Year', 'wpsocialreviews' ),
+                'interval' => 60*60*24*365,
+            );
+        }
+
         return $schedules;
     }
 

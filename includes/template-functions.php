@@ -7,6 +7,9 @@
  * @since  1.0.0
  */
 use WPSocialReviews\Classes\Helper;
+use WPSocialReviews\Classes\Builder\Render;
+use WPSocialReviews\Classes\Feeds\Youtube\YoutubeFeed;
+
 if (!defined('ABSPATH')) {
 	exit;
 }
@@ -37,13 +40,14 @@ if( !function_exists('wpsr_render_reviewer_image_html') ){
 		if( $reviewer_image_meta === 'false' ){
 			return;
 		}
+
 		?>
 		<div class="wpsr-reviewer-image">
 			<a itemprop="url" href="<?php echo esc_url( $reviewer_url ); ?>" target="_blank">
                 <?php if($reviewer_img){ ?>
-				    <img itemprop="image" src="<?php echo esc_html( $reviewer_img ); ?>"/>
+				    <img itemprop="image" src="<?php echo esc_url($reviewer_img); ?>"/>
                 <?php }else{?>
-                    <img itemprop="image" src="<?php echo esc_html( WPSOCIALREVIEWS_URL.'/assets/images/template/review-template/placeholder-image.png' ); ?>"/>
+                    <img itemprop="image" src="<?php echo esc_url( WPSOCIALREVIEWS_URL.'/assets/images/template/review-template/placeholder-image.png' ); ?>"/>
                 <?php } ?>
 			</a>
 		</div>
@@ -117,9 +121,15 @@ if( !function_exists('wpsr_render_reviewer_rating_html') ){
 		?>
 		<div class="wpsr-rating-wrapper" itemprop="reviewRating" itemscope itemtype="http://schema.org/Rating">
 
-				<?php if ( $rating_style === 'default' && $platform_name !== 'facebook') { ?>
+				<?php if ( $rating_style === 'default' && $platform_name !== 'facebook' && $platform_name !== 'booking.com') { ?>
 					<div class="wpsr-rating"><?php echo Helper::reviewIcon( $rating ); ?></div>
-				<?php } ?>
+                <?php } ?>
+                
+                <?php if( $rating_style === 'default' && $platform_name === 'booking.com' && $platform_name !== 'facebook' ) {?>
+                    <div class="wpsr-booking-rating-style">
+                        <span class="review-badge"><?php echo number_format( floatval( $rating ), 1 ); ?></span>
+                    </div>
+                <?php } ?>
 
 				<?php if ( $rating_style === 'style1' && $platform_name !== 'facebook' ) { ?>
 					<div class="wpsr-rating-style-1">
@@ -209,340 +219,12 @@ if( !function_exists('wpsr_render_review_content_html') ){
     }
 }
 
-/**
- *
- * Render Business Info HTML
- *
- * @param $reviews
- * @param $info
- * @since 1.1.1
- *
- **/
-if( !function_exists('wpsr_render_review_template_business_info') ) {
-    function wpsr_render_review_template_business_info( $reviews, $info, $template_meta )
-    {
-
-        extract($info);
-
-        extract($template_meta);
-
-        $html = '';
-        $html .= '<div class="wpsr-business-info">';
-            $html .= '<div class="wpsr-business-info-left">';
-
-            if ( (!empty($platforms) && is_array($platforms) ) &&  $display_header_business_name === 'true' ) {
-                $html .= '<div class="wpsr-business-info-paltforms">';
-                    foreach ($platforms as $platform_name => $platform_url ) {
-                        $html .= '<a href="'.esc_url($platform_url).'" target="_blank">';
-                        $html .= '<img itemprop="image" src="' . WPSOCIALREVIEWS_URL . 'assets/images/icon/icon-' . $platform_name . '.png" alt="' . esc_attr($platform_name) . '">';
-                        $html .= '</a>';
-                    }
-                $html .= '</div>';
-            }
-
-            $html .= isset($name) && $display_header_business_name === 'true' ? '<h3>'.$name.'</h3>' : '';
-
-            $html .= isset($average_rating) && $display_header_rating === 'true' ? '<p class="wpsr-rating"><span class="wpsr-total-rating">'.number_format($average_rating, 1).'</span>'.Helper::reviewIcon($average_rating).'</p>' : '';
-            $html .= '</div>';
-
-            $html .= '<div class="wpsr-business-info-right">';
-                if ( (!empty($reviews) && is_array($reviews) ) &&  $display_header_reviews === 'true' ) {
-                    $html .= '<div class="wpsr-people-list">';
-                    $html .= isset($url) ? '<a href="'.esc_url($url).'" target="_blank">' : '';
-
-                        foreach ($reviews as $index => $review) {
-
-                            if ($index === 4) {
-                                break;
-                            }
-
-                            if( $review->reviewer_img ) {
-                                $html .= '<img src="' . $review->reviewer_img . '" alt="'.$review->reviewer_name.'"/>';
-                            }else{
-                                $html .= '<img src="' . WPSOCIALREVIEWS_URL.'/assets/images/template/review-template/placeholder-image.png' . '" alt="'.$review->reviewer_name.'"/>';
-                            }
-
-                        }
-                        $html .= '<img src="' . WPSOCIALREVIEWS_URL . '/assets/images/icon/more.png"/>';
-
-                    $html .=  isset($url) ? '</a>' : '';
-
-                    $html .= '</div>';
-                }
-
-                $html .= ( isset($total_rating) && $display_header_reviews === 'true' ) ? '<p>'.$total_rating.'' : '';
-
-                $html .= (( isset($total_rating) && isset($platform_name) ) && ( $display_header_reviews === 'true' && empty($platforms) ) ) ? ' ' .  Helper::getFirstWord($platform_name) . '' : '';
-
-                $html .= ( isset($total_rating) && $display_header_reviews === 'true' ) ? ''.__(' Reviews', 'wpsocialreviews').'' : '';
-
-                $html .= ( isset($total_rating) && $display_header_reviews === 'true' ) ? '</p>' : '';
-
-
-                $html .=  $display_header_write_review === 'true' && isset($url) ? '<a target="_blank" class="wpsr-write-review" href="'.esc_url($url).'">'.__('Write a review', 'wpsocialreviews').'</a>' : '';
-
-
-
-                if( $display_header_write_review === 'true' && !empty($platforms)){
-                    $html .= '<div class="wpsr-write-review-modal-wrapper">';
-                    $html .=  '<a class="wpsr-write-review-modal-btn">'.__('Write a review', 'wpsocialreviews').'</a>';
-
-                        $html .= '<div class="wpsr-write-review-modal">';
-                        $html .=  '<p>'.__('Where you want to leave a review?', 'wpsocialreviews').'</p>';
-
-                        if ( (!empty($platforms) && is_array($platforms) ) ) {
-                            $html .= '<div class="wpsr-business-info-paltforms-url">';
-                            foreach ($platforms as $platform_name => $platform_url ) {
-                                $html .= '<a href="'.esc_url($platform_url).'" target="_blank">';
-                                $html .= '<img itemprop="image" src="' . WPSOCIALREVIEWS_URL . 'assets/images/icon/icon-' . $platform_name . '.png" alt="' . esc_attr($platform_name) . '">';
-                                $html .= '<div class="wpsr-paltforms-url">';
-                                    $html .='<span class="wpsr-platform">'.Helper::getFirstWord($platform_name).'</span>';
-                                    $html .='<span class="wpsr-url">'.$platform_url.'</span>';
-                                $html .= '</div>';
-                                $html .= '</a>';
-                            }
-                            $html .= '</div>';
-                        }
-
-                        $html .= '</div>';
-                    $html .= '</div>';
-                }
-
-
-            $html .= '</div>';
-
-
-        $html .= '</div>';
-
-        return $html;
-
-    }
-}
-
-
 
 /***********************
  * ***********
  * Twitter templates functions
  * **********
  **********************/
-
-/**
- *
- * Render User Profile Banner HTML
- *
- * @param $feed
- * @since 1.2.4
- *
- **/
-if( !function_exists('wpsr_render_tweeter_profile_banner_html') ){
-
-    function wpsr_render_tweeter_profile_banner_html( $header = array(), $template_meta = array() ){
-
-        if( isset( $template_meta['header_settings'] ) && $template_meta['header_settings']['show_banner_image'] === 'false' ){
-            return;
-        }
-
-        ?>
-        <div class="wpsr-twitter-user-profile-banner">
-            <img src="<?php echo esc_url($header['profile_banner_url']); ?>" alt="">
-        </div>
-        <?php
-
-    }
-}
-
-/**
- *
- * Render User Profile Picture HTML
- *
- * @param $feed
- * @since 1.2.4
- *
- **/
-if( !function_exists('wpsr_render_tweeter_user_profile_picture_html') ){
-
-    function wpsr_render_tweeter_user_profile_picture_html( $header = array(), $template_meta = array() ){
-        if( isset( $template_meta['header_settings'] ) && $template_meta['header_settings']['show_avatar'] === 'false' ){
-            return;
-        }
-        ?>
-        <a class="wpsr-twitter-user-profile-pic" href="<?php echo esc_url('https://twitter.com/'.$header['screen_name']); ?>" rel="nofollow" target="_blank">
-            <img src="<?php echo esc_url($header['profile_image_url']); ?>" alt="">
-        </a>
-        <?php
-
-    }
-}
-
-/**
- *
- * Render User Profile Follow Button HTML
- *
- * @param $feed
- * @since 1.2.4
- *
- **/
-if( !function_exists('wpsr_render_tweeter_user_profile_follow_btn_html') ){
-
-    function wpsr_render_tweeter_user_profile_follow_btn_html( $header = array(), $template_meta = array()){
-        if( isset( $template_meta['header_settings'] ) && $template_meta['header_settings']['show_follow_button'] === 'false' ){
-            return;
-        }
-        ?>
-        <a class="wpsr-twitter-user-follow-btn" href="<?php echo esc_url('https://twitter.com/intent/follow?screen_name='.$header['screen_name']); ?>" rel="nofollow" target="_blank">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18">
-                <path d="M16.07 5.388c.219 4.83-3.395 10.216-9.79 10.216A9.765 9.765 0 0 1 1 14.06a6.94 6.94 0 0 0 5.1-1.421 3.446 3.446 0 0 1-3.218-2.385c.54.103 1.07.073 1.555-.06-1.656-.33-2.8-1.82-2.763-3.41.465.258.996.412 1.56.43A3.432 3.432 0 0 1 2.17 2.628a9.788 9.788 0 0 0 7.1 3.589C8.766 4.068 10.4 2 12.624 2c.99 0 1.885.417 2.513 1.084a6.925 6.925 0 0 0 2.188-.833 3.452 3.452 0 0 1-1.515 1.9 6.9 6.9 0 0 0 1.978-.54 6.96 6.96 0 0 1-1.718 1.777z"></path>
-            </svg>
-            <span><?php echo __('Follow', 'wpsocialreviews'); ?></span>
-        </a>
-        <?php
-
-    }
-}
-
-/**
- *
- * Render User Profile Name HTML
- *
- * @param $feed
- * @since 1.2.4
- *
- **/
-if( !function_exists('wpsr_render_tweeter_user_profile_info_name_html') ){
-
-    function wpsr_render_tweeter_user_profile_info_name_html( $header = array(), $template_meta = array() ){
-        if( isset( $template_meta['header_settings'] ) && $template_meta['header_settings']['show_name'] === 'false' ){
-            return;
-        }
-        ?>
-        <a href="<?php echo esc_url('https://twitter.com/'.$header['screen_name']); ?>" rel="nofollow" target="_blank" class="wpsr-twitter-user-info-name">
-            <?php echo $header['name'];?>
-
-            <?php if( $header['verified'] ){ ?>
-            <span class="wpsr-tweeter-user-verified">
-                <svg viewBox="0 0 24 24" aria-label="Verified account">
-                    <g><path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z">
-                    </path></g>
-                </svg>
-            </span>
-            <?php } ?>
-        </a>
-        <?php
-
-    }
-}
-
-/**
- *
- * Render User Profile Username HTML
- *
- * @param $feed
- * @since 1.2.4
- *
- **/
-if( !function_exists('wpsr_render_tweeter_user_profile_info_username_html') ){
-
-    function wpsr_render_tweeter_user_profile_info_username_html( $header = array(), $template_meta = array() ){
-        if( isset( $template_meta['header_settings'] ) && $template_meta['header_settings']['show_user_name'] === 'false' ){
-            return;
-        }
-        ?>
-        <a href="<?php echo esc_url('https://twitter.com/'.$header['screen_name']); ?>" rel="nofollow" target="_blank" class="wpsr-twitter-user-info-username">@<?php echo $header['screen_name'];?></a>
-        <?php
-
-    }
-}
-
-/**
- *
- * Render User Profile Description HTML
- *
- * @param $feed
- * @since 1.2.4
- *
- **/
-if( !function_exists('wpsr_render_tweeter_user_profile_description_html') ){
-
-    function wpsr_render_tweeter_user_profile_description_html( $header = array(), $template_meta = array() ){
-        if( isset( $template_meta['header_settings'] ) && $template_meta['header_settings']['show_description'] === 'false' ){
-            return;
-        }
-        ?>
-        <div class="wpsr-twitter-user-bio">
-            <p><?php echo Helper::formatTweet($header['description']);?></p>
-        </div>
-        <?php
-
-    }
-}
-
-/**
- *
- * Render User Profile Address HTML
- *
- * @param $feed
- * @since 1.2.4
- *
- **/
-if( !function_exists('wpsr_render_tweeter_user_address_html') ){
-
-    function wpsr_render_tweeter_user_address_html( $header = array(), $template_meta = array() ){
-        if( empty($header['location']) || ( isset( $template_meta['header_settings'] ) && $template_meta['header_settings']['show_location'] === 'false')){
-            return;
-        }
-        ?>
-        <div class="wpsr-twitter-user-contact">
-            <i class="wpsr-icon icon-map-marker"></i><span><?php echo $header['location'];?></span>
-        </div>
-        <?php
-
-    }
-}
-
-
-/**
- *
- * Render User Profile Statistics HTML
- *
- * @param $feed
- * @since 1.2.4
- *
- **/
-if( !function_exists('wpsr_render_tweeter_user_profile_statistics_html') ){
-
-    function wpsr_render_tweeter_user_profile_statistics_html( $header = array(), $template_meta = array() ){
-
-        ?>
-        <div class="wpsr-twitter-user-statistics">
-            <?php if( isset( $template_meta['header_settings'] ) && $template_meta['header_settings']['show_total_tweets'] === 'true' ){ ?>
-            <div class="wpsr-twitter-user-statistics-item">
-                <span class="wpsr-twitter-user-statistics-item-name"><?php echo __('Tweets', 'wpsocialreviews'); ?></span>
-                <span class="wpsr-twitter-user-statistics-item-data"><?php echo Helper::shortNumberFormat($header['statuses_count']);?></span>
-            </div>
-            <?php } ?>
-
-            <?php if( isset( $template_meta['header_settings'] ) && $template_meta['header_settings']['show_following'] === 'true' ){ ?>
-            <div class="wpsr-twitter-user-statistics-item">
-                <span class="wpsr-twitter-user-statistics-item-name"><?php echo __('Following', 'wpsocialreviews'); ?></span>
-                <span class="wpsr-twitter-user-statistics-item-data"><?php echo Helper::shortNumberFormat($header['friends_count']);?></span>
-            </div>
-            <?php } ?>
-
-            <?php if( isset( $template_meta['header_settings'] ) && $template_meta['header_settings']['show_followers'] === 'true' ){ ?>
-            <div class="wpsr-twitter-user-statistics-item">
-                <span class="wpsr-twitter-user-statistics-item-name"><?php echo __('Followers', 'wpsocialreviews'); ?></span>
-                <span class="wpsr-twitter-user-statistics-item-data"><?php echo Helper::shortNumberFormat($header['followers_count']);?></span>
-            </div>
-            <?php } ?>
-
-        </div>
-        <?php
-
-    }
-}
-
-
 
 /**
  *
@@ -708,12 +390,10 @@ if( !function_exists('wpsr_render_tweet_time_html') ){
         $feed = isset($feed['retweeted_status']) ? $feed['retweeted_status'] : $feed;
         ?>
         <a target="_blank" href="<?php echo esc_url('https://twitter.com/'.$feed['user']['screen_name'].'/status/'.$feed['id_str']); ?>"
-           class="wpsr-tweet-time"><?php echo Helper::timeAgo($feed['created_at']);?></a>
+           class="wpsr-tweet-time"><?php echo Helper::timeAgo($feed['created_at'], false);?></a>
         <?php
     }
 }
-
-
 
 if( !function_exists('wpsr_render_tweet_quoted_status_html') ){
 
@@ -794,6 +474,8 @@ if( !function_exists('wpsr_render_tweet_content_html') ){
 
         if( isset($feed['quoted_status']['entities']['media'][0]['type']) ){
             $external_media_type = isset($feed['quoted_status']['entities']['media'][0]['expanded_url']) && $feed['quoted_status']['entities']['media'][0]['expanded_url'] === 'video' ? $feed['quoted_status']['entities']['media'][0]['expanded_url'] : '';
+        } else if (isset($feed['retweeted_status']['entities']['urls'][0]['expanded_url']) ) {
+            $external_media_type = isset($feed['retweeted_status']['entities']['urls'][0]['expanded_url']) ? $feed['retweeted_status']['entities']['urls'][0]['expanded_url'] : '';
         } else {
             $external_media_type = isset($feed['entities']['urls'][0]['expanded_url']) ? $feed['entities']['urls'][0]['expanded_url'] : '';
         }
@@ -816,14 +498,47 @@ if( !function_exists('wpsr_render_tweet_content_html') ){
         $classes[] = ($external_media_type === 'animated_gif' || $default_media_type === 'animated_gif' || $retweeted_media_type === 'animated_gif' || $quoted_media_type === 'animated_gif' || $retweeted_quoted_media_type === 'animated_gif') && $template_meta['advance_settings']['show_tweet_gif'] === 'true' ? 'wpsr-feed-gif' : '';
         $classes[] = $youtu > 0 || $youtube > 0 || $youtube_embed > 0 || $vimeo > 0 || $soundcloud > 0 || $spotify > 0 ? 'wpsr-feed-iframe' : '';
 
+
+        $twitter_card_data_att = '';
+        
+       if( isset( $template_meta['advance_settings'] ) && ( ($template_meta['advance_settings']['show_twitter_card'] === 'true') ) ) {
+           $twitter_card_url = '';
+
+           if (isset($feed['entities']['urls'][0]['expanded_url']) && $default_media_type !== 'video') {
+               $twitter_card_url = $feed['entities']['urls'][0]['expanded_url'];
+               $ssl_only = str_replace( 'http:', 'https:', $twitter_card_url);
+
+               if( strpos($ssl_only, "https://bit.ly") === false ) {
+                   $url = str_replace('&', '038', $twitter_card_url);
+                   $twitter_card_data_att = 'data-cardurl="' . esc_url_raw($url) . '"';
+                   $classes[] = 'wpsr-has-card-url';
+                   $classes[] = $template_meta['advance_settings']['show_card_for_third_party_url'] === 'true' ? 'wpsr-active-video-card' : '';
+               }
+
+           }
+
+
+           if (isset($feed['retweeted_status']['entities']['urls'][0]['expanded_url']) && $default_media_type !== 'video') {
+               $twitter_card_url = $feed['retweeted_status']['entities']['urls'][0]['expanded_url'];
+               $ssl_only = str_replace( 'http:', 'https:', $twitter_card_url);
+
+               if( strpos($ssl_only, "https://bit.ly") === false ) {
+                   $url = str_replace('&', '038', $twitter_card_url);
+                   $twitter_card_data_att = 'data-cardurl="' . esc_url_raw($url) . '"';
+                   $classes[] = 'wpsr-has-card-url';
+                   $classes[] = $template_meta['advance_settings']['show_card_for_third_party_url'] === 'true' ? 'wpsr-active-video-card' : '';
+               }
+           }
+
+       }
         ?>
-         <div class="wpsr-tweet-content <?php echo implode(' ', $classes); ?>">
+         <div class='wpsr-tweet-content <?php echo implode(' ', $classes); ?>' <?php echo $twitter_card_data_att; ?>>
             <?php  if( isset( $template_meta['advance_settings'] ) && $template_meta['advance_settings']['tweet_text'] === 'true' ) { ?>
-            <p><?php echo Helper::replaceTweetUrls($feed); ?></p>
+            <p class="wpsr-tweet-text"><?php echo Helper::replaceTweetUrls($feed); ?></p>
             <?php } ?>
              <?php
 
-                 if( isset($feed['quoted_status'])){
+                 if( isset($feed['quoted_status']) ){
 
                      /**
                       * tweet_quoted_status hook.
@@ -833,7 +548,7 @@ if( !function_exists('wpsr_render_tweet_content_html') ){
                      do_action('wpsocialreviews/tweet_quoted_status', $feed['quoted_status'], $template_meta);
                  }
 
-                 if( isset($feed['retweeted_status']['quoted_status'])){
+                 if( isset($feed['retweeted_status']['quoted_status']) ){
 
                      /**
                       * tweet_quoted_status hook.
@@ -884,7 +599,6 @@ if( !function_exists('wpsr_render_tweet_content_html') ){
     }
 }
 
-
 /**
  *
  * Render Tweet Media HTML
@@ -918,7 +632,7 @@ if( !function_exists('wpsr_render_tweet_image_html') ){
             $media_url = '';
         }
 
-        if ( !empty($media_url) ) {
+        if ( !empty($media_url) && !isset($feed['retweeted_status']['entities']['urls'][0]['expanded_url'])) {
             ?>
             <div class="wpsr-tweet-media">
                 <?php if( $show_image_video_popup === 'true') { ?>
@@ -933,8 +647,6 @@ if( !function_exists('wpsr_render_tweet_image_html') ){
         }
     }
 }
-
-
 
 /**
  *
@@ -965,8 +677,8 @@ if( !function_exists('wpsr_render_tweet_video_html') ) {
             $preview_image = '';
         }
 
-        if( isset($retweeted_status['entities']['media'][0]['type']) ){
-            $expanded_url = isset($retweeted_status['entities']['urls'][0]['expanded_url']) ? $retweeted_status['entities']['urls'][0]['expanded_url'] : '';
+        if( isset($feed['retweeted_status']['entities']['urls'][0]['expanded_url']) ){
+            $expanded_url = isset($feed['retweeted_status']['entities']['urls'][0]['expanded_url']) ? $feed['retweeted_status']['entities']['urls'][0]['expanded_url'] : '';
         } else {
             $expanded_url = isset($feed['entities']['urls'][0]['expanded_url']) ? $feed['entities']['urls'][0]['expanded_url'] : '';
         }
@@ -982,6 +694,9 @@ if( !function_exists('wpsr_render_tweet_video_html') ) {
         $retweeted_media_type = isset($feed['retweeted_status']['extended_entities']['media'][0]['type']) ? $feed['retweeted_status']['extended_entities']['media'][0]['type'] : '';
         $quoted_media_type = isset($feed['quoted_status']['extended_entities']['media'][0]['type']) ? $feed['quoted_status']['extended_entities']['media'][0]['type'] : '';
 
+        if( ( isset( $template_meta['advance_settings'] ) && $template_meta['advance_settings']['show_card_for_third_party_url']  === 'true' ) && ( $youtu > 0 || $youtube > 0 || $youtube_embed > 0 || $vimeo > 0 || $soundcloud > 0 ) ){
+            return;
+        }
 
         if( ($youtu > 0 || $youtube > 0 || $youtube_embed > 0) && $show_tweet_video === 'true' ){
 
@@ -1213,3 +928,216 @@ if( !function_exists('wpsr_render_tweet_action_favorite_count') ){
         <?php
     }
 }
+
+/**
+ *
+ * Render YouTube Feed Video Preview Image HTML
+ *
+ * @param $feed
+ * @param $template_meta
+ * @param $index
+ * @since 1.2.5
+ *
+ **/
+if( !function_exists('wpsr_render_youtube_feed_preview_image_html') ) {
+    function wpsr_render_youtube_feed_preview_image_html( $feed = array(), $template_meta = array(), $index, $templateId, $feed_info = array() )
+    {
+
+        $videoId = isset($feed['snippet']['resourceId']['videoId']) ? $feed['snippet']['resourceId']['videoId'] : $feed['id'];
+        //$feed['video_statistics']['items'][0]['id']
+//        var_dump($videoId);
+//        die();
+        ?>
+        <div>
+            <span class="wpsr-yt-video-player" id="<?php echo esc_attr('wpsr-video-play-' . $index); ?>"></span>
+
+            <a data-videoid="<?php echo esc_attr($videoId); ?>" data-index="<?php echo esc_attr($index); ?>" data-playmode="<?php echo isset($template_meta['video_settings']['play_mode']) ? esc_attr($template_meta['video_settings']['play_mode']) : 'inline'; ?>" data-template-id="<?php echo esc_attr($templateId); ?>" class="wpsr-yt-video-preview wpsr-yt-video-playmode" title="<?php echo esc_attr($feed['snippet']['title']); ?>">
+
+                <img src="<?php echo esc_url($feed['snippet']['thumbnails']['high']['url']); ?>"
+                     alt="<?php echo esc_attr($feed['snippet']['title']); ?>">
+
+                <?php if (isset($template_meta['video_settings']['display_play_icon']) && $template_meta['video_settings']['display_play_icon'] === 'true') { ?>
+                    <svg class="wpsr-yt-play-icon" viewBox="0 0 68 48">
+                        <g fill-rule="evenodd">
+                            <path class="wpsr-yt-play-icon-color-1"
+                                  d="M31.386 0h5.873c2.423.06 4.849.08 7.273.153 3.306.094 6.614.219 9.914.46 1.23.092 2.46.2 3.684.35.936.121 1.875.253 2.79.491a8.56 8.56 0 0 1 4.23 2.623 8.597 8.597 0 0 1 1.9 3.66c.52 2.09.755 4.24.95 6.382v19.415c-.193 2.209-.424 4.424-.932 6.586a8.575 8.575 0 0 1-6.352 6.415c-.918.211-1.854.334-2.788.445-2.585.29-5.185.436-7.782.56a367.25 367.25 0 0 1-11.351.307c-.449.014-.9-.017-1.345.036h-4.26c-5.366-.045-10.733-.139-16.094-.417-2.57-.145-5.145-.305-7.696-.666-.912-.138-1.83-.294-2.697-.616a8.596 8.596 0 0 1-4.698-4.222c-.388-.764-.628-1.592-.802-2.428-.423-2.006-.64-4.047-.813-6.087-.242-2.984-.348-5.978-.39-8.971v-1.06c.037-2.699.129-5.397.323-8.09.17-2.245.386-4.493.825-6.704.138-.67.289-1.342.54-1.98.92-2.382 2.935-4.322 5.365-5.117.517-.172 1.052-.275 1.588-.368C9.988.93 11.348.802 12.708.684 14.985.5 17.267.382 19.55.29c2.926-.116 5.854-.187 8.782-.233C29.349.03 30.369.042 31.386 0"></path>
+                            <path class="wpsr-yt-play-icon-color-2" fill="#fff"
+                                  d="M27.381 13.692c5.937 3.412 11.869 6.832 17.802 10.25-5.934 3.416-11.865 6.837-17.802 10.25-.002-6.834-.002-13.667 0-20.5z">
+                            </path>
+                        </g>
+                    </svg>
+                <?php } ?>
+                
+                <?php  if( isset($template_meta['video_settings']['display_duration']) && $template_meta['video_settings']['display_duration'] === 'true') { ?>
+                    <?php if( $feed_info['event_type'] === 'upcoming' ) {
+                        ?>
+                        <span class="wpsr-yt-video-duration"><?php echo  __('LIVE', 'wpsocialreviews'); ?></span>
+                    <?php } ?>
+                    <?php if( $feed_info['event_type'] !== 'live' && $feed_info['event_type'] !== 'upcoming' && isset( $feed['contentDetails']['duration'] )) { ?>
+                    <span class="wpsr-yt-video-duration">
+                        <?php echo Helper::getVideoDuration($feed['contentDetails']['duration']); ?>
+                    </span>
+                    <?php } ?>
+                <?php } ?>
+
+            </a>
+        </div>
+        <?php
+    }
+}
+
+/**
+ *
+ * Render YouTube Feed Title HTML
+ *
+ * @param $feed
+ * @param $template_meta
+ * @since 1.2.5
+ *
+ **/
+if( !function_exists('wpsr_render_youtube_feed_title_html') ) {
+    function wpsr_render_youtube_feed_title_html( $feed = array(), $template_meta = array(), $index, $templateId )
+    {
+
+        if (isset($template_meta['video_settings']['display_title']) && $template_meta['video_settings']['display_title'] === 'false') {
+            return;
+        }
+
+        $trim_title_words = isset($template_meta['video_settings']['trim_title_words']) && $template_meta['video_settings']['trim_title_words'] !== 0 ? $template_meta['video_settings']['trim_title_words'] : null;
+
+        $videoId = isset($feed['snippet']['resourceId']) && isset($feed['snippet']['resourceId']['videoId']) ? $feed['snippet']['resourceId']['videoId'] : $feed['id'];
+//        var_dump($videoId);
+//
+//        die();
+        ?>
+        <h3>
+            <a class="wpsr-yt-video-playmode" data-videoid="<?php echo esc_attr($videoId); ?>" data-index="<?php echo esc_attr($index); ?>" data-playmode="<?php echo isset($template_meta['video_settings']['play_mode']) ? esc_attr($template_meta['video_settings']['play_mode']) : 'inline'; ?>" data-template-id="<?php echo esc_attr($templateId); ?>"  target="_blank">
+                <?php
+                if ($trim_title_words) {
+                    echo wp_trim_words($feed['snippet']['title'], $trim_title_words, '...');
+                } else {
+                    echo esc_html($feed['snippet']['title']);
+                }
+                ?>
+            </a>
+        </h3>
+
+       
+        <?php
+    }
+}
+
+if( !function_exists('wpsr_youtube_popup_feed') ) {
+    function wpsr_youtube_popup_feed(){
+
+        check_ajax_referer( 'wpsr-ajax-nonce', 'security' );
+
+        $feedId = intval($_POST['feedId']);
+        $templateId = intval($_POST['templateId']);
+
+        $youtube_feed_template_meta = get_post_meta($templateId, '_wpsr_youtube_template_config', true);
+
+        $youtube_feed = new YoutubeFeed();
+
+        $apiSettings 	= isset( $youtube_feed_template_meta['feed_settings']['source_settings'] ) ? $youtube_feed_template_meta['feed_settings']['source_settings'] : array();
+
+        $response 		= $youtube_feed->apiConnection($apiSettings,$templateId);
+
+        $configs        = isset( $youtube_feed_template_meta['feed_settings'] ) ? $youtube_feed_template_meta['feed_settings'] : array();
+
+        $formatted_youtube_feed_template_meta = $youtube_feed->formatYoutubeConfig( $configs,$response );
+
+        $feeds 	  	    = isset( $formatted_youtube_feed_template_meta['dynamic']['items'] ) ? $formatted_youtube_feed_template_meta['dynamic']['items'] : array();
+        $header 	    = isset( $formatted_youtube_feed_template_meta['dynamic']['channel_info'] ) ? $formatted_youtube_feed_template_meta['dynamic']['channel_info'] : array();
+
+        $html = '';
+
+        $html .= Render::loadView('feed-templates/youtube/popup', array(
+            'header' => $header,
+            'feed' => $feeds[$feedId],
+            'template_meta' => $formatted_youtube_feed_template_meta['feed_settings'],
+        ));
+
+        echo $html;
+
+        die();
+    }
+}
+
+    /**
+     *
+     * Render YouTube Channel Banner HTML
+     *
+     * @param $header
+     * @param $template_header_meta
+     * @since 1.2.5
+     *
+     **/
+    function wpsr_render_youtube_channel_banner_html( $header = array(), $template_header_meta = array() ) {
+        if( isset( $template_header_meta['display_banner'] ) && $template_header_meta['display_banner'] === 'false' ){
+            return;
+        }
+
+        if( isset($header['items'][0]['brandingSettings']['image']['bannerTabletImageUrl']) ) {
+            ?>
+            <div class="wpsr-yt-header-banner">
+                <img class="wpsr-yt-header-banner-desktop"
+                     src="<?php echo esc_url($header['items'][0]['brandingSettings']['image']['bannerImageUrl']); ?>"
+                     alt="<?php echo esc_attr($header['items'][0]['snippet']['title']); ?>">
+                <img class="wpsr-yt-header-banner-tablet"
+                     src="<?php echo esc_url($header['items'][0]['brandingSettings']['image']['bannerTabletImageUrl']); ?>"
+                     alt="<?php echo esc_attr($header['items'][0]['snippet']['title']); ?>">
+                <img class="wpsr-yt-header-banner-mobile"
+                     src="<?php echo esc_url($header['items'][0]['brandingSettings']['image']['bannerMobileImageUrl']); ?>"
+                     alt="<?php echo esc_attr($header['items'][0]['snippet']['title']); ?>">
+            </div>
+            <?php
+        }
+    }
+
+    /**
+     *
+     * Render YouTube Channel Name HTML
+     *
+     * @param $header
+     * @param $template_header_meta
+     * @since 1.2.5
+     *
+    **/
+    function wpsr_render_channel_name_html( $header = array(), $template_header_meta = array() ) {
+
+        if( ( isset( $template_header_meta['display_name'] ) && $template_header_meta['display_name'] === 'false' ) ){
+            return;
+        }
+
+        ?>
+        <div class="wpsr-yt-header-channel-name">
+             <a target="_blank" href="<?php echo esc_url('https://www.youtube.com/channel/'.$header['items'][0]['id']); ?>" title="<?php echo esc_attr($header['items'][0]['snippet']['title']); ?>"><?php echo esc_html($header['items'][0]['snippet']['title']); ?>
+             </a>
+        </div>
+        <?php
+    }
+
+     /**
+     *
+     * Render YouTube Channel Logo HTML
+     *
+     * @param $header
+     * @param $template_header_meta
+     * @since 1.2.5
+     *
+    **/
+    function wpsr_render_channel_logo_html( $header = array(), $template_header_meta = array() ) {
+
+        if( ( isset( $template_header_meta['display_logo'] ) && $template_header_meta['display_logo'] === 'false' ) ){
+            return;
+        }
+
+        ?>
+        <div class="wpsr-yt-header-logo">
+            <a target="_blank" href="<?php echo esc_url('https://www.youtube.com/channel/'.$header['items'][0]['id']); ?>">
+                <img src="<?php echo esc_url( $header['items'][0]['snippet']['thumbnails']['high']['url'] ); ?>" :alt="<?php echo esc_attr($header['items'][0]['snippet']['title']); ?>">
+            </a>
+        </div>
+        <?php
+    }

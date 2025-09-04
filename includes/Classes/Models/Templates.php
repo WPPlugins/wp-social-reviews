@@ -135,11 +135,15 @@ class Templates
 
         $reviews_template_config = get_post_meta( $templateId, '_wpsr_template_config', true );
         $twitter_template_config = get_post_meta( $templateId, '_wpsr_twitter_template_config', true );
+        $youtube_template_config = get_post_meta( $templateId, '_wpsr_youtube_template_config', true );
 
         if( $reviews_template_config ){
             $templatemeta = get_post_meta($templateId, '_wpsr_template_config',true);
             $template['template_meta'] = $templatemeta;
-		} else {
+		}else if( $youtube_template_config ){
+            $templatemeta = get_post_meta($templateId, '_wpsr_youtube_template_config', true);
+            $template['template_meta'] = $templatemeta;
+        } else {
             $templatemeta = get_post_meta($templateId, '_wpsr_twitter_template_config', true);
             $template['template_meta'] = $templatemeta;
         }
@@ -171,11 +175,15 @@ class Templates
 
         $reviews_template_config = get_post_meta( $template['ID'], '_wpsr_template_config', true );
         $twitter_template_config = get_post_meta( $template['ID'], '_wpsr_twitter_template_config', true );
+        $youtube_template_config = get_post_meta( $template['ID'], '_wpsr_youtube_template_config', true );
         
 
         if( $reviews_template_config ){
 			update_post_meta($post, '_wpsr_template_config', $metaValue);
-		} else {
+        }else if( $youtube_template_config ){
+			update_post_meta($post, '_wpsr_youtube_template_config', $metaValue);
+        } 
+        else {
 			update_post_meta($post, '_wpsr_twitter_template_config', $metaValue);
         }
         

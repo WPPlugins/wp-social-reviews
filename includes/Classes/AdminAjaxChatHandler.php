@@ -62,18 +62,20 @@ class AdminAjaxChatHandler
 		do_action('wpsocialreviews/save_chat_credential_' . $platform);
     }
 
-    //Verification Getters
-    public function getChatCredential(){
+    public function getChatCredential()
+    {
         $platform = sanitize_text_field($_REQUEST['platform']);
 		do_action('wpsocialreviews/get_chat_credential_' . $platform);
     }
 
-    public function updateChatCredential(){
+    public function updateChatCredential()
+    {
         $platform = sanitize_text_field($_REQUEST['platform']);
 		do_action('wpsocialreviews/update_chat_credential_' . $platform);
 	}
 	
-	public function deleteChatCredential(){
+	public function deleteChatCredential()
+    {
         $platform = sanitize_text_field($_REQUEST['platform']);
 		do_action('wpsocialreviews/delete_chat_credential_' . $platform);
 	}
@@ -106,6 +108,5 @@ class AdminAjaxChatHandler
 			wp_send_json(__('Something is wrong when uploading the file', 'wpsocialreviews'), 423);
 		}
 	}
-
 
 }

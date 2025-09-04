@@ -5,30 +5,38 @@ $settings = isset($messenger_settings['chat_settings']) ? $messenger_settings['c
 
 $settings = $settings[$settings['template']];
 
-if( $settings ) {
+if( $settings && $settings['chat_button']['button_url'] !== '' ) {
 
     if( !isset($settings['additional_settings']['page_list'])  ){
        return;
     }
 
-    $page_list = implode(',', $settings['additional_settings']['page_list']);
+    $additional_settings = isset($settings['additional_settings']) ? $settings['additional_settings'] : '';
 
-    if( is_page(explode( ',', $page_list )) || in_array(-1, $settings['additional_settings']['page_list'] )){
+    $page_list = implode(',', $additional_settings['page_list']);
+
+    if( is_page(explode( ',', $page_list )) || in_array(-1, $additional_settings['page_list'] )){
 
         $classes = array();
-        $greeting_classes = array();
         $classes['has_multiplatform_class'] = $check_has_multiplatform ? $check_has_multiplatform : '';
-        $classes['btn-position'] = $settings['additional_settings']['chat_bubble_position'] ? 'wpsr-fm-bubble-position-'.$settings['additional_settings']['chat_bubble_position'] : '';
+        $classes['btn-position'] = $additional_settings['chat_bubble_position'] ? 'wpsr-fm-bubble-position-'.$additional_settings['chat_bubble_position'] : '';
         $classes['platform'] = $settings['platform'] ? 'wpsr-chat-'.$settings['platform'] : '';
         $classes['template'] = $settings['template'] ? 'wpsr-fm-chat-'.$settings['template'] : '';
 
+        $greeting_classes = array();
         $greeting_classes['chat-greeting']   = $settings['platform'] ? 'wpsr-chat-greetings-'.$settings['platform'] : '';
         $greeting_classes['chat-message']    = $settings['platform'] ? 'wpsr-chat-message-'.$settings['platform'] : '';
+
+        $dataParams = '';
+        if( isset($additional_settings['day_time_schedule']) && $additional_settings['day_time_schedule'] === 'true' ){
+            $dataParams = apply_filters('wpsocialreviews/display_user_online_status', $additional_settings);
+        }
     ?>
 
-    <div data-<?php echo $settings['platform'];?>side="front" id="wpsr-<?php echo $settings['platform'];?>-params" class="wpsr-fm-chat-wrapper <?php echo esc_attr(implode(' ', $classes)); ?>">
+    <div data-<?php echo $settings['platform'];?>side="front" id="wpsr-<?php echo $settings['platform'];?>-params" class="wpsr-fm-chat-wrapper <?php echo esc_attr(implode(' ', $classes)); ?>"
+        <?php echo !empty($dataParams) && is_array($dataParams) ? 'data-'.$settings['platform'].'params="'.htmlspecialchars(json_encode($dataParams), ENT_QUOTES, 'UTF-8').'"' : ''; ?>>
 
-    <div class="wpsr-fm-chat-box <?php echo $settings['additional_settings']['display_greeting'] === 'true' ? 'wpsr-fm-chat-box-display' : ''; ?>">
+    <div class="wpsr-fm-chat-box <?php echo $additional_settings['display_greeting'] === 'true' ? 'wpsr-fm-chat-box-display' : ''; ?>">
 
         <div class="wpsr-fm-chat-close"></div>
         <div id="wpsr-<?php echo $settings['platform'];?>-status" class="wpsr-fm-chat-header" style="background-color:<?php echo isset( $settings['styles']['header_color'] ) ? $settings['styles']['header_color'] : ''; ?>">
@@ -46,9 +54,9 @@ if( $settings ) {
                 </p>
                 <?php } ?>
 
-                <?php if( isset($settings['additional_settings']['caption_when_offline']) ) { ?>
+                <?php if( isset($additional_settings['caption_when_offline']) ) { ?>
                 <p class="wpsr-fm-offline-caption" style="color:<?php echo isset( $settings['styles']['header_caption_color'] ) ? $settings['styles']['header_caption_color'] : ''; ?>">
-                    <?php echo esc_html($settings['additional_settings']['caption_when_offline']); ?>
+                    <?php echo esc_html($additional_settings['caption_when_offline']); ?>
                 </p>
                 <?php } ?>
             </div>

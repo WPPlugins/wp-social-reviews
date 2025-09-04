@@ -22,8 +22,8 @@ abstract class BaseFeed{
 
 		//login
 		add_action('wpsocialreviews/verification_login_' . $this->platform, array($this, 'platformVarificationLoginNow'));
-		add_action('wpsocialreviews/get_verification_login_' . $this->platform, array($this, 'getVerificationConfigs'));
-		add_action('wpsocialreviews/disconnect_verification_login_' . $this->platform, array($this, 'disconnectVerificationConfigs'));
+		add_action('wpsocialreviews/get_verification_configs_' . $this->platform, array($this, 'getVerificationConfigs'));
+		add_action('wpsocialreviews/disconnect_verification_configs_' . $this->platform, array($this, 'disconnectVerificationConfigs'));
 
 		//editor
 		add_action('wpsocialreviews/update_feed_editor_settings_' . $this->platform, array($this, 'updateFeedEditorSettings'));
@@ -35,9 +35,45 @@ abstract class BaseFeed{
 		//clear cache on interval
 		add_action('interval_cron_job', array($this,'clear_interval_cache'));
 
+		//for running the cron job      
+        add_action('wpsr_daily_feed_event_'.$this->platform, array($this, 'wpsrDoThisCronEvent'));
+
 		register_deactivation_hook( __FILE__, array($this,'twitter_deactivate') );
 
 		add_action('wpsocialreviews/save_global_settings_'. $this->platform, array($this, 'saveGlobalSettings'));
 		add_action('wpsocialreviews/get_global_settings_'. $this->platform, array($this, 'getGlobalSettings'));
+
+
+        add_action('wpsocialreviews/set_youtube_account_data' . $this->platform, array( $this, 'setYoutubeAccountData'));
+
 	}
+
+	/**
+     * Clear Cache
+     * @return string
+     * @throws /exception
+     * @since 1.1.0
+     */
+    public function clearCache()
+    {
+        wpSocialReviewsDB()->table('options')->where('option_name', 'LIKE', '_transient_wpsr_'.$this->platform.'_tc_%')->delete();
+        wpSocialReviewsDB()->table('options')->where('option_name', 'LIKE', '_transient_timeout_wpsr_'.$this->platform.'_tc_%')->delete();
+        wp_send_json_success([
+            'message'   => __('Cache Cleared!', 'wpsocialreviews'),
+        ],200);
+    }
+
+    public function clear_interval_cache()
+    {
+        wpSocialReviewsDB()->table('options')->where('option_name', 'LIKE', '_transient_wpsr_'.$this->platform.'_tc_%')->delete();
+        wpSocialReviewsDB()->table('options')->where('option_name', 'LIKE', '_transient_timeout_wpsr_'.$this->platform.'_tc_%')->delete();
+    }
+
+    //cron job function
+    public function wpsrDoThisCronEvent()
+    {
+        wpSocialReviewsDB()->table('options')->where('option_name', 'LIKE', '_transient_wpsr_'.$this->platform.'_tc_%')->delete();
+        wpSocialReviewsDB()->table('options')->where('option_name', 'LIKE', '_transient_timeout_wpsr_'.$this->platform.'_tc_%')->delete();
+    }
+
 }

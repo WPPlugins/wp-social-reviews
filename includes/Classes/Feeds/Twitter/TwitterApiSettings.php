@@ -12,7 +12,7 @@
  * @link     http://github.com/j7mbo/twitter-api-php
  */
 
-namespace WPSocialReviews\Classes\Feeds;
+namespace WPSocialReviews\Classes\Feeds\Twitter;
 
 class TwitterApiSettings
 {

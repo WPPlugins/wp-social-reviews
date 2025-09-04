@@ -1,11 +1,10 @@
 <?php
 namespace WPSocialReviews\Classes\Builder;
-use WPSocialReviews\Classes\Helper;
 
 class Chat{
 
-
-	public function chatRegister(){
+	public function chatRegister()
+	{
 		add_action('wp_footer', array($this, 'render'));
 	}
 
@@ -13,14 +12,17 @@ class Chat{
 	 *  Render messenger template
 	 *
 	 * @return string
-	 * @throws \WpFluent\Exception
+	 * @throws /Exception
 	 */
+	public function render()
+	{
 
-	public function render(){
-
-		$messengerSettings = get_option('messenger_settings',false);
-		$whatsappSettings  = get_option('whatsapp_settings',false);
-		$telegramSettings  = get_option('telegram_settings',false);
+		$messengerSettings = get_option('wpsr_messenger_settings',false);
+		if(!$messengerSettings) {
+			$messengerSettings = get_option('messenger_settings',false);
+		}
+		$whatsappSettings  = get_option('wpsr_whatsapp_settings',false);
+		$telegramSettings  = get_option('wpsr_telegram_settings',false);
 
 		$count = 0;
 		$messengerSettings	?	$count++ : $count;
@@ -39,7 +41,6 @@ class Chat{
 
 			echo $html;
 		}
-
 
 		if($messengerSettings){
 			$html = '';
@@ -63,16 +64,40 @@ class Chat{
 			echo $html;
 		}
 
+        $page_id = get_the_ID();
+        $settings = '';
+        $messenger_has_chat = '';
+        $wahtsapp_has_chat = '';
+        $telegram_has_chat = '';
 
+        if( !empty($page_id) && isset($messengerSettings['chat_settings']) ){
+            $settings = $messengerSettings['chat_settings'];
+            $settings = $settings[$settings['template']];
 
-		//$page_list = implode(',', $messengerSettings['chat_settings']->additional_settings->page_list);
+            $page_list = isset($settings['additional_settings']['page_list']) ? $settings['additional_settings']['page_list'] : array();
+            $messenger_has_chat = in_array($page_id, $page_list);
+        }
 
-		?>
+        if ( !empty($page_id) && isset($whatsappSettings['chat_settings']) ){
+            $settings = $whatsappSettings['chat_settings'];
+            $settings = $settings[$settings['template']];
 
+            $page_list = isset($settings['additional_settings']['page_list']) ? $settings['additional_settings']['page_list'] : array();
+            $wahtsapp_has_chat = in_array($page_id, $page_list);
+        }
 
-		<?php
+        if( !empty($page_id) && isset($telegramSettings['chat_settings']) ){
+            $settings = $telegramSettings['chat_settings'];
+            $settings = $settings[$settings['template']];
 
-		$this->addAssets();
+            $page_list = isset($settings['additional_settings']['page_list']) ? $settings['additional_settings']['page_list'] : array();
+            $telegram_has_chat = in_array($page_id, $page_list);
+        }
+
+        if( $messenger_has_chat || $wahtsapp_has_chat || $telegram_has_chat || ( isset($settings['additional_settings']['page_list']) && $settings['additional_settings']['page_list'][0] === '-1') ){
+            $this->addAssets();
+		}
+
 	}
 
 	/**
@@ -87,14 +112,12 @@ class Chat{
 	{
 		// normalize the filename
 		$fileName = str_replace(array('../', './'), '', $fileName);
-
 		$basePath = apply_filters(
 			'wpsocialreviews/chat_template_base_path',
 			WPSOCIALREVIEWS_DIR . 'includes/views/',
 			$fileName,
 			$data
 		);
-
 		$filePath = $basePath . $fileName . '.php';
 		extract($data);
 		ob_start();
@@ -115,7 +138,6 @@ class Chat{
 			array(),
 			WPSOCIALREVIEWS_VERSION
 		);
-
 		wp_enqueue_script('wpsocialreviews_chat', WPSOCIALREVIEWS_URL . 'assets/js/chat.js', array('jquery'), WPSOCIALREVIEWS_VERSION, true);
 	}
 

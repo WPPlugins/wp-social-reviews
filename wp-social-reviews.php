@@ -5,21 +5,20 @@
  * Description: WP Social Ninja - is an all-in-one WordPress Social plugin to automatically integrate your social media reviews, news feeds, and chat functionalities on your website.
  * Author: GutenDev
  * Author URI:  https://gutendev.com
- * Version: 1.2.4
+ * License: GPLv2 or later
+ * Version: 1.2.5
  * Text Domain: wpsocialreviews
  */
-use WPSocialReviews\Classes\Builder\Render;
-use WPSocialReviews\Classes\Models\ReviewsModel;
-use WPSocialReviews\Classes\Feeds\TwitterFeed;
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
 if (!defined('WPSOCIALREVIEWS_VERSION')) {
-    define('WPSOCIALREVIEWS_VERSION', '1.2.4');
+    define('WPSOCIALREVIEWS_VERSION', '1.2.5');
     define('WPSOCIALREVIEWS_DB_VERSION', 120);
     define('WPSOCIALREVIEWS_MAIN_FILE', __FILE__);
+    define( 'WPSOCIALREVIEWS_BASENAME', plugin_basename( __FILE__ ) );
     define('WPSOCIALREVIEWS_URL', plugin_dir_url(__FILE__));
     define('WPSOCIALREVIEWS_DIR', plugin_dir_path(__FILE__));
 
@@ -29,6 +28,8 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
         {
             $this->textDomain();
             $this->loadDependencies();
+
+            $this->commonActions();
 
             $this->registerShortcodes();
             $this->registerPlatforms();
@@ -44,101 +45,28 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
 
             add_action('wp_enqueue_scripts', array($this, 'registerScripts'));
 
-            add_action('wp_ajax_loadmore_ajax_handler', array($this, 'loadMoreAjaxHandler'));
-            add_action('wp_ajax_nopriv_loadmore_ajax_handler', array($this, 'loadMoreAjaxHandler'));
-
-            //twitter load more
-            add_action('wp_ajax_loadmore_twitter_ajax_handler', array($this, 'loadMoreTwitterAjaxHandler'));
-            add_action('wp_ajax_nopriv_loadmore_twitter_ajax_handler', array($this, 'loadMoreTwitterAjaxHandler'));
-
             if (is_admin()) {
                 $this->adminHooks();
             }
 
-
         }
 
+        public function commonActions()
+        {
+            // Front Emd Ajax Handler
+            $frontEndAjaxHandler = new \WPSocialReviews\Classes\FrontEndAjaxHandler();
 
-        public function loadMoreTwitterAjaxHandler(){
+            //reviews load more
+            add_action('wp_ajax_load_more_reviews_ajax_handler', array($frontEndAjaxHandler, 'loadMoreReviewsAjaxHandler'));
+            add_action('wp_ajax_nopriv_load_more_reviews_ajax_handler', array($frontEndAjaxHandler, 'loadMoreReviewsAjaxHandler'));
 
-            $templateId = intval($_POST['templateId']);
-            $page       = intval($_POST['page']);
+            //youtube load more
+            add_action('wp_ajax_load_more_youtube_ajax_handler', array($frontEndAjaxHandler, 'loadMoreYouTubeAjaxHandler'));
+            add_action('wp_ajax_nopriv_load_more_youtube_ajax_handler', array($frontEndAjaxHandler, 'loadMoreYouTubeAjaxHandler'));
 
-            $twitter_feed_template_meta = get_post_meta($templateId, '_wpsr_twitter_template_config', true);
-            $settings = $twitter_feed_template_meta['feed_settings']['additional_settings'];
-
-	        $paginate   =  intval($twitter_feed_template_meta['feed_settings']['pagination_settings']['paginate']);
-            $sinceId = ($page*$paginate)+1;
-            $maxId   = ($sinceId + $paginate)-1;
-
-			$twitter_feed = new TwitterFeed();
-            $response = $twitter_feed->apiConnectionResponse($settings['feed_type'], $settings['feed_count'],$twitter_feed_template_meta);
-
-            $twitter_feed_template_meta = $twitter_feed->formatTwitterConfig($twitter_feed_template_meta['feed_settings'],$response);
-
-            $feeds = isset($response['feed']) ? $response['feed'] : $response;
-
-            $html = '';
-			if( isset( $feeds['error_message']) ){
-				$html .= $feeds['error_message'];
-			} else {
-                $template = isset($twitter_feed_template_meta['feed_settings']['layout_type']) && $twitter_feed_template_meta['feed_settings']['layout_type'] === 'standard' ? 'template1' : 'template2';
-                $html .= Render::loadView('feed-templates/twitter/'.$template.'', array(
-					'feeds' => $feeds,
-					'templateId'	=> $templateId,
-                    'template_meta' => $twitter_feed_template_meta['feed_settings'],
-                    'paginate' => $paginate,
-                    'sinceId'	=> $sinceId,
-					'maxId'	=> $maxId,
-				) );
-
-            }
-
-            echo $html;
-            die();
-
-        }
-
-        public function loadMoreAjaxHandler(){
-
-	        $templateMapping = [
-		        'grid1' => 'templates/template1',
-		        'grid2' => 'templates/template2',
-		        'grid3' => 'templates/template3',
-		        'grid4' => 'templates/template4',
-		        'grid5' => 'templates/template5',
-	        ];
-
-            $templateId = intval($_POST['templateId']);
-            $page  = intval($_POST['page'])+1;
-
-            $template_meta = get_post_meta( $templateId, '_wpsr_template_config', true );
-            $reviews = [];
-
-            $platforms = isset($template_meta['platform'])?$template_meta['platform']:[];
-            $activePlatforms = apply_filters('wpsocialreviews/available_valid_platforms', []);
-            $validTemplatePlatforms = array_intersect($platforms, array_keys($activePlatforms));
-
-            $reviews = ReviewsModel::getReviewsByPlatforms($validTemplatePlatforms, $template_meta, $page);
-
-	        $template = $template_meta['template'];
-
-	        if ( ! isset( $templateMapping[ $template ] ) ) {
-		        return __( 'No Templates found!! Please save and try again', 'wpsocialreviews' );
-	        }
-
-	        $file = $templateMapping[ $template ];
-
-            $html='';
-            $html .= Render::loadView( $file, array(
-                'reviews' => $reviews,
-                'template_meta' => $template_meta
-            ) );
-
-            echo $html;
-
-            die();
-
+            //twitter load more
+            add_action('wp_ajax_load_more_twitter_ajax_handler', array($frontEndAjaxHandler, 'loadMoreTwitterAjaxHandler'));
+            add_action('wp_ajax_nopriv_load_more_twitter_ajax_handler', array($frontEndAjaxHandler, 'loadMoreTwitterAjaxHandler'));
         }
 
         public function textDomain()
@@ -193,7 +121,6 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
                 $adminApp->bootView();
             });
 
-
 			//remove all admin notice
 	        add_action('admin_init', function () {
 		        $disablePages = [
@@ -204,6 +131,11 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
 		        }
             });
 
+            add_filter( 'plugin_action_links_' . WPSOCIALREVIEWS_BASENAME, function ( $links ){
+                $links[] = sprintf( '<a href="%1$s">%2$s</a>', 'admin.php?page=wpsocialninja.php#/', __( 'Settings', 'wpsocialreviews' ) );
+                return $links;
+            });
+
         }
 
 	    /**
@@ -211,13 +143,12 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
 	     *
 	     * @param
 	     */
-        public function registerScripts(){
-
+        public function registerScripts()
+        {
 	        global $post;
-
 	        if( is_a( $post, 'WP_Post' ) && get_post_meta( $post->ID, '_has_wp_social_ninja_shortcode', true) ) {
 
-		        wp_enqueue_style(
+                wp_enqueue_style(
 			        'slick',
 			        WPSOCIALREVIEWS_URL . 'assets/libs/slick/slick.css',
 			        array(),
@@ -244,19 +175,16 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
 			        WPSOCIALREVIEWS_VERSION
 		        );
 
-		        wp_enqueue_script( 'slick', WPSOCIALREVIEWS_URL . 'assets/libs/slick/slick.min.js', array('jquery'), '2.0', true );
-		        wp_enqueue_script('imagesloaded');
-		        wp_enqueue_script('jquery-masonry');
+                wp_enqueue_script( 'slick', WPSOCIALREVIEWS_URL . 'assets/libs/slick/slick.min.js', array('jquery'), '2.0', true );
+		        wp_enqueue_script( 'wp-social-review', WPSOCIALREVIEWS_URL . 'assets/js/wp-social-review.js', array('jquery'), WPSOCIALREVIEWS_VERSION, true );
 
-		        wp_enqueue_script( 'wp-social-review', WPSOCIALREVIEWS_URL . 'assets/js/wp-social-review.js', array('jquery', 'slick'), WPSOCIALREVIEWS_VERSION, true );
+		        $params = array(
+                    'ajax_url' => site_url() . '/wp-admin/admin-ajax.php',
+                    'wpsr_nonce' => wp_create_nonce( 'wpsr-ajax-nonce' ),
+                );
 
-                wp_localize_script( 'wp-social-review', 'wpsr_loadmore_params', array(
-                    'ajaxurl' => site_url() . '/wp-admin/admin-ajax.php', // WordPress AJAX
-                    //'current_page' => get_query_var( 'paged' ) ? get_query_var('paged') : 1,
-                ) );
-
+                wp_localize_script( 'wp-social-review', 'wpsr_ajax_params', $params );
             }
-
         }
 
         public function registerPlatforms()
@@ -265,8 +193,28 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
             (new \WPSocialReviews\Classes\Reviews\GoogleMyBusiness())->registerHooks();
             (new \WPSocialReviews\Classes\Reviews\Airbnb())->registerHooks();
 
+            if( defined('WPSOCIALREVIEWS_PRO') ) {
+                (new \WPSocialReviewsPro\Classes\Reviews\Zomato())->registerHooks();
+                (new \WPSocialReviewsPro\Classes\Reviews\YelpBusiness())->registerHooks();
+                (new \WPSocialReviewsPro\Classes\Reviews\FacebookBusiness())->registerHooks();
+
+                (new \WPSocialReviewsPro\Classes\Reviews\Tripadvisor())->registerHooks();
+                (new \WPSocialReviewsPro\Classes\Reviews\Amazon())->registerHooks();
+                (new \WPSocialReviewsPro\Classes\Reviews\Trustpilot())->registerHooks();
+                (new \WPSocialReviewsPro\Classes\Reviews\Aliexpress())->registerHooks();
+                (new \WPSocialReviewsPro\Classes\Reviews\Booking())->registerHooks();
+
+                (new \WPSocialReviewsPro\Classes\Chats\WhatsappChat())->registerHooks();
+                (new \WPSocialReviewsPro\Classes\Chats\TelegramChat())->registerHooks();
+            }
+
+            if ( defined('WPSOCIALREVIEWS_PRO') && ( defined('FLUENTFORM') && function_exists('wpFluentForm') ) ) {
+                new \WPSocialReviewsPro\Classes\Reviews\Fluentform(wpFluentForm());
+            }
+
             //add feeds
-            (new \WPSocialReviews\Classes\Feeds\TwitterFeed())->registerHooks();
+            (new \WPSocialReviews\Classes\Feeds\Twitter\TwitterFeed())->registerHooks();
+            (new \WPSocialReviews\Classes\Feeds\Youtube\YoutubeFeed())->registerHooks();
 
             //add chats
             (new \WPSocialReviews\Classes\Chats\MessengerChat())->registerHooks();
@@ -274,20 +222,19 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
             $chatHandler = new \WPSocialReviews\Classes\Builder\Chat();
 	        $chatHandler->chatRegister();
         }
-
-
     }
 
-    add_action('plugins_loaded', function () {
+    add_action('plugins_loaded', function ()
+    {
         (new WPSocialReviews())->boot();
     });
 
-    register_activation_hook(WPSOCIALREVIEWS_MAIN_FILE, function ($netWorkWide) {
+    register_activation_hook(WPSOCIALREVIEWS_MAIN_FILE, function ($netWorkWide)
+    {
         require_once(WPSOCIALREVIEWS_DIR . 'includes/Classes/Activator.php');
         $activator = new \WPSocialReviews\Classes\Activator();
         $activator->migrateDatabases($netWorkWide);
     });
-
 
 } else {
     add_action('admin_init', function () {

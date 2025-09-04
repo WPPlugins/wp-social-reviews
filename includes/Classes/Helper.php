@@ -81,22 +81,19 @@ class Helper
     }
 
 	/**
-	 * Get Meta PlaformName from meta values
+	 * Get Meta PlatformName from meta values
 	 *
-	 * @param $meta_key
-	 * @param $post_type
-	 * @param $args
+	 * @param $post_id
 	 * @return array
 	 * @since 1.0.0
 	 */
-	public static function getPlatformNameByPostId( $post_id ){
-
+	public static function getPlatformNameByPostId( $post_id )
+    {
 		$reviews_template_config = get_post_meta( $post_id, '_wpsr_template_config', true );
 		$twitter_template_config = get_post_meta( $post_id, '_wpsr_twitter_template_config', true );
-
+		$youtube_template_config = get_post_meta( $post_id, '_wpsr_youtube_template_config', true );
 
 		if( $reviews_template_config ){
-
 
             $replacements = array(
                 'google_my_business' => 'google',
@@ -113,7 +110,11 @@ class Helper
 
 		if( $twitter_template_config ){
 			return $twitter_template_config['feed_settings']['platform'];
-		}
+        }
+        
+        if( $youtube_template_config ){
+            return isset( $youtube_template_config['feed_settings']['platform'] )?$youtube_template_config['feed_settings']['platform']:[];
+        }
 	}
 
 	/**
@@ -122,24 +123,20 @@ class Helper
 	 * @return array
 	 * @since 1.1.0
 	 */
-	public static function getPagesList(){
+	public static function getPagesList()
+    {
 		$pages = get_pages();
-
 		$page_list = array( array('page_id' => '-1', 'page_title' => __('All Pages', 'wpsocialreviews')) );
-
 		if( !empty($pages) && !is_wp_error($pages) ){
 			foreach ( $pages as $page ) {
 				$page_list[] = array( 'page_id' => $page->ID.'', 'page_title' => $page->post_title ? $page->post_title : __('Untitled', 'wpsocialreviews')) ;
 			}
         }
-
 		return $page_list;
-
     }
 
-
-    public static function getUrls($string) {
-        //adapted from: https://stackoverflow.com/questions/11588542/get-all-urls-in-a-string-with-php
+    public static function getUrls($string)
+    {
         $regex = '/https?\:\/\/[^\" \n]+/i';
         preg_match_all($regex, $string, $matches);
         //note below that we use $matches[0], this is because we have an array of arrays
@@ -150,21 +147,16 @@ class Helper
         }
     }
 
-
-
     public static function replaceTweetUrls($feed)
     {
         // actual tweet as a string
         $text = '';
-
         if (isset($feed['full_text'])) {
 
             $text = isset($feed['retweeted_status']) ? $feed['retweeted_status']['full_text'] : $feed['full_text'];
 
         }
-
         $tweetText = $text;
-
         // create an array to hold urls
         $tweetEntities = array();
         $urls = isset($feed['retweeted_status']['entities']['urls']) ? $feed['retweeted_status']['entities']['urls'] : $feed['entities']['urls'];
@@ -173,7 +165,6 @@ class Helper
 
         // add each url to the array
         foreach( $urls as $url ) {
-
             // hide twitter.com url from string
             $hide_link = strpos($url['display_url'], "twitter.com") !== false ? 'wpsr-hide-link' : '';
 
@@ -187,7 +178,6 @@ class Helper
         // add each user mention to the array
         foreach ( $user_mentions as $mention ) {
             $string = mb_substr( $tweetText, $mention['indices'][0], ($mention['indices'][1] - $mention['indices'][0] ), "UTF-8" );
-
             $tweetEntities[] = array (
                 'type'    => 'mention',
                 'curText' => mb_substr( $tweetText, $mention['indices'][0], ( $mention['indices'][1] - $mention['indices'][0] ) ,  "UTF-8" ),
@@ -220,11 +210,8 @@ class Helper
         } else {
             $default_url = isset($feed['entities']['media'][0]['url']) ? $feed['entities']['media'][0]['url'] : '';
         }
-
         $tweetText = str_replace($default_url, '', $tweetText);
-
         return nl2br($tweetText);
-
     }
 
     public static function get_twitter_high_quality_video($variants = array())
@@ -248,7 +235,8 @@ class Helper
 	 * @return array
 	 * @since 1.1.0
 	 */
-	public static function formatTweet($tweet) {
+	public static function formatTweet($tweet)
+    {
 		$linkified = '@(https?://([-\w\.]+[-\w])+(:\d+)?(/([\w/_\.#-]*(\?\S+)?[^\.\s])?)?)@';
 		$hashified = '/(^|[\n\s])#([^\s"\t\n\r<:]*)/is';
 		$mentionified = '/(^|[\n\s])@([^\s"\t\n\r<:]*)/is';
@@ -266,51 +254,77 @@ class Helper
 			),
 			$tweet
 		);
-
 		return $prettyTweet;
 	}
 
+    public static function formatYoutubeContent($content)
+    {
+        $linkified = '@(https?://([-\w\.]+[-\w])+(:\d+)?(/([\w/_\.#-]*(\?\S+)?[^\.\s])?)?)@';
+        $hashified = '/(^|[\n\s])#([^\s"\t\n\r<:]*)/is';
+
+        $prettyYt = preg_replace(
+            array(
+                $linkified,
+                $hashified
+            ),
+            array(
+                '<a href="$1" class="wpsr-yt-link" target="_blank" rel="nofollow">$1</a>',
+                '$1<a class="wpsr-yt-hashtag" href="https://www.youtube.com/results?search_query=%23$2" target="_blank" rel="nofollow">#$2</a>'
+            ),
+            $content
+        );
+        return $prettyYt;
+    }
+
 	/**
 	 * Format the time(ago) and date of each tweet
-	 *
-	 * @return string
+	 * @param $datetime
+     * @param $allow_time_since
+	 * @return date
+     * @throws /Exception
 	 * @since 1.1.0
 	 */
-	public static function timeAgo($dateStr) {
-		$timestamp = strtotime($dateStr);
-		$day = 60 * 60 * 24;
-		$today = time(); // current unix time
-		$since = $today - $timestamp;
+	public static function timeAgo($datetime, $allow_time_since)
+    {
+        $day = 60 * 60 * 24;
+        $today = time();
+        $timestamp = strtotime($datetime);
+        $since = $today - $timestamp;
 
-		# If it's been less than 1 day since the tweet was posted, figure out how long ago in seconds/minutes/hours
-		if (($since / $day) < 1) {
+        $now = new \DateTime;
+        $ago = new \DateTime($datetime);
+        $diff = $now->diff($ago);
+        $diff->w = floor($diff->d / 7);
+        $diff->d -= $diff->w * 7;
+        if (($since / $day) < 1 || $allow_time_since ) {
+            $since_chunks = array(
+                'y' => 'year',
+                'm' => 'month',
+                'w' => 'week',
+                'd' => 'day',
+                'h' => 'hour',
+                'i' => 'minute',
+                's' => 'second',
+            );
+            foreach ($since_chunks as $key => &$value) {
+                if ($diff->$key) {
+                    $value = $diff->$key . ' ' . $value . ($diff->$key > 1 ? 's' : '');
+                } else {
+                    unset($since_chunks[$key]);
+                }
+            }
 
-			$timeUnits = array(
-				array(60 * 60, __(' hours ago', 'wpsocialreviews') ),
-				array(60, __(' minutes ago', 'wpsocialreviews') ),
-				array(1, __(' second ago', 'wpsocialreviews') )
-			);
+            $since_chunks = array_slice($since_chunks, 0, 1);
 
-			for ($i = 0, $n = count($timeUnits); $i < $n; $i++) {
-				$seconds = $timeUnits[$i][0];
-				$unit = $timeUnits[$i][1];
+            return $since_chunks ? implode(', ', $since_chunks) . ' ago' : 'just now';
 
-				if (($count = floor($since / $seconds)) != 0) {
-					break;
-				}
-			}
-
-			return "$count{$unit}";
-
-			# If it's been a day or more, return the date: day (without leading 0) and 3-letter month
-		} else {
-			return date('j M', strtotime($dateStr));
+        }else {
+			return date('j M', strtotime($datetime));
 		}
 	}
 
-
-	public static function getMultiBusinessInfo( $platforms = array() ){
-
+	public static function getMultiBusinessInfo( $platforms = array() )
+    {
         $multi_business_info = [];
         $avg_rating = 0;
         $total_rating = 0;
@@ -318,12 +332,10 @@ class Helper
 
         if( !empty($platforms) && is_array($platforms) ){
             foreach( $platforms as $index => $platform ){
-
                 $business_info = get_option('social_review_'.$platform.'_business_info',false);
-
-				if($business_info){
-					$avg_rating += isset($business_info['average_rating']) ? $business_info['average_rating'] : 0;
-					$total_rating += isset($business_info['total_rating']) ? $business_info['total_rating'] : 0;
+				if( $business_info && isset($business_info['average_rating']) && $business_info['average_rating'] && $business_info['total_rating'] && isset($business_info['total_rating']) ) {
+					$avg_rating +=  $business_info['average_rating'];
+					$total_rating +=  $business_info['total_rating'];
 					$platform_urls[$business_info['platform_name']] =  isset($business_info['url']) ? $business_info['url'] : '';
 
 					$multi_business_info['average_rating'] = $platform_urls && $avg_rating ? $avg_rating/sizeof($platform_urls) : '';
@@ -334,35 +346,10 @@ class Helper
 
         }
         return $multi_business_info;
-
     }
 
-    public static function getFormsList(){
-        if( !defined('FLUENTFORM')){
-            return;
-        }
-
-        $fluent_cf_list = wpSocialReviewsDB()->table('fluentform_forms')->select('id', 'title')->get();
-
-        $fluent_cf_value = array();
-
-        if( $fluent_cf_list ){
-            $fluent_cf_value[] = array( 'value' => '' , 'label' =>  esc_html__( 'Select a form', 'wpsocialreviews') );
-
-            foreach ( $fluent_cf_list as $value ) {
-                $fluent_cf_value[] = array( 'value' => $value->id.'', 'label' => $value->title ) ;
-            }
-        } else {
-            $fluent_cf_value[] = array( 'value' => '' , 'label' =>  esc_html__( 'No contact forms found', 'wpsocialreviews') );
-        }
-
-        return $fluent_cf_value;
-
-    }
-
-
-    public static function allowed_html_tags() {
-
+    public static function allowed_html_tags()
+    {
         $allowed_tags = array(
             //formatting
             'strong' => array(),
@@ -400,21 +387,32 @@ class Helper
             ),
             'style' => array()
         );
-
         return $allowed_tags;
     }
 
-    public static function getFirstWord( $str = '' ){
+    public static function getFirstWord( $str = '' )
+    {
         $words = explode('_',$str);
         return $words[0];
     }
 
-    public static function shortNumberFormat($number) {
+    public static function shortNumberFormat($number)
+    {
         $units = ['', 'K', 'M', 'B', 'T'];
         for ($i = 0; $number >= 1000; $i++) {
             $number /= 1000;
         }
         return round($number, 1) . $units[$i];
+    }
+
+    public static function getVideoDuration( $ytDuration )
+    {
+        $di = new \DateInterval($ytDuration);
+        $hour = '';
+        if ($di->h > 0) {
+            $hour .= $di->h.':';
+        }
+        return $hour.$di->i.':'.sprintf('%02s',$di->s);
     }
 
 }
