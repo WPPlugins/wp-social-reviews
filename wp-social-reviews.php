@@ -2,10 +2,10 @@
 /**
  * Plugin Name: WP Social Ninja
  * Plugin URI: https://wordpress.org/plugins/wp-social-reviews/
- * Description: Adding recommendations, reviews from all social sites is one click away! You can add live chats using many services. Adding social feeds has never been that easy. Go wild with adding different social site's services within a few clicks!
+ * Description: WP Social Ninja - is an all-in-one WordPress Social plugin to automatically integrate your social media reviews, news feeds, and chat functionalities on your website.
  * Author: GutenDev
  * Author URI:  https://gutendev.com
- * Version: 1.2.3
+ * Version: 1.2.4
  * Text Domain: wpsocialreviews
  */
 use WPSocialReviews\Classes\Builder\Render;
@@ -17,13 +17,11 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('WPSOCIALREVIEWS_VERSION')) {
-    define('WPSOCIALREVIEWS_VERSION', '1.2.3');
+    define('WPSOCIALREVIEWS_VERSION', '1.2.4');
     define('WPSOCIALREVIEWS_DB_VERSION', 120);
-    define('WPSOCIALREVIEWS_PRO', false);
     define('WPSOCIALREVIEWS_MAIN_FILE', __FILE__);
     define('WPSOCIALREVIEWS_URL', plugin_dir_url(__FILE__));
     define('WPSOCIALREVIEWS_DIR', plugin_dir_path(__FILE__));
-
 
     class WPSocialReviews
     {
@@ -74,20 +72,24 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
             $maxId   = ($sinceId + $paginate)-1;
 
 			$twitter_feed = new TwitterFeed();
-            $response = $twitter_feed->apiConnectionResponse($settings['feed_type'], $settings['feed_count']);
+            $response = $twitter_feed->apiConnectionResponse($settings['feed_type'], $settings['feed_count'],$twitter_feed_template_meta);
+
+            $twitter_feed_template_meta = $twitter_feed->formatTwitterConfig($twitter_feed_template_meta['feed_settings'],$response);
+
             $feeds = isset($response['feed']) ? $response['feed'] : $response;
 
             $html = '';
 			if( isset( $feeds['error_message']) ){
 				$html .= $feeds['error_message'];
 			} else {
-
-				$html .= Render::loadView('feed-templates/twitter/template1', array(
+                $template = isset($twitter_feed_template_meta['feed_settings']['layout_type']) && $twitter_feed_template_meta['feed_settings']['layout_type'] === 'standard' ? 'template1' : 'template2';
+                $html .= Render::loadView('feed-templates/twitter/'.$template.'', array(
 					'feeds' => $feeds,
 					'templateId'	=> $templateId,
                     'template_meta' => $twitter_feed_template_meta['feed_settings'],
+                    'paginate' => $paginate,
                     'sinceId'	=> $sinceId,
-					'maxId'	=> $maxId
+					'maxId'	=> $maxId,
 				) );
 
             }
@@ -243,8 +245,7 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
 		        );
 
 		        wp_enqueue_script( 'slick', WPSOCIALREVIEWS_URL . 'assets/libs/slick/slick.min.js', array('jquery'), '2.0', true );
-
-		        //wp_enqueue_script('imagesloaded');
+		        wp_enqueue_script('imagesloaded');
 		        wp_enqueue_script('jquery-masonry');
 
 		        wp_enqueue_script( 'wp-social-review', WPSOCIALREVIEWS_URL . 'assets/js/wp-social-review.js', array('jquery', 'slick'), WPSOCIALREVIEWS_VERSION, true );
@@ -262,15 +263,12 @@ if (!defined('WPSOCIALREVIEWS_VERSION')) {
         {
             //add reviews
             (new \WPSocialReviews\Classes\Reviews\GoogleMyBusiness())->registerHooks();
-            // (new \WPSocialReviews\Classes\Reviews\GoogleBusiness())->registerHooks();
-
             (new \WPSocialReviews\Classes\Reviews\Airbnb())->registerHooks();
 
             //add feeds
             (new \WPSocialReviews\Classes\Feeds\TwitterFeed())->registerHooks();
 
             //add chats
-
             (new \WPSocialReviews\Classes\Chats\MessengerChat())->registerHooks();
 
             $chatHandler = new \WPSocialReviews\Classes\Builder\Chat();

@@ -155,18 +155,20 @@ class Render
 	}
 
 	public function renderTwitterTemplates($templateId){
+
 		$twitter_feed_template_meta = get_post_meta($templateId, '_wpsr_twitter_template_config', true);
+		$settings = $twitter_feed_template_meta['feed_settings']['additional_settings'];
+		$twitter_feed = new TwitterFeed();
+
+		$response = $twitter_feed->apiConnectionResponse($settings['feed_type'], $settings['feed_count'],$twitter_feed_template_meta);
+		$twitter_feed_template_meta = $twitter_feed->formatTwitterConfig($twitter_feed_template_meta['feed_settings'],$response);
 
 		$html = '';
 		// load all feed templates
-		if( isset($twitter_feed_template_meta['feed_settings']) ){
+		if( isset($twitter_feed_template_meta['feed_settings']) ) {
 
-			$settings = $twitter_feed_template_meta['feed_settings']['additional_settings'];
-
-			$twitter_feed = new TwitterFeed();
-
-			$response = $twitter_feed->apiConnectionResponse($settings['feed_type'], $settings['feed_count']);
-			$feeds = isset($response['feed'])?$response['feed']:$response;
+			$response = $twitter_feed->apiConnectionResponse($settings['feed_type'], $settings['feed_count'],$twitter_feed_template_meta);
+			$feeds  = isset($response['feed']) ? $response['feed'] : $response;
 
 			$sinceId 	= 0;
 			$paginate   = intval($twitter_feed_template_meta['feed_settings']['pagination_settings']['paginate']);
@@ -174,8 +176,11 @@ class Render
 			$total	 	= count($feeds);
 
 			$pagination_settings = $twitter_feed_template_meta['feed_settings']['pagination_settings'];
+            $pagination_type = isset($pagination_settings) ? $pagination_settings['pagination_type'] : '';
 
-			if( isset($pagination_settings) && $pagination_settings['pagination_type'] === 'none'){
+			$layout_type = isset($twitter_feed_template_meta['feed_settings']['layout_type']) ? $twitter_feed_template_meta['feed_settings']['layout_type'] : 'standard';
+
+			if( $layout_type === 'carousel' || $pagination_type === 'none'){
 
 				$sinceId 	= 0;
 				$maxId		= count($feeds);
@@ -188,22 +193,57 @@ class Render
 
 			} else {
 
-				$html .= self::loadView('feed-templates/twitter/template1', array(
+
+                if( $layout_type === 'carousel' ) {
+                    $sliderData = array(
+                        'autoplay' => $twitter_feed_template_meta['feed_settings']['carousel_settings']['autoplay'],
+                        'autoplay_speed' => $twitter_feed_template_meta['feed_settings']['carousel_settings']['autoplay_speed'],
+                        'slides_to_show' => $twitter_feed_template_meta['feed_settings']['carousel_settings']['slides_to_show'],
+                        'slides_to_scroll' => $twitter_feed_template_meta['feed_settings']['carousel_settings']['slides_to_scroll'],
+                        'slider_navigation_type' => $twitter_feed_template_meta['feed_settings']['carousel_settings']['navigation'],
+                    );
+                }
+                $row = $layout_type === 'masonry' ? 'wpsr-row' : '';
+
+                $classes = array();
+                $classes[] = $layout_type ? 'wpsr-twitter-'.$layout_type : '';
+                $classes[] = $layout_type !== 'standard' ? 'wpsr-container' : 'wpsr-twitter-tweets-wrapper';
+
+
+                $dataAttrs = array();
+                $dataAttrs[] = isset($twitter_feed_template_meta['feed_settings']['column_number']) && $layout_type === 'masonry' ? 'data-column="'.$twitter_feed_template_meta['feed_settings']['column_number'].'"' : '';
+                $dataAttrs[] = $layout_type === 'carousel'  ? 'data-slider_settings="'.esc_attr(json_encode($sliderData)).'"' : '';
+
+
+                $html .= '<div id="wpsr-twitter-tweet-'.esc_attr($templateId).'" class="'.implode(' ', $classes).'" '.implode(' ', $dataAttrs).'>';
+
+                $template = $layout_type === 'standard' ? 'template1' : 'template2';
+
+                $html .= '<div class="wpsr-twitter-all-tweets '.$row.'">';
+
+				$html .= self::loadView('feed-templates/twitter/'.$template.'', array(
 					'feeds' => $feeds,
 					'templateId'	=> $templateId,
 					'template_meta' => $twitter_feed_template_meta['feed_settings'],
+					'paginate' => $paginate,
+					'total' => $total,
 					'sinceId'	=> $sinceId,
-					'maxId'	=> $maxId
+					'maxId'	=> $maxId,
 				));
 
+                $html .= '</div>';
+
+
+                if( $layout_type !== 'carousel' && $pagination_type === 'load_more' ){
+
+                    $html .= '<div class="wpsr-twitter-loadmore" id="wpsr-twitter-load-more-btn'.esc_attr($templateId).'" data-template-id="'.esc_attr($templateId).'" data-template-type="'.esc_attr($layout_type).'" data-total="'.esc_attr($total).'" data-paginate="'.esc_attr($paginate).'" >'.__('Load More', 'wpsocialreviews').'<div class="wpsr-load-icon-wrapper"><span></span></div></div>';
+
+                }
+
+
+                $html .= '</div>';
+
 			}
-		}
-
-
-		if( isset($pagination_settings) && $pagination_settings['pagination_type'] === 'load_more'){
-
-			$html .= '<div class="wpsr-twitter-loadmore" id="wpsr-twitter-load-more-btn'.esc_attr($templateId).'" data-template-id="'.esc_attr($templateId).'"  data-total="'.esc_attr($total).'" data-paginate="'.esc_attr($paginate).'" ><span>More Tweets</span></div>';
-
 		}
 
 		return $html;

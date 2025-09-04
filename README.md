@@ -1,31 +1,33 @@
-=== WP Social Ninja - The all-in-one WordPress Social Plugin for Social Reviews, Social Feeds, and Live Chat ===
+=== WP Social Ninja - The all-in-one WordPress Social Plugin for Social Reviews, Social Feeds and Live Chat ===
 Contributors: devutpol, gutendev, chntito, codemonksuvro, kawsar007
 Tags: social feed, social reviews, social chat, google reviews, airbnb reviews, facebook reviews, yelp reviews, trustpilot, twitter feed, live chat, messenger chat, whatsapp chat
 Requires at least: 4.7
-Tested up to: 5.4
+Tested up to: 5.5
 Requires PHP: 5.6
-Stable tag: 1.2.3
+Stable tag: 1.2.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Using WP Social Ninja plugin, you can add user's reviews on your WordPress site from Google, Facebook, Airbnb, Yelp, Zomato and so on. We are working everyday to add more social sites with our plugin. You can also use the freedom to add feeds from different social network sites and you can also add live chats on your sites using our plugin.
 
 == Description ==
-[Demo](https://wpmanageninja.com/wp-social-reviews/) | [User Guide](https://gutendev.com/docs/wp-social-reviews/) | [Get Support](https://gutendev.com/submit-ticket/)
+[Demo](https://wpmanageninja.com/wp-social-reviews/) | [User Guide](https://wpsocialninja.com/docs/) | [Get Support](https://gutendev.com/submit-ticket/)
 
-**WP Social Ninja** is the all-in-one WordPress plugin for automatically integrating your social media reviews, news feeds, and chat functionalities on your website.
+**WP Social Ninja** is an all-in-one WordPress Social plugin to automatically integrate your social media reviews, news feeds, and chat functionalities on your website.
 
-The power of real and authentic testimonials on your business website site is limitless. Nothing assures the visitors more than the real and genuine business testimonials and reviews before hitting the purchase button. Your business may have plenty of reviews on different social platforms like Facebook, Google My Business, Yelp or Zomato. Still, you are struggling to import social reviews on your website manually. If it is, **WP Social Ninja** is your solution. It brings all your business's social channels under one umbrella, making them easy to manage, showcase and filter.
+The power of real and authentic testimonials on your business website site is limitless. Your business may have plenty of reviews on different social platforms like Facebook, Google My Business, Yelp, or Zomato. Still, you are struggling to import social reviews or testimonials on your website manually. If it is, WP Social Ninja is your solution. It brings all your business’s social channels under one umbrella, making them easy to manage, showcase, and filter.
 
-Not just that, this plugin also allows you to import your business's social media feeds (Facebook, Instagram, Twitter, etc.) hashtag campaigns, automatically! And what makes it better? The ability to manage live chats on your website using the business's Facebook/WhatsApp/Telegram messenger.
+Not just that, WP Social Ninja also allows you to import your business’s social media feeds (Facebook, Instagram, Twitter) hashtag campaigns, automatically! And what makes it better? The ability to manage live chats on your website using the business’s Facebook/WhatsApp/Telegram messenger.
 
-**WP Social Ninja** is the most efficient plugin to gather all your social reviews and recommendations from multiple social sites to your website and boost your business. As mentioned earlier, **WP Social Ninja** offers 3 significant services in one single plugin:
+**WP Social Ninja** is the most efficient plugin for gathering all your social reviews and recommendations from multiple social sites to your website and boosting your business. As mentioned earlier, WP Social Ninja offers 3 significant services in one single plugin:
+
 * Social Reviews
 * Social Feeds
 * Social Chats
 
-= Social Reviews =
-**WP Social Ninja** allows you to import all the Google reviews from Google My Business to your WordPress site more quickly and efficiently. WP Social Ninja is the perfect solution to import reviews from different social platforms. The review platforms you can import using **WP Social Ninja** in a nutshell:
+== Social Reviews ==
+**WP Social Ninja** allows you to import all the reviews from Google My Business to other famous business platforms like Airbnb, Amazon, Yelp, Zomato, and many more on your WordPress site very efficiently. WP Social Ninja is an ideal social plugin to import reviews from different social platforms. The review platforms you can import using **WP Social Ninja** in a nutshell:
+
 * Google Places
 * Airbnb (Up to 5 reviews in the free version)
 * Amazon (Pro)
@@ -37,8 +39,8 @@ Not just that, this plugin also allows you to import your business's social medi
 * Tripadvisor (Pro)
 * Facebook (Coming Soon)
 
-= Social Feeds =
-Not only reviews! Can import all of your social media updates to your website. You can even use **WP Social Ninja** to showcase your social feeds like showing Facebook Posts, Tweets, Instagram Feeds, Pinterest Pins, etc. Here goes the list of social media channels this plugin supports:
+== Social Feeds ==
+Not only reviews! Can import all of your social media updates to your website. You can even use **WP Social Ninja** to showcase your social feeds like showing Facebook Posts, Tweets, Instagram Feeds, Pinterest Pins, etc. Here goes the list of social media channels this social plugin supports:
 * Twitter
 * Instagram (Coming soon)
 * Pinterest (Coming soon)
@@ -48,14 +50,15 @@ Not only reviews! Can import all of your social media updates to your website. Y
 * Reddit (Coming soon)
 * Tumblr (Coming soon)
 
-= Social Chat =
-**WP Social Ninja** allows your visitors to chat with you using different popular social chat platforms like Messenger, Whatsapp, Telegram, etc. directly from your website pages. The plugin supports Facebook Messenger, which is free for all users. Besides WhatsApp and Telegram comes in the pro version. Some other platforms will be integrated in the future.
+== Social Chat ==
+**WP Social Ninja** allows your visitors to chat with you using different popular social chat platforms like Messenger, Whatsapp, Telegram directly from your website pages. Moreover, this WordPress social plugin supports Facebook Messenger, which is free for all users. Besides WhatsApp and Telegram comes in the pro version. Some other platforms will be integrated in the future.
+
 * Messenger
 * WhatsApp
 * Telegram
 
 
-In this version of **WP Social reviews**, you get **Google My Business** integration for **FREE**. Also, you get to import unlimited Google My Business reviews with Google auto-sync feature. **Messenger** integration with any of your WordPress sites is free to give your users a unique touch of on-site social chat. You can also fetch **Twitter** feeds on your website for FREE just by one click!
+In this version of **WP Social Ninja**, you get **Google My Business** integration for **FREE**. Also, you get to import unlimited Google My Business reviews with Google auto-sync feature. **Messenger** integration with any of your WordPress sites is free to give your users a unique touch of on-site social chat. You can also fetch **Twitter** feeds on your website for FREE just by one click!
 
 
 == WP Social Ninja Features ==
@@ -67,6 +70,7 @@ In this version of **WP Social reviews**, you get **Google My Business** integra
 * Live On-site Messenger chat on any page
 * Chat Color Styling Option
 * Twitter social feeds on the website
+* An advanced settings panel for Twitter
 * Realtime review synchronization
 * Review sync in a predefined time interval
 * Filter the number of reviews to display
@@ -86,37 +90,40 @@ In this version of **WP Social reviews**, you get **Google My Business** integra
 * 24/7 Premium Support
 
 
-= WP Social Ninja is versatile =
-One single plugin to serve you in multiple social aspects, that's **WP Social Ninja**. This super-smart plugin takes care of importing your social reviews, automatically manages your social posts on your WordPress website, and provides a social chatbox on your website to allow your visitors to communicate with you directly. No need to install multiple plugins for social reviews, social feeds, or social chat individually. **WP Social Ninja** does it entirely all alone.
+== WP Social Ninja is versatile ==
+One single WordPress plugin to serve you in multiple social aspects, that's **WP Social Ninja**. This super-smart EordPress social plugin takes care of importing your social reviews, automatically manages your social posts on your WordPress website, and provides a social chatbox on your website to allow your visitors to communicate with you directly. No need to install multiple plugins for social reviews, social feeds, or social chat individually. **WP Social Ninja** does it entirely all alone.
 
-= WP Social Ninja Offers Unlimited Google Reviews =
-Get yourself the feature to import and display unlimited Google Reviews on your website. Most users struggle because of the limitation of the plugin they use. Using **WP Social Ninja**, users can import unlimited Google My Business Reviews, and this feature comes completely free with the plugin. Also, enjoy the Google auto-sync feature for free.
+== WP Social Ninja Offers Unlimited Google Reviews ==
+Get yourself the feature to import and display unlimited Google Reviews on your website. Most users struggle because of the limitation of the plugin they use. Using **WP Social Ninja**, unlike any other WordPress social plugin, users can import unlimited Google My Business Reviews, and this feature comes completely free with the plugin. Also, enjoy the Google auto-sync feature for free.
 
-= Elegant Review Presentation =
-Showcase your reviews smartly and beautifully with the prebuilt templates and customization setting with **WP Social Ninja**. Prebuilt Grid, Slide, Masonry layouts to display all your reviews on your website very smarty and elegantly. You can rearrange reviews, recommendations, ratings using completely customizable pre-built templates.
+= Advanced Feature for Twitter Feed =
+The Twitter feed in WP Social Ninja is packed with numerous exciting features. You can choose the Feed Type by User Timeline, Home Timeline, Hashtag, or Mentions. These will help you fetch the corresponding Twitter handle feed or tweets under those hashtags and mentions automatically to your webpage. In the User Timeline, you can input any Twitter username to fetch the feeds. An advanced settings panel is provided with options to enable/disable displaying Author name, Username, Date, Images, Videos, GIFs, and many more. In the PRO version, get Masonry and Carousel layouts, Heading Settings and Pagination Settings.  
 
-= Show the reviews you want to show (Pro) =
+== Elegant Review Presentation ==
+Showcase your social reviews smartly and beautifully with the prebuilt templates and customization setting with **WP Social Ninja**. Prebuilt Grid, Slide, Masonry layouts to display all your reviews on your website very smarty and elegantly. You can rearrange social reviews, recommendations, ratings using completely customizable prebuilt templates of this WordPress social plugin.
+
+== Show the reviews you want to show (Pro) ==
 With **WP Social Ninja**, you will be able to set the minimum rating you want to exhibit on your website. Set it on 3-star, and reviews below 3-star will not be fetched on the website from your social channel. You can also exclude specific user reviews from being fetched if it bothers your business. With **WP Social Ninja** Pro, you will be in complete control of your PR from your home!
 
-= Super Easy Integration =
+== Super Easy Integration ==
 **WP Social Ninja** provides super easy and smart integration with different social platforms. Adding Twitter, Messenger, and Google Reviews are made super easy for you. Only a few clicks are required for attaching the social platform reviews on your WordPress sites using **WP Social Ninja**.
-Instead of complicated processes, very simple and effortless APK email integration for Google My Business, simple login integration with Messenger and Twitter.
+Instead of complicated processes, very simple and effortless APK email integration for Google My Business, simple login integration with Messenger, Twitter, and other social platforms. 
 
-= Reviews, Recommendations, Ratings =
-**WP Social Ninja** do not limit you only with the reviews. Alongside the reviews, it offers recommendations and ratings also. You can very efficiently display the authentic ratings and recommendations on your website to boost up your business and increase the branding value. Reveal the proficiency of your business to your visitors without any struggle.
+== Reviews, Recommendations, Ratings ==
+**WP Social Ninja** do not limit you only with the social reviews. Alongside the reviews, it offers recommendations and ratings also. You can very efficiently display the authentic ratings and recommendations on your website to boost up your business and increase the branding value. Reveal the proficiency of your business to your visitors without any struggle.
 
-= WP Social Ninja is Super Easy and Super Fast =
-Using **WP Social Ninja**, you are always just a few clicks away from displaying all your reviews on your WordPress website. Just integrate your platform, and all your reports will be ready to publish. Select the template you want to use it, maybe a few customizations if you like. It is super fast with zero interval times in between clicks.
+== WP Social Ninja is Super Easy and Super Fast ==
+Using **WP Social Ninja**, you are always just a few clicks away from displaying all your social reviews on your WordPress website. Just integrate your platform, and all your reports will be ready to publish. Select the template you want to use it, maybe a few customizations if you like. It is super fast with zero interval times in between clicks.
 
-== Awesome Support ==
+== Instant Support ==
 The **WP Social Ninja** team always stays with the users to make the user experience better every day. Get dedicated support from our excellent happiness managers and developers. And Yes! It's completely free. Enjoy the 24/7 premium support for FREE.
 
 If you have any suggestions or queries, feel free to open a ticket [here](https://gutendev.com/submit-ticket/).
 
-= Request Feature =
+== Request Feature ==
 You can also request any features you want to come with the installation of the WP Social Ninja. You may also suggest if you wish to have any social site to be integrated or you can submit the bug reports too.
 
-= Liked WP Social Ninja? =
+== Liked WP Social Ninja? ==
 - Learn from our tutorials on [YouTube Channel.](https://www.youtube.com/channel/UCqWjKW7OXzmQz9V3px1zgaQ?view_as=subscriber)
 - Review our plugin at [WordPress.org](https://wordpress.org/support/plugin/wp-social-reviews/reviews/)
 
@@ -168,8 +175,25 @@ Install From WordPress Admin Panel:
 
 == Changelog ==
 
+1.2.4
+New – Added: Twitter Element Display/Hide Settings Option
+New – Added: Twitter Retweeted Status on tweet
+New – Added: Twitter video tweet
+New – Added: Twitter gif tweet
+New – Added: Twitter youtube/vimeo/soundcloud tweet
+New – Improve: Twitter display website original urls on tweet
+New – Improve: Twitter Load More Button Design
+New – Improve: Twitter date format
+New – Improve: Twitter API Fetch UX
+New – Fixed: Twitter tweet link issues
+New – Fixed: Twitter quoted tweet issue
+New – Fixed: Twitter retweeted tweet issue
+New – Fixed: Twitter status id issue
+New – Fixed: Twitter action count number format
+New – Fixed: Twitter retweeted, quoted tweet action count issue
+
 1.2.3
-New - Fixed: Messenger offline message css issue
+New – Fixed: Messenger offline message css issue
 
 1.2.2
 New - Fixed: Google access code field message

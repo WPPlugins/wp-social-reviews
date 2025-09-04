@@ -247,6 +247,32 @@ class TwitterApiSettings
             'sslverify' => false
         );
         $result = wp_remote_get( $url, $args );
+
+        $error_check = false;
+        if ( isset( $result->errors ) ) {
+
+            $error_check = isset($result->errors[0]->message)?$result->errors[0]->message:__( 'Oops, Somethings wrong. ', 'wpsocialreviews' );
+            
+            if(isset($result->errors[0]->code)){
+                if ('32' !== $result->errors[0]->code && '34' !== $result->errors[0]->code ) {
+                    $error_check = __('Rate Limited Exceeded. Please go to the Feed Them Social Plugin then the Twitter Options page for Feed Them Social and follow the instructions under the header Twitter API Token.', 'wpsocialreviews' );
+                }
+                else if ( '32' === $result->errors[0]->code ) {
+                    $error_check = __( 'Please check that you have entered your Twitter API token information correctly', 'wpsocialreviews' );
+                }
+                else if ( '34' === $result->errors[0]->code ) {
+                    $error_check = __( 'Please check the Twitter Username you have entered is correct', 'wpsocialreviews' );
+                }
+            }
+
+            if(isset($result->errors['http_request_failed'][0])){
+                $error_check = $result->errors['http_request_failed'][0];
+            }
+
+            return array( 'error' => $error_check );
+
+        }
+
         return json_decode($result['body'],true);
 
     }

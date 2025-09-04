@@ -138,6 +138,109 @@ class Helper
     }
 
 
+    public static function getUrls($string) {
+        //adapted from: https://stackoverflow.com/questions/11588542/get-all-urls-in-a-string-with-php
+        $regex = '/https?\:\/\/[^\" \n]+/i';
+        preg_match_all($regex, $string, $matches);
+        //note below that we use $matches[0], this is because we have an array of arrays
+        foreach ($matches[0] as $url) {
+            $s1 = substr($url, 0, strlen($url)-2);
+            $s2 = '<a href="' . $s1 . '">' . $s1 . '</a>';
+            echo "$s2<br />\n";
+        }
+    }
+
+
+
+    public static function replaceTweetUrls($feed)
+    {
+        // actual tweet as a string
+        $text = '';
+
+        if (isset($feed['full_text'])) {
+
+            $text = isset($feed['retweeted_status']) ? $feed['retweeted_status']['full_text'] : $feed['full_text'];
+
+        }
+
+        $tweetText = $text;
+
+        // create an array to hold urls
+        $tweetEntities = array();
+        $urls = isset($feed['retweeted_status']['entities']['urls']) ? $feed['retweeted_status']['entities']['urls'] : $feed['entities']['urls'];
+        $user_mentions = isset($feed['retweeted_status']['entities']['user_mentions']) ? $feed['retweeted_status']['entities']['user_mentions'] : $feed['entities']['user_mentions'];
+        $hashtags = isset($feed['retweeted_status']['entities']['hashtags']) ? $feed['retweeted_status']['entities']['hashtags'] : $feed['entities']['hashtags'];
+
+        // add each url to the array
+        foreach( $urls as $url ) {
+
+            // hide twitter.com url from string
+            $hide_link = strpos($url['display_url'], "twitter.com") !== false ? 'wpsr-hide-link' : '';
+
+            $tweetEntities[] = array (
+                'type'    => 'url',
+                'curText' => mb_substr( $tweetText, $url['indices'][0], ($url['indices'][1] - $url['indices'][0] ) , "UTF-8"),
+                'newText' => '<a class="wpsr-link-tweet '.esc_attr($hide_link).'" href="'.$url['expanded_url'].'" target="_blank">'.$url['display_url'].'</a>'
+            );
+        }  // end foreach
+
+        // add each user mention to the array
+        foreach ( $user_mentions as $mention ) {
+            $string = mb_substr( $tweetText, $mention['indices'][0], ($mention['indices'][1] - $mention['indices'][0] ), "UTF-8" );
+
+            $tweetEntities[] = array (
+                'type'    => 'mention',
+                'curText' => mb_substr( $tweetText, $mention['indices'][0], ( $mention['indices'][1] - $mention['indices'][0] ) ,  "UTF-8" ),
+                'newText' => "<a class='wpsr-link-mention' href='http://twitter.com/".$mention['screen_name']."' target='_blank'>$string</a>"
+            );
+        }  // end foreach
+
+        // add each hashtag to the array
+        foreach ( $hashtags as $tag ) {
+            $string = mb_substr( $tweetText, $tag['indices'][0], ( $tag['indices'][1] - $tag['indices'][0] ) , "UTF-8");
+
+            $tweetEntities[] = array (
+                'type'    => 'hashtag',
+                'curText' => mb_substr( $tweetText, $tag['indices'][0], ( $tag['indices'][1] - $tag['indices'][0] ) ,  "UTF-8"),
+                'newText' => "<a class='wpsr-link-hashtag' href='http://twitter.com/search?q=%23".$tag['text']."&src=hash' target='_blank'>".$string."</a>"
+            );
+        }  // end foreach
+
+
+        // replace the old text with the new text for each entity
+        foreach ( $tweetEntities as $entity ) {
+            $tweetText = str_replace( $entity['curText'], $entity['newText'], $tweetText );
+        } // end foreach
+
+        // remove t.com urls from string
+        if( isset($feed['retweeted_status']['entities']['media'][0]['url']) ){
+            $default_url = $feed['retweeted_status']['entities']['media'][0]['url'];
+        } elseif (isset($feed['quoted_status']['entities']['media'][0]['url'])){
+            $default_url = $feed['quoted_status']['entities']['media'][0]['url'];
+        } else {
+            $default_url = isset($feed['entities']['media'][0]['url']) ? $feed['entities']['media'][0]['url'] : '';
+        }
+
+        $tweetText = str_replace($default_url, '', $tweetText);
+
+        return nl2br($tweetText);
+
+    }
+
+    public static function get_twitter_high_quality_video($variants = array())
+    {
+        $max = null;
+        $max_value_url = null;
+        foreach($variants as $key => $value)
+        {
+            if( ( isset($value['bitrate']) && $value['content_type'] === 'video/mp4' ) && ($value['bitrate'] > $max || !$max ) )
+            {
+                $max = $value['bitrate'];
+                $max_value_url = $value['url'];
+            }
+        }
+        return $max_value_url;
+    }
 
 	/**
 	 * Format the tweet text (links, hashtags, mentions)
@@ -157,9 +260,9 @@ class Helper
 				$mentionified
 			),
 			array(
-				'<a href="$1" class="wpsr-link-tweet" target="_blank">$1</a>',
-				'$1<a class="wpsr-link-hashtag" href="https://twitter.com/hashtag/$2" target="_blank">#$2</a>',
-				'$1<a class="wpsr-link-mention" href="http://twitter.com/$2" target="_blank">@$2</a>'
+				'<a href="$1" class="wpsr-link-tweet" target="_blank" rel="nofollow">$1</a>',
+				'$1<a class="wpsr-link-hashtag" href="https://twitter.com/hashtag/$2" target="_blank" rel="nofollow">#$2</a>',
+				'$1<a class="wpsr-link-mention" href="http://twitter.com/$2" target="_blank" rel="nofollow">@$2</a>'
 			),
 			$tweet
 		);
@@ -183,9 +286,9 @@ class Helper
 		if (($since / $day) < 1) {
 
 			$timeUnits = array(
-				array(60 * 60, 'h'),
-				array(60, 'm'),
-				array(1, 's')
+				array(60 * 60, __(' hours ago', 'wpsocialreviews') ),
+				array(60, __(' minutes ago', 'wpsocialreviews') ),
+				array(1, __(' second ago', 'wpsocialreviews') )
 			);
 
 			for ($i = 0, $n = count($timeUnits); $i < $n; $i++) {
@@ -304,6 +407,14 @@ class Helper
     public static function getFirstWord( $str = '' ){
         $words = explode('_',$str);
         return $words[0];
+    }
+
+    public static function shortNumberFormat($number) {
+        $units = ['', 'K', 'M', 'B', 'T'];
+        for ($i = 0; $number >= 1000; $i++) {
+            $number /= 1000;
+        }
+        return round($number, 1) . $units[$i];
     }
 
 }
