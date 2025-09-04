@@ -2,13 +2,13 @@
 Contributors: devutpol, codemonksuvro, chntito, kawsar007, wpmanageninja
 Tags: social feed, social reviews, social chat, google reviews, airbnb reviews, facebook reviews, yelp reviews, trustpilot, twitter feed, instagram feed, youtube feed, messenger chat
 Requires at least: 4.7
-Tested up to: 5.7
+Tested up to: 5.7.2
 Requires PHP: 5.6
-Stable tag: 1.3.3
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Using WP Social Ninja plugin, you can add user's reviews on your WordPress site from Google, Facebook, Airbnb, Yelp, Zomato and so on. We are working everyday to add more social sites with our plugin. You can also use the freedom to add feeds from different social network sites and you can also add live chats on your sites using our plugin.
+Using WP Social Ninja plugin, you can add user's reviews on your WordPress site from Google, Facebook, Airbnb, Yelp and so on. We are working everyday to add more social sites with our plugin. You can also use the freedom to add feeds from different social network sites and you can also add live chats on your sites using our plugin.
 
 == Description ==
 [Demo](https://wpsocialninja.com/) | [User Guide](https://wpsocialninja.com/docs/) | [Get Support](https://wpmanageninja.com/support-tickets/)
@@ -21,7 +21,7 @@ Using WP Social Ninja plugin, you can add user's reviews on your WordPress site 
 * Social Feeds
 * Social Chats
 
-The power of real and authentic testimonials on your business website is limitless. Your business may have plenty of reviews on different social platforms like **Facebook, Google My Business, Yelp, or Zomato.** In which case, you are struggling to manually import social reviews or testimonials on your website. Well, **WP Social Ninja** is your solution. It brings all your business’s social channels under one umbrella, making them easy to manage, showcase, and filter.
+The power of real and authentic testimonials on your business website is limitless. Your business may have plenty of reviews on different social platforms like **Facebook, Google My Business, Yelp.** In which case, you are struggling to manually import social reviews or testimonials on your website. Well, **WP Social Ninja** is your solution. It brings all your business’s social channels under one umbrella, making them easy to manage, showcase, and filter.
 
 Not just that, WP Social Ninja also allows you to import your business’s social media feeds (Facebook, Instagram, Twitter) automatically and tailor custom feeds based on hashtag campaigns, post types, etc.
 
@@ -29,14 +29,13 @@ And what makes it even better? The ability to manage live chats on your website 
 
 
 == Social Reviews ==
-**WP Social Ninja** allows you to import all the reviews from Google My Business to other famous business platforms like Airbnb, Amazon, Yelp, Zomato, and many more on your WordPress site very efficiently. WP Social Ninja is an ideal social plugin to import reviews from different social platforms. The review platforms you can import using **WP Social Ninja** in a nutshell:
+**WP Social Ninja** allows you to import all the reviews from Google My Business to other famous business platforms like Airbnb, Amazon, Yelp, and many more on your WordPress site very efficiently. WP Social Ninja is an ideal social plugin to import reviews from different social platforms. The review platforms you can import using **WP Social Ninja** in a nutshell:
 
 * Google Places
 * Airbnb (Up to 5 reviews in the free version)
 * Amazon (Pro)
 * Yelp (Pro)
-* Zomato (Pro)
-* Aliexpress (Pro)
+* AliExpress (Pro)
 * Trustpilot (Pro)
 * Booking.com (Pro)
 * Tripadvisor (Pro)
@@ -115,7 +114,7 @@ Showcase all your Instagram posts using the Feed, Hashtags(pro), and Particular 
 * Filter (Display/Hide) Posts Containing particular Word or Hashtag (Pro)
 
 
-==Display Ecommerce Reviews on WordPress (Amazon, Aliexpress)==
+==Display Ecommerce Reviews on WordPress (Amazon, AliExpress)==
 **WP Social Ninja** provides exclusive features to showcase your business's social reviews & testimonials to your eCommerce website without any hassle.
 
 * Grid, Masonry (pro), Carousel (pro) layouts
@@ -123,7 +122,7 @@ Showcase all your Instagram posts using the Feed, Hashtags(pro), and Particular 
 * Pagination Settings
 * Sync posts real-time/predefined time interval
 
-==Display Travel & Business Review on WordPress (Airbnb, Booking.com, Tripadvisor, Trustpilot, Yelp, Zomato)==
+==Display Travel & Business Review on WordPress (Airbnb, Booking.com, Tripadvisor, Trustpilot, Yelp)==
 Authentic reviews perform a significant role in building the reputation of your business. **WP Social Ninja** fetches all your business reviews from the social platforms and displays them in an organized way on your WordPress website.
 
 * Fetch reviews from multiple platforms and showcase in a single template
@@ -175,7 +174,7 @@ You can also request any features you want to come with the installation of the 
 - Review our plugin at [WordPress.org](https://wordpress.org/support/plugin/wp-social-reviews/reviews/)
 
 == WP Social Ninja Business Version ==
-* Add Facebook, Amazon, Yelp, Zomato, Aliexpress, Trustpilot, Booking.com & Tripadvisor reviews
+* Add Facebook, Amazon, Yelp, AliExpress, Trustpilot, Booking.com & Tripadvisor reviews
 * Display Instagram, Facebook Social Feeds (Coming soon)
 * WhatsApp, Telegram, Social Chat Integration
 * Advanced customization features for Youtube feed
@@ -222,11 +221,14 @@ Install From WordPress Admin Panel:
 6. Embed your Messenger Chat using WP Social Ninja
 
 == Changelog ==
-
-1.3.3 ( Date: April 8, 2021 )
-- Fix: Google My Business Corn Event issue
-- Fix: Instagram Corn Event issue
-- Fix: Instagram auto sync and cache time max 1week due to url time expired issue
+2.0.0 ( Date: March 16, 2021 )
+- Adds Rest API
+- Optimizes code for faster rendering
+- Improves UI/UX
+- Improves backend query
+- Improve global settings panel UX
+- Fix Inline YouTube Player issue
+- Fixed various bugs and improves overall performance
 
 1.3.2 ( Date: March 22, 2021 )
 - Added: YouTube OAuth 2.0

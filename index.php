@@ -1,1 +1,3 @@
-<?php // silence is golden
+<?php
+
+// Silence Is Golden.

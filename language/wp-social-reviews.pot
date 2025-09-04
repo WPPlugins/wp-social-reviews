@@ -1,0 +1,605 @@
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: WP Social Reviews\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2021-06-11 13:25+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: \n"
+"Language: \n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Loco https://localise.biz/\n"
+"X-Loco-Version: 2.5.2; wp-5.7.2\n"
+"X-Domain: wp-social-reviews"
+
+#: app/views/public/chat-templates/template1.php:115
+msgid " in Messenger"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:336
+msgid " to fetch videos!! "
+msgstr ""
+
+#: app/Hooks/filters.php:57
+msgid "1 Month"
+msgstr ""
+
+#: app/Hooks/filters.php:64
+msgid "1 Year"
+msgstr ""
+
+#: app/views/public/chat-templates/template1.php:61
+#: app/views/public/chat-templates/template1.php:91
+msgid "10:00AM"
+msgstr ""
+
+#: app/Hooks/filters.php:22
+msgid "5 min"
+msgstr ""
+
+#: app/Services/Platforms/Reviews/GoogleMyBusiness.php:314
+msgid "Access code should not be empty!"
+msgstr ""
+
+#: app/Services/Platforms/Reviews/GoogleMyBusiness.php:367
+msgid "Account not found!"
+msgstr ""
+
+#: app/Services/Platforms/Reviews/Airbnb.php:51
+msgid "Airbnb"
+msgstr ""
+
+#: app/Services/Platforms/Reviews/Airbnb.php:37
+msgid "Airbnb Reviews Successfully Saved"
+msgstr ""
+
+#: app/Hooks/Handlers/AdminMenuHandler.php:123
+msgid "All Collections"
+msgstr ""
+
+#: app/Services/Platforms/Chats/Helper.php:20
+msgid "All Pages"
+msgstr ""
+
+#: app/Hooks/Handlers/AdminMenuHandler.php:39
+msgid "All Platforms"
+msgstr ""
+
+#: app/Hooks/Handlers/AdminMenuHandler.php:44
+msgid "All Reviews"
+msgstr ""
+
+#: app/Hooks/Handlers/AdminMenuHandler.php:49
+msgid "All Templates"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:176
+#, php-format
+msgid "API error %s:"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Twitter/TwitterFeed.php:385
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:829
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:584
+msgid "Cache cleared successfully!"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Twitter/TwitterFeed.php:41
+msgid "Can't authenticate you,please provide valid information"
+msgstr ""
+
+#: app/Services/Platforms/Reviews/Airbnb.php:157
+msgid "Can't fetch reviews due to slow network, please try again"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:547
+msgid "Can't find any videos to the channel!!"
+msgstr ""
+
+#: app/Http/Controllers/SettingsController.php:36
+msgid "Card Data Deleted Successfully!"
+msgstr ""
+
+#: app/views/public/chat-templates/template1.php:113
+msgid "Chat with "
+msgstr ""
+
+#: app/Http/Controllers/Platforms/Reviews/ConfigsController.php:68
+msgid "Clear Configurations"
+msgstr ""
+
+#: app/Http/Controllers/TemplatesController.php:41
+#: app/Services/Platforms/Reviews/Helper.php:93
+msgid "Custom"
+msgstr ""
+
+#: app/Services/SidebarWidgets.php:23
+msgid "Display your feed in a widget"
+msgstr ""
+
+#: app/Services/Platforms/Reviews/Airbnb.php:90
+msgid "Error 1: No key found."
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:174
+msgid "Error connecting to instagram"
+msgstr ""
+
+#: app/Services/Platforms/Reviews/Airbnb.php:74
+msgid "Error finding key. Please contact with our plugin support team."
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:288
+msgid ""
+"Error in api connection,Please configure your youtube settings again.!! "
+msgstr ""
+
+#: app/Services/Platforms/Reviews/Airbnb.php:121
+msgid "Error: Something went wrong. Please try again"
+msgstr ""
+
+#: app/Hooks/filters.php:43
+msgid "Every 1 Week"
+msgstr ""
+
+#: app/Hooks/filters.php:29
+msgid "Every 2 Day"
+msgstr ""
+
+#: app/Hooks/filters.php:50
+msgid "Every 2 Week"
+msgstr ""
+
+#: app/Hooks/filters.php:36
+msgid "Every 3 Day"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:215
+msgid "Feedback"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:117
+msgid "Field should not be empty!"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Config.php:74
+msgid "Follow"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Config.php:279
+msgid "Follow on Instagram"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:131
+#: app/Services/Platforms/Chats/MessengerChat.php:182
+#: app/Services/Platforms/Chats/MessengerChat.php:233
+#: app/Services/Platforms/Chats/MessengerChat.php:283
+msgid "Friday"
+msgstr ""
+
+#: app/Services/Platforms/Reviews/GoogleMyBusiness.php:138
+msgid "Google"
+msgstr ""
+
+#: app/Services/Platforms/Reviews/GoogleMyBusiness.php:124
+msgid "Google Business Reviews Successfully Saved"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:98
+msgid "GutenDev"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:155
+msgid "Hey there 👋 ,  How can i help you?"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:206
+msgid ""
+"Hi there 👋 . Quick question - How do you like our WP Social Ninja plugin so "
+"far?"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:103
+msgid ""
+"Hi! How can we help you?\n"
+"                        "
+msgstr ""
+
+#. Author URI of the plugin
+msgid "https://wpmanageninja.com"
+msgstr ""
+
+#. URI of the plugin
+msgid "https://wpsocialninja.com/"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:136
+#: app/Services/Platforms/Chats/MessengerChat.php:187
+#: app/Services/Platforms/Chats/MessengerChat.php:238
+#: app/Services/Platforms/Chats/MessengerChat.php:288
+msgid "I will be back soon"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:313
+msgid "Instagram Settings Updated successfully"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:196
+msgid "Instagram Successfully Connected!"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:150
+msgid "Kavin Miller"
+msgstr ""
+
+#: app/views/public/feeds-templates/youtube/elements/preview_image.php:28
+msgid "LIVE"
+msgstr ""
+
+#: app/views/public/feeds-templates/twitter/footer.php:17
+#: app/views/public/feeds-templates/youtube/footer.php:13
+#: app/views/public/feeds-templates/instagram/footer.php:15
+msgid "Load More"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:256
+#, php-format
+msgid ""
+"Looking for the WP Social Ninja offer? 🤑 I'm happy to tell you about our "
+"promotional sale, up to 20% discount. Let me know if you've any questions."
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:43
+msgid "Messenger Successfully Connected!"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:127
+#: app/Services/Platforms/Chats/MessengerChat.php:178
+#: app/Services/Platforms/Chats/MessengerChat.php:229
+#: app/Services/Platforms/Chats/MessengerChat.php:279
+msgid "Monday"
+msgstr ""
+
+#: app/views/public/reviews-templates/footer.php:7
+msgid "More Reviews"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:164
+msgid "Need Help?"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:304
+msgid "No credential found. Please configure your YouTube settings correctly."
+msgstr ""
+
+#: app/Services/Platforms/Reviews/Airbnb.php:279
+msgid "No reviews Found!"
+msgstr ""
+
+#: app/Http/Controllers/TemplatesController.php:123
+msgid "No template found when duplicating the template"
+msgstr ""
+
+#: app/Http/Controllers/ShortcodeController.php:54
+msgid "No template is available for this shortcode!!"
+msgstr ""
+
+#: app/Http/Controllers/ShortcodeController.php:307
+msgid "No Templates found!! Please save and try again"
+msgstr ""
+
+#: app/Http/Controllers/ShortcodeController.php:95
+msgid "No templates found!! Please save template and try again"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Twitter/TwitterApi.php:253
+msgid "Oops, Somethings wrong. "
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Twitter/TwitterApi.php:258
+msgid ""
+"Please check that you have entered your Twitter API token information "
+"correctly"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Twitter/TwitterApi.php:260
+msgid "Please check the Twitter Username you have entered is correct"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:157
+msgid "Please configure your business account correctly!"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:374
+msgid "Please enter a hashtag to fetch your instagram hashtags feed!!"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:530
+msgid "Please enter a valid channel id!! "
+msgstr ""
+
+#: app/Services/Platforms/Reviews/Airbnb.php:284
+msgid "Please enter a valid url!"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:485
+msgid "Please enter a video id!! "
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:526
+msgid "Please enter channel id to fetch videos!! "
+msgstr ""
+
+#: app/Http/Controllers/ShortcodeController.php:56
+msgid "Please set a template platform name on your shortcode"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Twitter/TwitterFeed.php:323
+msgid "Please set your twitter configuration correctly!!"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:342
+msgid "Please upgrade to pro version to use this features!! "
+msgstr ""
+
+#: app/Hooks/Handlers/UploadHandler.php:25
+msgid "Please upload only jpg/png format files"
+msgstr ""
+
+#: app/Http/Controllers/ShortcodeController.php:35
+msgid "Please, set a template platform name or template id on your shortcode"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:421
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:606
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:714
+msgid "Problem in api key or access token setting!!"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:202
+msgid "QA Manager"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:201
+msgid "R. Thomas"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Twitter/TwitterApi.php:256
+msgid "Rate Limit Exceeded. Please try again an hour later"
+msgstr ""
+
+#: app/views/public/reviews-templates/elements/reviewer-rating.php:17
+msgid "Rated"
+msgstr ""
+
+#: app/Http/Controllers/Platforms/Reviews/ReviewsController.php:43
+#: app/Http/Controllers/Platforms/Reviews/ReviewsController.php:58
+msgid "Review has been successfully created"
+msgstr ""
+
+#: app/Http/Controllers/Platforms/Reviews/ReviewsController.php:98
+msgid "Review has been successfully deleted"
+msgstr ""
+
+#: app/Http/Controllers/Platforms/Reviews/ReviewsController.php:87
+msgid "Review has been successfully updated"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:252
+msgid "Sales Manager"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:125
+#: app/Services/Platforms/Chats/MessengerChat.php:176
+#: app/Services/Platforms/Chats/MessengerChat.php:227
+#: app/Services/Platforms/Chats/MessengerChat.php:277
+msgid "Saturday"
+msgstr ""
+
+#: app/Hooks/Handlers/AdminMenuHandler.php:54
+msgid "Settings"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/BaseFeed.php:74
+#: app/Services/Platforms/Reviews/BaseReview.php:132
+msgid "Settings Saved Successfully"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:209
+msgid "Share Feedback"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:251
+msgid "Shirley C. Lynn"
+msgstr ""
+
+#: app/Hooks/Handlers/UploadHandler.php:37
+msgid "Something is wrong when uploading the file"
+msgstr ""
+
+#: app/Http/Controllers/ShortcodeController.php:123
+msgid "Sorry! We could not get any reviews"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:59
+msgid "Sorry, Something went wrong!"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:107
+#: app/Services/Platforms/Chats/MessengerChat.php:158
+#: app/Services/Platforms/Chats/MessengerChat.php:259
+msgid "Start Chat"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Config.php:165
+msgid "SUBSCRIBE"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Twitter/TwitterFeed.php:162
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:221
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:295
+msgid "Success"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/BaseFeed.php:47
+msgid "success"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:349
+msgid "Successfully Disconnected!"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:328
+msgid "Successfully Updated"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:126
+#: app/Services/Platforms/Chats/MessengerChat.php:177
+#: app/Services/Platforms/Chats/MessengerChat.php:228
+#: app/Services/Platforms/Chats/MessengerChat.php:278
+msgid "Sunday"
+msgstr ""
+
+#: app/Hooks/Handlers/AdminMenuHandler.php:59
+msgid "Support"
+msgstr ""
+
+#: app/Http/Controllers/TemplatesController.php:168
+msgid "Template has been successfully deleted"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Twitter/TwitterFeed.php:183
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:267
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:328
+msgid "Template Saved Successfully!!"
+msgstr ""
+
+#: app/Http/Controllers/Platforms/Reviews/MetaController.php:42
+msgid "Template saved successfully!!"
+msgstr ""
+
+#: app/Http/Controllers/TemplatesController.php:147
+msgid "Template successfully duplicated"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:130
+#: app/Services/Platforms/Chats/MessengerChat.php:181
+#: app/Services/Platforms/Chats/MessengerChat.php:232
+#: app/Services/Platforms/Chats/MessengerChat.php:282
+msgid "Thursday"
+msgstr ""
+
+#: app/Http/Controllers/TemplatesController.php:200
+msgid "Title updated successfully!!"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:128
+#: app/Services/Platforms/Chats/MessengerChat.php:179
+#: app/Services/Platforms/Chats/MessengerChat.php:230
+#: app/Services/Platforms/Chats/MessengerChat.php:280
+msgid "Tuesday"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Twitter/TwitterFeed.php:174
+msgid "Twitter Settings Updated"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Twitter/TwitterFeed.php:99
+#: app/Services/Platforms/Feeds/Twitter/TwitterFeed.php:108
+msgid "Twitter Successfully Connected!"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Twitter/TwitterFeed.php:121
+msgid "Twitter Successfully Disconnected!"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:99
+#: app/Services/Platforms/Chats/MessengerChat.php:151
+msgid "Typically replies within an hour"
+msgstr ""
+
+#: app/Services/Platforms/Chats/Helper.php:23
+msgid "Untitled"
+msgstr ""
+
+#: app/Services/Platforms/Reviews/Airbnb.php:60
+msgid "URL field should not be empty!"
+msgstr ""
+
+#: app/Services/Platforms/Reviews/GoogleMyBusiness.php:184
+msgid ""
+"We can't fetch any reviews from this business account, please check your "
+"business is verified or not"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:380
+msgid "We couldn't find any feed from your instagram account!!"
+msgstr ""
+
+#: app/Services/Platforms/Reviews/GoogleMyBusiness.php:380
+msgid "We didn't find any business location from this email address"
+msgstr ""
+
+#: app/Services/Platforms/Chats/MessengerChat.php:129
+#: app/Services/Platforms/Chats/MessengerChat.php:180
+#: app/Services/Platforms/Chats/MessengerChat.php:231
+#: app/Services/Platforms/Chats/MessengerChat.php:281
+msgid "Wednesday"
+msgstr ""
+
+#: app/Services/SidebarWidgets.php:22
+#: app/Hooks/Handlers/AdminMenuHandler.php:26
+msgid "WP Social Ninja"
+msgstr ""
+
+#. Description of the plugin
+msgid ""
+"WP Social Ninja - is an all-in-one WordPress Social plugin to automatically "
+"integrate your social media reviews, news feeds, and chat functionalities on "
+"your website."
+msgstr ""
+
+#. Name of the plugin
+msgid "WP Social Reviews"
+msgstr ""
+
+#. Author of the plugin
+msgid "WPManageNinja LLC"
+msgstr ""
+
+#: app/Services/Platforms/Reviews/GoogleMyBusiness.php:336
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:92
+msgid "You are Successfully Verified"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:370
+msgid "You need to upgrade to pro version to show hashtag feeds!!"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:357
+msgid "You need to upgrade to pro version to show tagged feeds!!"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:65
+msgid "You've successfully connected your account!"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:253
+msgid "Your Instagram Account Successfully Disconnected!"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:251
+msgid "Youtube Settings Updated"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:163
+msgid "Youtube Successfully Connected!"
+msgstr ""
+
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:181
+msgid "Youtube Successfully Disconnected!"
+msgstr ""
