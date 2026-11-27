@@ -2,6 +2,8 @@
 
 namespace WPSocialReviews\App\Services\Platforms\Feeds\Instagram;
 
+use WPSocialReviews\App\Services\DataProtector;
+use WPSocialReviews\App\Services\Platforms\PlatformData;
 use WPSocialReviews\Framework\Support\Arr;
 
 if (!defined('ABSPATH')) {
@@ -15,21 +17,24 @@ class Common
      *
      * @param string $url
      *
-     * @return array
+     * @return array|\WP_Error
      * @since 1.3.0
      */
     public function makeRequest($url)
-    {
+    {   
         $args     = array(
             'timeout'   => 60,
-            'sslverify' => false
         );
         $response = wp_remote_get($url, $args);
+        do_action( 'wpsocialreviews/instagram_feed_api_connect_response', $response );
 
         if (!is_wp_error($response)) {
             $response = json_decode(wp_remote_retrieve_body($response), true);
         }
 
+        if(Arr::get($response, 'error.code') && (new PlatformData('instagram'))->isAppPermissionError($response)){
+            do_action( 'wpsocialreviews/instagram_feed_app_permission_revoked' );
+        }
         return $response;
     }
 
@@ -70,16 +75,43 @@ class Common
      */
     public function findConnectedAccounts()
     {
-        $connected_ids = get_option('wpsr_instagram_configs', array());
+        $connected_ids = get_option('wpsr_instagram_verification_configs', array());
         $connected_ids = isset($connected_ids['connected_accounts']) ? $connected_ids['connected_accounts'] : array();
 
         return $connected_ids;
     }
 
+
     /**
-     * Weather Response Has Error or Not
+     * Get business account token for oEmbed API
      *
-     * @param array $response
+     * @return string|false Access token or false if not available
+     */
+    public function getLastBusinessAccountToken()
+    {
+        $dataProtector = new DataProtector();
+        $token_settings = [];
+        $connected_accounts = (new Common())->findConnectedAccounts();
+
+        if(!empty($connected_accounts)){
+            foreach ($connected_accounts as $connected_account) {
+                if (isset($connected_account['api_type']) && $connected_account['api_type'] === 'business') {
+                    $token_settings['access_token'] = $connected_account['access_token'];
+                }
+            }
+        }
+
+        if (!empty($token_settings['access_token'])) {
+            return $dataProtector->decrypt($token_settings['access_token']) ? $dataProtector->decrypt($token_settings['access_token']) : $token_settings['access_token'];
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the response is an error
+     *
+     * @param array|\WP_Error $response
      *
      * @return boolean
      * @since 1.3.0

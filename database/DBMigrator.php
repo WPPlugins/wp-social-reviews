@@ -2,14 +2,26 @@
 
 namespace WPSocialReviews\Database;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
 
+use WPSocialReviews\Database\Migrations\CacheMigrator;
+use WPSocialReviews\Database\Migrations\ImageOptimizationMigrator;
+use WPSocialReviews\Database\Migrations\ReviewCategoriesMigrator;
+use WPSocialReviews\Database\Migrations\ReviewFormsMigrator;
 use WPSocialReviews\Database\Migrations\ReviewsMigrator;
 
 class DBMigrator
 {
     protected static $migrators = [
-        ReviewsMigrator::class
+        ReviewsMigrator::class,
+	    CacheMigrator::class,
+        ImageOptimizationMigrator::class,
+        ReviewFormsMigrator::class,
+        ReviewCategoriesMigrator::class,
     ];
 
     public static function run($network_wide = false)
@@ -24,8 +36,9 @@ class DBMigrator
                     'network_id' => get_current_network_id()
                 ));
             } else {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Required for multisite migration fallback on older WordPress versions
                 $site_ids = $wpdb->get_col(
-                    "SELECT blog_id FROM $wpdb->blogs WHERE site_id = $wpdb->siteid;"
+                    $wpdb->prepare("SELECT blog_id FROM $wpdb->blogs WHERE site_id = %d", $wpdb->siteid)
                 );
             }
             // Install the plugin for all these sites.

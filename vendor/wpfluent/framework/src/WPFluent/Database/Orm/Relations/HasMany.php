@@ -4,8 +4,28 @@ namespace WPSocialReviews\Framework\Database\Orm\Relations;
 
 use WPSocialReviews\Framework\Database\Orm\Collection;
 
+/**
+ * @template TRelatedModel of \WPSocialReviews\Framework\Database\Orm\Model
+ *
+ * @extends HasOneOrMany<TRelatedModel>
+ */
 class HasMany extends HasOneOrMany
 {
+    /**
+     * Convert the relationship to a "has one" relationship.
+     *
+     * @return \WPSocialReviews\Framework\Database\Orm\Relations\HasOne
+     */
+    public function one()
+    {
+        return HasOne::noConstraints(fn () => new HasOne(
+            $this->getQuery(),
+            $this->parent,
+            $this->foreignKey,
+            $this->localKey
+        ));
+    }
+    
     /**
      * Get the results of the relationship.
      *
@@ -13,13 +33,15 @@ class HasMany extends HasOneOrMany
      */
     public function getResults()
     {
-        return $this->query->get();
+        return ! is_null($this->getParentKey())
+                ? $this->query->get()
+                : $this->related->newCollection();
     }
 
     /**
      * Initialize the relation on a set of models.
      *
-     * @param  array   $models
+     * @param  array  $models
      * @param  string  $relation
      * @return array
      */
@@ -35,7 +57,7 @@ class HasMany extends HasOneOrMany
     /**
      * Match the eagerly loaded results to their parents.
      *
-     * @param  array   $models
+     * @param  array  $models
      * @param  \WPSocialReviews\Framework\Database\Orm\Collection  $results
      * @param  string  $relation
      * @return array

@@ -2,6 +2,7 @@
     "name": "wpfluent/framework",
     "description": "A lightweight rest api based framework to build WordPress plugins.",
     "license": "MIT",
+    "version": "2.24.0",
     "authors": [
         {
             "name": "Sheikh Heera",
@@ -9,16 +10,20 @@
         }
     ],
     "require" : {
-        "php": ">=5.5.9"
+        "php": "^7.4|^8.0",
+        "ext-json": "*"
     },
     "autoload": {
         "psr-4": {
             "WPFluent\\": "src/WPFluent"
-        }
+        },
+        "files": [
+            "src/WPFluent/Support/Polyfills/loader.php"
+        ]
     },
     "extra": {
         "branch-alias": {
-            "dev-master": "1.0.x-dev"
+            "dev-master": "2.10.x-dev"
         }
     }
 }

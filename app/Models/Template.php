@@ -2,14 +2,26 @@
 
 namespace WPSocialReviews\App\Models;
 
-use WPSocialReviews\App\Models\Model;
+use WPSocialReviews\App\Models\Traits\SearchableScope;
+use WPSocialReviews\App\Services\Platforms\PlatformManager;
 use WPSocialReviews\Framework\Support\Arr;
 
 class Template extends Model
 {
-    protected static $type = 'wp_social_reviews';
+    use SearchableScope;
 
+    protected static $type = 'wp_social_reviews';
     protected $table = 'posts';
+
+    /**
+     * $searchable Columns in table to search
+     * @var array
+     */
+    protected $searchable = [
+        'ID',
+        'post_title',
+        'post_content'
+    ];
 
     public static function boot()
     {
@@ -24,66 +36,147 @@ class Template extends Model
         });
     }
 
-    /**
-     * $searchable Columns in table to search
-     * @var array
-     */
-    protected $searchable = [
-        'ID',
-        'post_title',
-        'post_content'
-    ];
-
-    /**
-     * Local scope to filter subscribers by search/query string
-     *
-     * @param \WPSocialReviews\Framework\Database\Query\Builder $query
-     * @param string $search
-     *
-     * @return \WPSocialReviews\Framework\Database\Query\Builder
-     */
-    public function scopeSearchBy($query, $search)
+    public function getValidShortcodeType($platforms)
     {
-        if ($search) {
-            $fields = $this->searchable;
-            $query->where(function ($query) use ($fields, $search) {
-                $query->where(array_shift($fields), 'LIKE', "%$search%");
-                foreach ($fields as $field) {
-                    $query->orWhere($field, 'LIKE', "$search%");
-                }
-            });
+        $countTestimonial = Review::where('platform_name', 'testimonial')->count();
+        $validShortcodeType = [
+            'reviews'   => count($platforms) ? true : false,
+            'testimonial'  => $countTestimonial > 0 ? true : false,
+        ];
+
+        $feedPlatforms = apply_filters('wpsocialreviews/available_valid_feed_platforms', []);
+
+        if(!empty($feedPlatforms)){
+            $validShortcodeType['social_wall'] = true;
         }
 
-        return $query;
+        foreach($feedPlatforms as $key => $platform) {
+            $validShortcodeType[$key] = true;
+        }
+
+        return $validShortcodeType;
     }
 
-    public static function getAllTemplates()
+    public function getPlatformDefaultConfig($platform)
     {
-        $perPage   = (new Model())->getPerPage();
-        $whereArgs = array(
-            'post_type'   => 'wp_social_reviews',
-            'post_status' => 'publish',
+        $feedPlatforms = (new PlatformManager())->feedPlatforms();
+        $config = [];
+        if (in_array($platform, $feedPlatforms)) {
+            $methodName   = $platform . 'TemplateConfig';
+            $methodName   = str_replace('_feed', 'Feed', $methodName);
+            $config = $this->$methodName();
+        } else {
+            if ($platform !== 'reviews') {
+                $config = [
+                    'platform' => array($platform)
+                ];
+            }
+        }
+        return $config;
+    }
+
+    /**
+     *
+     * get twitter verification configs to set editor default screen_name
+     * @return array
+     * @since 2.0.0
+     *
+     **/
+    public function twitterTemplateConfig()
+    {
+        $configs = get_option('wpsr_twitter_verification_configs');
+
+        return [
+            'feed_settings' => [
+                'platform'            => 'twitter',
+                'additional_settings' => [
+                    'feed_type'   => 'user_timeline',
+                    'screen_name' => Arr::get($configs, 'dynamic.screen_name', ''),
+                    'feed_count'  => 10,
+                ],
+                'pagination_settings' => [
+                    'pagination_type' => 'none',
+                    'paginate'        => 6,
+                ]
+            ],
+            'dynamic'       => []
+        ];
+    }
+
+    public function youtubeTemplateConfig()
+    {
+        $configs = get_option('wpsr_youtube_verification_configs');
+
+        return [
+            'feed_settings' => [
+                'platform'        => 'youtube',
+                'source_settings' => [
+                    'feed_type'  => 'channel_feed',
+                    'channel_id' => Arr::get($configs, 'channel_id', ''),
+                    'user_name'  => Arr::get($configs, 'user_name', ''),
+                    'feed_count' => 50,
+                ]
+            ],
+            'dynamic'       => []
+        ];
+    }
+
+    public function facebookFeedTemplateConfig()
+    {
+        return array(
+            'feed_settings' => array (
+                'platform'                  => 'facebook_feed',
+                'template'                  => 'template1',
+                'responsive_column_number'  => array(
+                    'desktop'  => '4',
+                    'tablet'   => '4',
+                    'mobile'   => '12'
+                ),
+                'source_settings'  => array (
+                    'feed_type'         => 'timeline_feed',
+                    'selected_accounts' => [],
+                )
+            )
         );
-
-        $query = Template::searchBy($_REQUEST['search'])
-                         ->orderBy('ID', 'desc');
-
-        foreach ($whereArgs as $key => $where) {
-            $query->where($key, $where);
-        }
-
-        return $query->paginate($perPage);
     }
-
-    public function getConfig()
+    public function tiktokTemplateConfig()
     {
-        return get_post_meta($this->ID, '_wpsr_template_config', true);
+        return array(
+            'feed_settings' => array (
+                'platform'                  => 'tiktok',
+                'template'                  => 'template1',
+                'responsive_column_number'  => array(
+                    'desktop'  => '4',
+                    'tablet'   => '4',
+                    'mobile'   => '12'
+                ),
+                'source_settings'  => array (
+                    'feed_type'         => 'user_feed',
+                    'selected_accounts' => [],
+                )
+            )
+        );
     }
 
-    public function getPlatformNames()
+    public function instagramTemplateConfig()
     {
-        return $this->getConfig();
-        //return Arr::get($config, 'platform', []);
-    }
+        $configs = get_option('wpsr_instagram_verification_configs');
 
+        return [
+            'feed_settings' => [
+                'platform'        => 'instagram',
+                'source_settings' => [
+                    'feed_type'  => 'user_account_feed',
+                    'account_id' => Arr::get($configs, 'account_id', '')
+                ],
+                'filters'         => [
+                     'total_posts_number'  => array(
+                        'desktop'  => 50,
+                        'mobile'   => 50
+                    ),
+                ]
+            ],
+            'dynamic'       => []
+        ];
+    }
 }

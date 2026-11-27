@@ -5,6 +5,7 @@ namespace WPSocialReviews\App\Services\Platforms\Feeds\Twitter;
 use WPSocialReviews\App\Models\Review;
 use WPSocialReviews\App\Services\Platforms\Feeds\Twitter\Helper as TwitterHelper;
 use WPSocialReviews\Framework\Support\Arr;
+use WPSocialReviews\App\Services\Helper as GlobalHelper;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -21,6 +22,7 @@ class Helper
      */
     public static function formatTweet($tweet)
     {
+        $tweet = GlobalHelper::sanitizeText($tweet, true);
         $linkified    = '@(https?://([-\w\.]+[-\w])+(:\d+)?(/([\w/_\.#-]*(\?\S+)?[^\.\s])?)?)@';
         $hashified    = '/(^|[\n\s])#([^\s"\t\n\r<:]*)/is';
         $mentionified = '/(^|[\n\s])@([^\s"\t\n\r<:]*)/is';
@@ -44,118 +46,92 @@ class Helper
 
     public static function replaceTweetUrls($feed)
     {
-        // actual tweet as a string
-        $text = '';
-        if (isset($feed['full_text'])) {
-
-            $text = isset($feed['retweeted_status']) ? $feed['retweeted_status']['full_text'] : $feed['full_text'];
-
-        }
-        $tweetText = $text;
+        $tweetText =  Arr::get($feed, 'text', '');
         // create an array to hold urls
-        $tweetEntities = array();
-        $urls          = isset($feed['retweeted_status']['entities']['urls']) ? $feed['retweeted_status']['entities']['urls'] : $feed['entities']['urls'];
-        $user_mentions = isset($feed['retweeted_status']['entities']['user_mentions']) ? $feed['retweeted_status']['entities']['user_mentions'] : $feed['entities']['user_mentions'];
-        $hashtags      = isset($feed['retweeted_status']['entities']['hashtags']) ? $feed['retweeted_status']['entities']['hashtags'] : $feed['entities']['hashtags'];
+        $tweetEntities = [];
+        $urls          = Arr::get($feed, 'entities.urls', []);
+        $user_mentions = Arr::get($feed, 'entities.mentions', []);
+        $hashtags      = Arr::get($feed, 'entities.hashtags', []);
+        $medias        = Arr::get($feed, 'entities.medias', []);
+
+        // add each user mention to the array
+        foreach ($user_mentions as $mention) {
+            $mention_start = Arr::get($mention, 'start');
+            $mention_end = Arr::get($mention, 'end');
+            if($mention_start && $mention_end){
+                $string          = mb_substr($tweetText, $mention_start, ($mention_end - $mention_start), "UTF-8");
+                $tweetEntities[] = [
+                    'type'    => 'mention',
+                    'curText' => mb_substr($tweetText, $mention_start, ($mention_end - $mention_start), "UTF-8"),
+                    'newText' => "<a class='wpsr-link-mention' href='http://twitter.com/" . Arr::get($mention, 'username', '') . "' target='_blank'>$string</a>"
+                ];
+            }
+        }  // end foreach
+
+        // add each hashtag to the array
+        foreach ($hashtags as $tag) {
+            $tag_start = Arr::get($tag, 'start');
+            $tag_end = Arr::get($tag, 'end');
+
+            if($tag_start && $tag_end){
+                $string = mb_substr($tweetText, $tag_start, ($tag_end - $tag_start), "UTF-8");
+                $tweetEntities[] = [
+                    'type'    => 'hashtag',
+                    'curText' => mb_substr($tweetText, $tag_start, ($tag_end - $tag_start), "UTF-8"),
+                    'newText' => "<a class='wpsr-link-hashtag' href='http://twitter.com/search?q=%23" . Arr::get($tag, 'tag', '') . "&src=hash' target='_blank'>" . $string . "</a>"
+                ];
+            }
+        }  // end foreach
 
         // add each url to the array
         foreach ($urls as $url) {
             // hide twitter.com url from string
             $hide_link = strpos($url['display_url'], "twitter.com") !== false ? 'wpsr-hide-link' : '';
 
-            $tweetEntities[] = array(
-                'type'    => 'url',
-                'curText' => mb_substr($tweetText, $url['indices'][0], ($url['indices'][1] - $url['indices'][0]),
-                    "UTF-8"),
-                'newText' => '<a class="wpsr-link-tweet ' . esc_attr($hide_link) . '" href="' . $url['expanded_url'] . '" target="_blank">' . $url['display_url'] . '</a>'
-            );
+            $url_start = Arr::get($url, 'start');
+            $url_end = Arr::get($url, 'end');
+            $url_display_url = Arr::get($url, 'display_url');
+            $url_expanded_url = Arr::get($url, 'expanded_url');
+            if($url_start && $url_end){
+                $tweetEntities[] = [
+                    'type'    => 'url',
+                    'curText' => mb_substr($tweetText, $url_start, ($url_end - $url_start), "UTF-8"),
+                    'newText' => '<a class="wpsr-link-tweet ' . esc_attr($hide_link) . '" href="' . $url_expanded_url . '" target="_blank">' . $url_display_url . '</a>'
+                ];
+            }
         }  // end foreach
-
-        // add each user mention to the array
-        foreach ($user_mentions as $mention) {
-            $string          = mb_substr($tweetText, $mention['indices'][0],
-                ($mention['indices'][1] - $mention['indices'][0]), "UTF-8");
-            $tweetEntities[] = array(
-                'type'    => 'mention',
-                'curText' => mb_substr($tweetText, $mention['indices'][0],
-                    ($mention['indices'][1] - $mention['indices'][0]), "UTF-8"),
-                'newText' => "<a class='wpsr-link-mention' href='http://twitter.com/" . $mention['screen_name'] . "' target='_blank'>$string</a>"
-            );
-        }  // end foreach
-
-        // add each hashtag to the array
-        foreach ($hashtags as $tag) {
-            $string = mb_substr($tweetText, $tag['indices'][0], ($tag['indices'][1] - $tag['indices'][0]), "UTF-8");
-
-            $tweetEntities[] = array(
-                'type'    => 'hashtag',
-                'curText' => mb_substr($tweetText, $tag['indices'][0], ($tag['indices'][1] - $tag['indices'][0]),
-                    "UTF-8"),
-                'newText' => "<a class='wpsr-link-hashtag' href='http://twitter.com/search?q=%23" . $tag['text'] . "&src=hash' target='_blank'>" . $string . "</a>"
-            );
-        }  // end foreach
-
 
         // replace the old text with the new text for each entity
         foreach ($tweetEntities as $entity) {
-            $tweetText = str_replace($entity['curText'], $entity['newText'], $tweetText);
+            $tweetText = str_replace($entity['curText'] . ' ', $entity['newText'] . ' ', $tweetText);
         } // end foreach
 
         // remove t.com urls from string
-        if (isset($feed['retweeted_status']['entities']['media'][0]['url'])) {
-            $default_url = $feed['retweeted_status']['entities']['media'][0]['url'];
-        } elseif (isset($feed['quoted_status']['entities']['media'][0]['url'])) {
-            $default_url = $feed['quoted_status']['entities']['media'][0]['url'];
-        } else {
-            $default_url = isset($feed['entities']['media'][0]['url']) ? $feed['entities']['media'][0]['url'] : '';
+        foreach ($medias as $media) {
+            $hide_link = strpos($media['display_url'], "twitter.com") !== false;
+
+            if($hide_link) {
+                $default_url = Arr::get($media, 'url', '');
+                $tweetText = str_replace($default_url, '', $tweetText);
+            }
         }
-        $tweetText = str_replace($default_url, '', $tweetText);
 
         return nl2br($tweetText);
     }
 
-    public static function getVideoVariants($feed = [])
+    public static function getHighQualityVideo($media = [])
     {
-        $variants = [];
-        if (isset($feed['extended_entities']['media'][0]['video_info']['variants'])) {
-            $variants = $feed['extended_entities']['media'][0]['video_info']['variants'];
-        } elseif (isset($feed['retweeted_status']['extended_entities']['media'][0]['video_info']['variants'])) {
-            $variants = $feed['retweeted_status']['extended_entities']['media'][0]['video_info']['variants'];
-        } elseif (isset($feed['quoted_status']['extended_entities']['media'][0]['video_info']['variants'])) {
-            $variants = $feed['quoted_status']['extended_entities']['media'][0]['video_info']['variants'];
-        }
-
-        return $variants;
-    }
-
-    public static function getHighQualityVideo($feed = [])
-    {
-        $variants      = static::getVideoVariants($feed);
-        $max           = null;
+        $variants      = Arr::get($media, 'variants', []);
+        $max           = 0;
         $max_value_url = null;
-        foreach ($variants as $key => $value) {
-            if ((isset($value['bitrate']) && $value['content_type'] === 'video/mp4') && ($value['bitrate'] > $max || !$max)) {
-                $max           = $value['bitrate'];
-                $max_value_url = $value['url'];
+        foreach ($variants as $variant) {
+            if ((isset($variant['bit_rate']) && $variant['content_type'] === 'video/mp4') && ($variant['bit_rate'] > $max || !$max)) {
+                $max           = $variant['bit_rate'];
+                $max_value_url = $variant['url'];
             }
         }
 
         return $max_value_url;
-    }
-
-    public static function getFeedImageUrl($feed = [], $key = 'entities', $media_type = '')
-    {
-        if (!empty($feed[$key]['media'][0]['media_url_https']) && $media_type !== 'video') {
-            $media_url = $feed[$key]['media'][0]['media_url_https'];
-        } elseif (!empty($feed['retweeted_status'][$key]['media'][0]['media_url_https'])) {
-            $media_url = $feed['retweeted_status'][$key]['media'][0]['media_url_https'];
-        } elseif (!empty($feed['quoted_status'][$key]['media'][0]['media_url_https'])) {
-            $media_url = $feed['quoted_status'][$key]['media'][0]['media_url_https'];
-        } else {
-            $media_url = '';
-        }
-
-        return $media_url;
     }
 
     public static function getMediaType($feed = [])
@@ -174,35 +150,24 @@ class Helper
         return $media_type;
     }
 
-    public static function getExternalMediaUrl($feed = [])
+    public static function externalPlatformName($linkInfo = [])
     {
-        if (isset($feed['quoted_status']['entities']['media'][0]['type'])) {
-            $external_media_url = isset($feed['quoted_status']['entities']['media'][0]['expanded_url']) && $feed['quoted_status']['entities']['media'][0]['expanded_url'] === 'video' ? $feed['quoted_status']['entities']['media'][0]['expanded_url'] : '';
-        } elseif (isset($feed['retweeted_status']['entities']['urls'][0]['expanded_url'])) {
-            $external_media_url = isset($feed['retweeted_status']['entities']['urls'][0]['expanded_url']) ? $feed['retweeted_status']['entities']['urls'][0]['expanded_url'] : '';
-        } else {
-            $external_media_url = isset($feed['entities']['urls'][0]['expanded_url']) ? $feed['entities']['urls'][0]['expanded_url'] : '';
-        }
-
-        return $external_media_url;
-    }
-
-    public static function hasExternalMedia($feed = [])
-    {
-        $external_media_url = static::getExternalMediaUrl($feed);
+        $external_media_url = Arr::get($linkInfo, 'expanded_url', '');
         if (strpos($external_media_url, 'youtu.be')) {
-            return true;
+            return 'youtube';
         } elseif (strpos($external_media_url, 'youtube.com/watch')) {
-            return true;
+            return 'youtube';
         } elseif (strpos($external_media_url, 'youtube.com/embed')) {
-            return true;
+            return 'youtube';
         } elseif (strpos($external_media_url, 'vimeo')) {
-            return true;
+            return 'vimeo';
         } elseif (strpos($external_media_url, 'soundcloud.com')) {
-            return true;
+            return 'soundcloud';
         } elseif (strpos($external_media_url, 'open.spotify.com')) {
-            return true;
+            return 'spotify';
         }
+
+        return '';
     }
 
     public static function generateCardAttrs($feed = [], $media_type = '')
@@ -228,10 +193,8 @@ class Helper
         return $twitter_card_attrs;
     }
 
-    public static function getIframeVideoUrl($feed)
+    public static function getIframeVideoUrl($external_media_url)
     {
-        $external_media_url = static::getExternalMediaUrl($feed);
-
         $iframe_video_url = '';
         if (strpos($external_media_url, 'youtu.be') || strpos($external_media_url,
                 'youtube.com/watch') || strpos($external_media_url, 'youtube.com/embed')) {
@@ -244,10 +207,10 @@ class Helper
         if (strpos($external_media_url, 'vimeo')) {
             if (strpos($external_media_url, 'staffpicks') > 0) {
                 $parsed_url = $external_media_url;
-                $parsed_url = parse_url($parsed_url);
+                $parsed_url = wp_parse_url($parsed_url);
                 $video_id   = preg_replace('/\D/', '', $parsed_url['path']);
             } else {
-                $video_id = (int)substr(parse_url($external_media_url, PHP_URL_PATH), 1);
+                $video_id = (int)substr(wp_parse_url($external_media_url, PHP_URL_PATH), 1);
             }
             $iframe_video_url = 'https://player.vimeo.com/video/' . $video_id . '?autoplay=0';
         }
@@ -258,10 +221,9 @@ class Helper
     public static function getSvgIcons($key = '')
     {
         $icons = array(
-            'twitter_logo'     => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-                <rect style="fill:none;" width="40" height="40"/>
-                <path d="M153.62,301.59c94.34,0,145.94-78.16,145.94-145.94,0-2.22,0-4.43-.15-6.63A104.36,104.36,0,0,0,325,122.47a102.38,102.38,0,0,1-29.46,8.07,51.47,51.47,0,0,0,22.55-28.37,102.79,102.79,0,0,1-32.57,12.45,51.34,51.34,0,0,0-87.41,46.78A145.62,145.62,0,0,1,92.4,107.81a51.33,51.33,0,0,0,15.88,68.47A50.91,50.91,0,0,1,85,169.86c0,.21,0,.43,0,.65a51.31,51.31,0,0,0,41.15,50.28,51.21,51.21,0,0,1-23.16.88,51.35,51.35,0,0,0,47.92,35.62,102.92,102.92,0,0,1-63.7,22A104.41,104.41,0,0,1,75,278.55a145.21,145.21,0,0,0,78.62,23"/>
-            </svg>',
+            'twitter_logo'     => '<svg width="14" height="14" viewBox="0 0 14 12" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M10.6424 0.269775H12.5847L8.34131 5.12425L13.3333 11.7301H9.42461L6.36319 7.72369L2.86023 11.7301H0.916753L5.45545 6.53769L0.666626 0.269775H4.67454L7.44179 3.93179L10.6424 0.269775ZM9.96068 10.5664H11.0369L4.08973 1.37232H2.9348L9.96068 10.5664Z"></path>
+                  </svg>',
             'video_player'     => '<svg viewBox="0 0 24 24">
                 <g>
                     <circle cx="12" cy="12" r="10"></circle>

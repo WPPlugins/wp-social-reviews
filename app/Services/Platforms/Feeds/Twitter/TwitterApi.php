@@ -14,6 +14,8 @@
 
 namespace WPSocialReviews\App\Services\Platforms\Feeds\Twitter;
 
+use WPSocialReviews\Framework\Support\Arr;
+
 class TwitterApi
 {
     /**
@@ -60,27 +62,24 @@ class TwitterApi
     protected $httpStatusCode;
 
     /**
-     * Create the API access object. Requires an array of settings::
-     * oauth access token, oauth access token secret, consumer key, consumer secret
-     * These are all available by creating your own application on dev.twitter.com
-     * Requires the cURL library
+     * Settings need the oauth access token and secret, and the consumer key and secret,
+     * all from an app on dev.twitter.com. Requires cURL.
      *
-     * @throws \RuntimeException When cURL isn't loaded
-     * @throws \InvalidArgumentException When incomplete settings parameters are provided
+     * @throws \Exception When cURL isn't loaded
+     * @throws \Exception When the settings are incomplete
      *
      * @param array $settings
      */
     public function __construct(array $settings)
     {
         if (!function_exists('curl_init')) {
-            throw new RuntimeException('TwitterAPIExchange requires cURL extension to be loaded, see: http://curl.haxx.se/docs/install.html');
+            throw new \Exception('TwitterAPIExchange requires cURL extension to be loaded, see: http://curl.haxx.se/docs/install.html');
         }
-        if (!isset($settings['oauth_access_token'])
-            || !isset($settings['oauth_access_token_secret'])
-            || !isset($settings['consumer_key'])
-            || !isset($settings['consumer_secret'])) {
-            throw new InvalidArgumentException('Incomplete settings passed to TwitterAPIExchange');
+
+        if (!isset($settings['oauth_access_token']) || !isset($settings['oauth_access_token_secret']) || !isset($settings['consumer_key']) || !isset($settings['consumer_secret'])) {
+            throw new \Exception('Incomplete settings passed to TwitterAPIExchange');
         }
+
         $this->oauth_access_token        = $settings['oauth_access_token'];
         $this->oauth_access_token_secret = $settings['oauth_access_token_secret'];
         $this->consumer_key              = $settings['consumer_key'];
@@ -92,14 +91,14 @@ class TwitterApi
      *
      * @param array $array Array of parameters to send to API
      *
-     * @return TwitterAPIExchange Instance of self for method chaining
+     * @return $this Instance of self for method chaining
      * @throws \Exception When you are trying to set both get and post fields
      *
      */
     public function setPostfields(array $array)
     {
         if (!is_null($this->getGetfield())) {
-            throw new Exception('You can only choose get OR post fields (post fields include put).');
+            throw new \Exception('You can only choose get OR post fields (post fields include put).');
         }
         if (isset($array['status']) && substr($array['status'], 0, 1) === '@') {
             $array['status'] = sprintf("\0%s", $array['status']);
@@ -110,7 +109,7 @@ class TwitterApi
             }
         }
         $this->postfields = $array;
-        // rebuild oAuth
+        // The signature covers the fields, so re-sign.
         if (isset($this->oauth['oauth_signature'])) {
             $this->buildOauth($this->url, $this->requestMethod);
         }
@@ -123,15 +122,16 @@ class TwitterApi
      *
      * @param string $string Get key and value pairs as string
      *
-     * @return \TwitterAPIExchange Instance of self for method chaining
+     * @return $this Instance of self for method chaining
      * @throws \Exception
      *
      */
     public function setGetfield($string)
     {
         if (!is_null($this->getPostfields())) {
-            throw new Exception('You can only choose get OR post / post fields.');
+            throw new \Exception('You can only choose get OR post / post fields.');
         }
+
         $getfields = preg_replace('/^\?/', '', explode('&', $string));
         $params    = array();
         foreach ($getfields as $field) {
@@ -174,12 +174,12 @@ class TwitterApi
      *
      * @throws \Exception
      *
-     * @return \TwitterAPIExchange Instance of self for method chaining
+     * @return $this Instance of self for method chaining
      */
     public function buildOauth($url, $requestMethod)
     {
         if (!in_array(strtolower($requestMethod), array('post', 'get', 'put', 'delete'))) {
-            throw new Exception('Request method must be either POST, GET or PUT or DELETE');
+            throw new \Exception('Request method must be either POST, GET or PUT or DELETE');
         }
         $consumer_key              = $this->consumer_key;
         $consumer_secret           = $this->consumer_secret;
@@ -227,7 +227,7 @@ class TwitterApi
      * @param boolean $return If true, returns data. This is left in for backward compatibility reasons
      * @param array $curlOptions Additional Curl options for this request
      *
-     * @return string json If $return param is true, returns json data.
+     * @return array Decoded response, or ['error' => message] when the request fails.
      * @throws \Exception
      *
      */
@@ -239,7 +239,6 @@ class TwitterApi
         $args     = array(
             'headers'   => $header[0],
             'timeout'   => 60,
-            'sslverify' => false
         );
         $result   = wp_remote_get($url, $args);
         if (is_wp_error($result)) {
@@ -247,38 +246,42 @@ class TwitterApi
 
             return array('error' => $message);
         }
+
         $result = json_decode($result['body'], true);
 
-        if (empty($result) && is_array($result)) {
-            return array('error' => 'We could not find any feed from this Twitter Username');
+        if(isset($result['error'])) {
+            $error_message = 'Unknown Error!';
+            if(isset($result['error']['message'])) {
+                $error_message = $result['error']['message'];
+            }
+
+            throw new \Exception(esc_html($error_message));
         }
 
         if (isset($result['errors'])) {
-            $error_check = isset($result['errors'][0]['message']) ? $result['errors'][0]['message'] : __('Oops, Somethings wrong. ',
-                'wp-social-reviews');
+            $error_message = isset($result['errors'][0]['message']) ? $result['errors'][0]['message'] : __('Oops, Somethings wrong. ', 'wp-social-reviews');
             if (isset($result['errors'][0]['code'])) {
                 if (32 !== $result['errors'][0]['code'] && 34 !== $result['errors'][0]['code'] && 215 !== $result['errors'][0]['code']) {
-                    $error_check = __('Rate Limit Exceeded. Please try again an hour later', 'wp-social-reviews');
+                    $error_message = __('Rate Limit Exceeded. Please try again an hour later', 'wp-social-reviews');
                 } elseif (32 === $result['errors'][0]['code']) {
-                    $error_check = __('Please check that you have entered your Twitter API token information correctly',
-                        'wp-social-reviews');
+                    $error_message = __('Please check that you have entered your Twitter API token information correctly', 'wp-social-reviews');
                 } elseif (34 === $result['errors'][0]['code']) {
-                    $error_check = __('Please check the Twitter Username you have entered is correct',
-                        'wp-social-reviews');
+                    $error_message = __('Please check the Twitter Username you have entered is correct', 'wp-social-reviews');
                 }
             }
+
             if (isset($result['errors']['http_request_failed'][0])) {
-                $error_check = $result['errors']['http_request_failed'][0];
+                $error_message = $result['errors']['http_request_failed'][0];
             }
 
-            return array('error' => $error_check);
+            throw new \Exception(esc_html($error_message));
         }
 
         return $result;
     }
 
     /**
-     * Private method to generate the base string used by cURL
+     * Build the OAuth signature base string
      *
      * @param string $baseURI
      * @param string $method
@@ -298,7 +301,7 @@ class TwitterApi
     }
 
     /**
-     * Private method to generate authorization header used by cURL
+     * Build the OAuth Authorization header
      *
      * @param array $oauth Array of oauth data generated by buildOauth()
      *
@@ -358,4 +361,71 @@ class TwitterApi
     {
         return $this->httpStatusCode;
     }
+
+    public function makeRequest($url = '', $bodyArgs = [], $type = 'GET', $headers = false)
+    {
+        if (!$headers) {
+            $headers = [
+                'Content-Type'              => 'application/http',
+                'Content-Transfer-Encoding' => 'binary',
+                'MIME-Version'              => '1.0',
+            ];
+        }
+
+        $args = [
+            'headers' => $headers
+        ];
+
+        if($bodyArgs) {
+            $args['body'] = json_encode($bodyArgs);
+        }
+
+        $args['method'] = $type;
+
+        $request        = wp_remote_request($url, $args);
+        if (is_wp_error($request)) {
+            $message = $request->get_error_message();
+            throw new \Exception(esc_html($message));
+        }
+
+        $body = json_decode(wp_remote_retrieve_body($request), true);
+
+        // Twitter can send errors alongside valid data; keep the data.
+        if(Arr::get($body, 'data') && Arr::get($body, 'includes') && Arr::get($body, 'errors')) {
+            unset($body['errors']);
+        }
+
+        if (!empty(Arr::get($body, 'error'))) {
+            $error = 'Unknown Error';
+            if (!isset($body['error']['message'])) {
+                $error = $body['error']['message'];
+            }
+
+            else if (isset($body['error_description'])) {
+                $error = $body['error_description'];
+            }
+
+            throw new \Exception(esc_html($error));
+        }
+
+        if(isset($body['errors'])) {
+            $message = '';
+            foreach($body['errors'] as $error) {
+                $message .= Arr::get($error, 'message', '') ;
+            }
+
+            if(empty($message)) {
+                $message = 'Unknown Error';
+            }
+
+            throw new \Exception(esc_html($message));
+        }
+
+        if(Arr::get($body, 'code') !== 200 && Arr::get($body, 'detail')) {
+            throw new \Exception(esc_html(Arr::get($body, 'detail')));
+        }
+
+        return $body;
+    }
+
 }

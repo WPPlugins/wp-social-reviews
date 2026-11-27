@@ -2,68 +2,36 @@
 
 namespace WPSocialReviews\App\Http\Controllers;
 
+use WPSocialReviews\App\Models\Post;
 use WPSocialReviews\App\Models\Template;
-use WPSocialReviews\Framework\Request\Request;
-use WPSocialReviews\App\Models\Review;
-use WPSocialReviews\Framework\Support\Arr;
-
+use WPSocialReviews\Framework\Foundation\Application;
+use WPSocialReviews\Framework\Http\Request\Request;
+use WPSocialReviews\App\Services\Platforms\Reviews\ReviewsTrait;
+use WPSocialReviews\App\Services\PermissionManager;
+use WPSocialReviews\App\Services\Widgets\Helper;
 class TemplatesController extends Controller
 {
-    /**
-     *
-     * get all templates from posts table
-     *
-     * @param $request
-     *
-     * @return array
-     * @since 2.0.0
-     *
-     **/
-    public function index(Request $request)
+    use ReviewsTrait;
+
+    protected $app = null;
+    protected $postType = 'wp_social_reviews';
+
+    // The shared title/delete endpoints serve every WPSN template type. The type guard
+    // in Post::updatePost()/deletePost() allows these and rejects any other post.
+    protected $managedPostTypes = [
+        'wp_social_reviews',
+        'wpsr_reviews_notify',
+        'wpsr_social_chats',
+        'wpsr_custom_source',
+    ];
+
+    public function __construct(Application $app)
     {
-        $templates = Template::orderBy('id', 'desc')->paginate();
-        foreach ($templates as $template) {
-            $platforms = $template->getPlatformNames();
-            if (is_array($platforms) && Arr::get($platforms, 'platform')) {
-                $template->platform_name = implode(', ', Arr::get($platforms, 'platform'));
-            } else {
-                $template->platform_name = Arr::get($platforms, 'feed_settings.platform');
-            }
-        }
-
-        //find all available platforms for templating
-        $platforms       = apply_filters('wpsocialreviews/available_valid_platforms', []);
-        $hasCustomReview = Review::select('*')
-                                 ->where('platform_name', 'custom')
-                                 ->count();
-
-        if ($hasCustomReview) {
-            $platforms['custom'] = __('Custom', 'wp-social-reviews');
-        }
-
-        $isInstagramAccount = false;
-        $instagram          = get_option('wpsr_instagram_configs');
-        if ($instagram) {
-            $isInstagramAccount = isset($instagram['connected_accounts']) && count($instagram['connected_accounts']);
-        }
-
-        $platforms = array(
-            'youtube'   => get_option('wpsr_youtube_verification_configs') ? true : false,
-            'twitter'   => get_option('wpsr_twitter_verification_configs') ? true : false,
-            'instagram' => $isInstagramAccount ? true : false,
-            'reviews'   => count($platforms) ? true : false,
-        );
-
-        return [
-            'message'         => 'success',
-            'templates'       => $templates,
-            'valid_platforms' => $platforms
-        ];
+        parent::__construct($app);
     }
 
     /**
-     *
-     * Create single template on posts table and save template meta by post id on post meta table
+     * Get all templates from posts table.
      *
      * @param $request
      *
@@ -71,212 +39,288 @@ class TemplatesController extends Controller
      * @since 2.0.0
      *
      **/
-    public function create(Request $request)
+    public function index(Request $request, Template $template, Post $post)
     {
-        $platform     = $request->get('platform');
-        $templateData = array(
-            'post_title'   => $platform . ' template',
-            'post_content' => 'empty_' . $platform,
-            'post_type'    => 'wp_social_reviews',
-            'post_status'  => 'publish'
-        );
-        $templateId   = wp_insert_post($templateData);
-        if (is_wp_error($templateId)) {
-            $errors = $templateId->get_error_messages();
+        $excludeWooCommerce = rest_sanitize_boolean($request->get('exclude_woocommerce', false));
 
-            return new \WP_Error(423, $errors);
-        }
-
-        $feedPlatforms = ['twitter', 'youtube', 'instagram'];
-
-        $templateMeta = array();
-        if (in_array($platform, $feedPlatforms)) {
-            $methodName   = ucfirst($platform) . 'TemplateMeta';
-            $templateMeta = self::$methodName();
+        $templateType = sanitize_text_field($request->get('templateType', ''));
+        if ($request->has('templateType') && $templateType !== 'template') {
+            $modifiedPostType = $templateType === 'notifications'
+                ? 'wpsr_reviews_notify'
+                : 'wpsr_social_chats';
         } else {
-            if ($platform !== 'reviews') {
-                $templateMeta = array(
-                    'platform' => array($platform)
-                );
-            }
-        }
-        update_post_meta($templateId, '_wpsr_template_config', $templateMeta);
-
-        return [
-            'template_id' => $templateId
-        ];
-    }
-
-    /**
-     *
-     * Duplicate single template on posts table and save template meta by post id on post meta table
-     *
-     * @param $request
-     *
-     * @return array
-     * @since 2.0.0
-     *
-     **/
-    public function duplicate(Request $request, $id)
-    {
-        $template = Template::find($id);
-
-        $template['post_title'] = '(Duplicate) ' . $template['post_title'];
-        $template               = apply_filters('wpsocialreviews/template_duplicate', $template);
-
-        if (!$template) {
-            wp_send_json_error(array(
-                'message' => __('No template found when duplicating the template', 'wp-social-reviews')
-            ), 423);
+            $modifiedPostType = $this->postType;
         }
 
-        // Create the template post
-        $templateId = wp_insert_post(array(
-            'post_title'   => $template['post_title'],
-            'post_content' => $template['post_content'],
-            'post_type'    => 'wp_social_reviews',
-            'post_status'  => 'publish',
-            'post_author'  => get_current_user_id()
-        ));
-
-        $templateConfig = get_post_meta($template['ID'], '_wpsr_template_config', true);
-
-        if ($templateConfig) {
-            update_post_meta($templateId, '_wpsr_template_config', $templateConfig);
+        if (!PermissionManager::currentUserCanManagePostType($modifiedPostType)) {
+            return $this->sendError([
+                'message' => __('You do not have permission to view these items.', 'wp-social-reviews')
+            ], 403);
         }
 
-        $template                    = get_post($templateId, 'ARRAY_A');
-        $template['template_config'] = get_post_meta($templateId, '_wpsr_template_config', true);
+        $search = sanitize_text_field($request->get('search', ''));
+        $filter = sanitize_text_field($request->get('filter', ''));
 
-        //add new template end
-        return [
-            'message'     => __('Template successfully duplicated', 'wp-social-reviews'),
-            'template'    => $template,
-            'template_id' => $templateId
-        ];
-    }
-
-    /**
-     *
-     * Delete template and meta from posts, post meta table
-     *
-     * @param $templateId
-     *
-     * @return array
-     * @since 2.0.0
-     *
-     **/
-    public function delete($templateId)
-    {
-        wp_delete_post($templateId, true);
-        delete_post_meta($templateId, '_wpsr_template_config', true);
-
-        return [
-            'message' => __('Template has been successfully deleted', 'wp-social-reviews')
-        ];
-    }
-
-    /**
-     *
-     * update template title on post table
-     *
-     * @param $request
-     * @param $templateId
-     *
-     * @return array
-     * @since 2.0.0
-     *
-     **/
-    public function updateTitle(Request $request, $templateId)
-    {
-        $templateTitle = $request->get('template_title');
-        do_action('wpsocialreviews/before_save_title', $templateId);
-        $updateArgs = array(
-            'ID'         => $templateId,
-            'post_title' => $templateTitle,
+        $templates = $post->getPosts(
+            $modifiedPostType,
+            $search,
+            $filter,
+            $excludeWooCommerce
         );
 
-        $args   = apply_filters('wpsocialreviews/template_title', $updateArgs);
-        $result = wp_update_post($args, true);
+        $platforms = $this->validReviewsPlatforms();
+        $validShortcodeType = $template->getValidShortcodeType($platforms);
+        $feedPlatforms = $this->app->applyCustomFilters('available_valid_feed_platforms', []);
+        $platforms = ($platforms + $feedPlatforms);
 
-        if (is_wp_error($result)) {
-            $errors = $result->get_error_messages();
+        return [
+            'message'                     => 'success',
+            'connected_platform_sections' => $validShortcodeType,
+            'all_valid_platforms'         => $platforms,
+            'items'                       => $templates,
+            'total_items'                 => $templates->total()
+        ];
+    }
 
-            return new \WP_Error(423, $errors);
+    /**
+     * Create single template on posts table and save template meta by post id on post meta table.
+     *
+     * @param $request
+     *
+     * @return array
+     * @since 2.0.0
+     *
+     **/
+    public function create(Request $request, Template $template, Post $post)
+    {
+        try {
+            $platform     = sanitize_text_field($request->get('platform', ''));
+            $onboarding   = rest_sanitize_boolean($request->get('onboarding', false));
+            $formId       = intval($request->get('form_id'));
+            
+            $postTitle = ucfirst($platform) . __(' Template', 'wp-social-reviews');
+            if($platform === 'google') {
+                $postTitle = __('Google Business Profile Template', 'wp-social-reviews');
+            } else if( $platform === 'facebook_feed') {
+                $postTitle = __('Facebook Feed Template', 'wp-social-reviews');
+            } else if ( $platform === 'tiktok' ) {
+                $postTitle = __('TikTok Template', 'wp-social-reviews');
+            } else if($platform === 'woocommerce') {
+                $postTitle = __('WooCommerce Template', 'wp-social-reviews');
+            } else if($platform === 'social_wall') {
+                $postTitle = __('Social Wall Template', 'wp-social-reviews');
+            } else if( $platform === 'fluent_forms' ) {
+                $postTitle = __('Fluent Forms Reviews Template', 'wp-social-reviews');
+            }
+
+            $postId = $post->createPost(
+                [
+                    'post_title'   => $postTitle,
+                    'post_content' => $platform,
+                    'post_type'    => $this->postType,
+                ]
+            );
+
+            $postMeta = $template->getPlatformDefaultConfig($platform);
+
+            $postMeta['feed_settings']['created_from_onboarding'] = (bool) $onboarding;
+            // Templates created from a custom source default the write-review button to its form.
+            if($formId){
+                $postMeta['add_custom_war_btn_url'] = 'true';
+                $formType = sanitize_text_field($request->get('form_type', ''));
+                if ($formType === 'native_form') {
+                    $postMeta['war_btn_source'] = 'native_form';
+                    $postMeta['war_btn_source_native_form_id'] = $formId;
+                } else {
+                    $postMeta['war_btn_source'] = 'form_id';
+                    $postMeta['war_btn_source_form_shortcode_id'] = $formId;
+                }
+                $postMeta['selectedBusinesses'] = [$formId];
+            }
+            $post->updatePostMeta($postId, $postMeta, $platform);
+
+            return [
+                'template_id' => $postId
+            ];
+        } catch (\Exception $e){
+            wp_send_json_error([
+                'message' => $e->getMessage()
+            ], 423);
         }
-        do_action('wpsocialreviews/after_save_title', $templateId);
-        if ($result) {
+    }
+
+    /**
+     * Duplicate single template on posts table and save template meta by post id on post meta table.
+     *
+     * @param $request
+     *
+     * @return array
+     * @since 2.0.0
+     *
+     **/
+    public function duplicate(Request $request, Post $post)
+    {
+        $ids = (array) $request->get('ids', []);
+        $ids = array_map('intval', $ids);
+
+        if (empty($ids)) {
+            return __('No templates selected', 'wp-social-reviews');
+        }
+        $duplicatedCount = 0;
+        $response = [];
+
+        foreach ( $ids as $id) {
+
+            $template = Template::find($id);
+
+            if (!$template) {
+                continue;
+            }
+
+            $template['post_title'] = '(Duplicate) ' . $template['post_title'];
+            $template = $this->app->applyCustomFilters('template_duplicate', $template);
+
+            $templateId = $post->createPost(
+                [
+                    'post_title'   => $template['post_title'],
+                    'post_content' => $template['post_content'],
+                    'post_type'    => $this->postType,
+                ]
+            );
+
+            $templateConfig = get_post_meta($template['ID'], '_wpsr_template_config', true);
+            $feed_template_style_meta = get_post_meta($template['ID'], '_wpsr_template_styles_config', true);
+
+
+            if ($templateConfig) {
+                update_post_meta($templateId, '_wpsr_template_config', wp_slash($templateConfig));
+            }
+
+            if ($feed_template_style_meta) {
+                update_post_meta($templateId, '_wpsr_template_styles_config', wp_slash($feed_template_style_meta));
+            }
+
+            if (count($ids) === 1) {
+                $response['item'] = get_post($templateId, 'ARRAY_A');
+                $response['item_id'] = $templateId;
+            }
+
+            $duplicatedCount++;
+        }
+
+        $response['message'] = sprintf(
+            // translators: %d is the number of template that were duplicated
+            _n(
+                '%d template has been successfully duplicated',
+                '%d templates have been successfully duplicated',
+                $duplicatedCount,
+                'wp-social-reviews'
+            ),
+            $duplicatedCount
+        );
+
+        return $response;
+    }
+
+    /**
+     * True when the current user holds the capability owning this object's post type.
+     * Unmanaged and missing post types are always refused; deletePost() re-checks the type.
+     */
+    protected function userCanManageObject($postId)
+    {
+        return PermissionManager::currentUserCanManagePostType(get_post_type((int) $postId));
+    }
+
+    /**
+     * Delete template and meta from posts, post meta table.
+     *
+     * @param $templateId
+     *
+     * @return array | string
+     * @since 2.0.0
+     *
+     **/
+    public function delete(Request $request, Post $post)
+    {
+        $ids = (array) $request->get('ids', []);
+        $ids = array_map('intval', $ids);
+
+        if (empty($ids)) {
+            return __('No templates selected', 'wp-social-reviews');
+        }
+
+        $deletedCount = 0;
+        foreach ($ids as $id) {
+            if (!$this->userCanManageObject($id)) {
+                continue;
+            }
+
+            if (!$post->deletePost($id, $this->managedPostTypes)) {
+                continue;
+            }
+            $deletedCount++;
+            do_action('wpsocialreviews/template_deleted', $id);
+        }
+
+        return [
+            'message' => sprintf(
+                 // translators: %d is the number of template that were deleted
+                _n(
+                    '%d template has been successfully deleted',
+                    '%d templates have been successfully deleted',
+                    $deletedCount,
+                    'wp-social-reviews'
+                ),
+                $deletedCount
+            )
+        ];
+    }
+
+    /**
+     * Update template title on post table.
+     *
+     * @param $request
+     * @param $templateId
+     *
+     * @return array
+     * @since 2.0.0
+     *
+     **/
+    public function updateTitle(Request $request, Post $post, $templateId)
+    {
+        try {
+            if (!$this->userCanManageObject($templateId)) {
+                wp_send_json_error([
+                    'message' => __('You are not allowed to update this item', 'wp-social-reviews')
+                ], 403);
+            }
+
+            $templateTitle = sanitize_text_field($request->get('template_title', ''));
+
+            $this->app->doCustomAction('before_save_title', $templateId);
+            $updateArgs = [
+                'ID'         => $templateId,
+                'post_title' => $templateTitle,
+            ];
+            $args   = $this->app->applyCustomFilters('template_title', $updateArgs);
+            $result = $post->updatePost($args, $this->managedPostTypes);
+            if ($result === false) {
+                wp_send_json_error([
+                    'message' => __('Failed to update title', 'wp-social-reviews')
+                ], 422);
+            }
+            $this->app->doCustomAction('after_save_title', $templateId);
+
             return [
                 'message' => __("Title updated successfully!!", 'wp-social-reviews'),
                 'title'   => $templateTitle,
                 'id'      => $templateId,
                 'result'  => $result
             ];
+        } catch (\Exception $e){
+            wp_send_json_error([
+                'message' => $e->getMessage()
+            ], 423);
         }
-    }
-
-    /**
-     *
-     * get twitter verification configs to set editor default screen_name
-     * @return array
-     * @since 2.0.0
-     *
-     **/
-    public static function twitterTemplateMeta()
-    {
-        $configs = get_option('wpsr_twitter_verification_configs');
-
-        return array(
-            'feed_settings' => array(
-                'platform'            => 'twitter',
-                'additional_settings' => array(
-                    'feed_type'   => 'user_timeline',
-                    'screen_name' => isset($configs['dynamic']['screen_name']) ? $configs['dynamic']['screen_name'] : '',
-                    'feed_count'  => 10,
-                ),
-                'pagination_settings' => array(
-                    'pagination_type' => 'none',
-                    'paginate'        => 6,
-                )
-            ),
-            'dynamic'       => []
-        );
-    }
-
-    public static function youtubeTemplateMeta()
-    {
-        $configs = get_option('wpsr_youtube_verification_configs');
-
-        return array(
-            'feed_settings' => array(
-                'platform'        => 'youtube',
-                'source_settings' => array(
-                    'feed_type'  => 'channel_feed',
-                    'channel_id' => isset($configs['channel_id']) ? $configs['channel_id'] : '',
-                    'user_name'  => isset($configs['user_name']) ? $configs['user_name'] : '',
-                    'feed_count' => 50,
-                )
-            ),
-            'dynamic'       => []
-        );
-    }
-
-    public static function instagramTemplateMeta()
-    {
-        $configs = get_option('wpsr_instagram_verification_configs');
-
-        return array(
-            'feed_settings' => array(
-                'platform'        => 'instagram',
-                'source_settings' => array(
-                    'feed_type'  => 'user_account_feed',
-                    'account_id' => isset($configs['account_id']) ? $configs['account_id'] : '',
-                ),
-                'filters'         => array(
-                    'total_posts' => 50
-                )
-            ),
-            'dynamic'       => []
-        );
     }
 }

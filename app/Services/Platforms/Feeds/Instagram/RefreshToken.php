@@ -2,6 +2,9 @@
 
 namespace WPSocialReviews\App\Services\Platforms\Feeds\Instagram;
 
+use WPSocialReviews\App\Services\Platforms\Feeds\CacheHandler;
+use WPSocialReviews\App\Services\DataProtector;
+
 if (!defined('ABSPATH')) {
     exit;
 }
@@ -10,7 +13,10 @@ class RefreshToken
 {
     public $api = 'https://graph.instagram.com/refresh_access_token';
     public $grant_type = 'ig_refresh_token';
-    public $optionKey = 'wpsr_instagram_configs';
+    public $optionKey = 'wpsr_instagram_verification_configs';
+
+    /** @var array|\WP_Error|null Response of the last failed refresh, for the caller to record. */
+    public $lastError = null;
 
     public function __construct()
     {
@@ -59,7 +65,7 @@ class RefreshToken
 
     public function getAccessToken($connected_account)
     {
-        $options            = get_option('wpsr_instagram_configs', array());
+        $options            = get_option('wpsr_instagram_verification_configs', array());
         $connected_accounts = isset($options['connected_accounts']) ? $options['connected_accounts'] : array();
 
         $connectedId = isset($connected_account['user_id']) ? $connected_account['user_id'] : '';
@@ -68,11 +74,18 @@ class RefreshToken
             // It's expired so we have to re-issue again
             $refreshTokens = $this->refreshToken($connected_account);
 
+            // We've encountered a critical error when using the DataProtector->decrypt method. As a temporary measure, we have commented out this section of the code to prevent the error.
+//            if ((new Common())->instagramError($refreshTokens)) {
+//                return $refreshTokens;
+//            }
+
             if (!is_wp_error($refreshTokens)) {
                 $accessToken = isset($refreshTokens['access_token']) ? $refreshTokens['access_token'] : '';
                 if (!empty($accessToken)) {
-                    $connected_accounts[$connectedId] = array(
-                        'access_token' => $accessToken,
+                    // Merged so fields this method does not own (is_private, status, errors) survive a renewal.
+                    $stored_account = isset($connected_accounts[$connectedId]) ? $connected_accounts[$connectedId] : $connected_account;
+                    $connected_accounts[$connectedId] = array_merge($stored_account, array(
+                        'access_token' => (new DataProtector())->maybe_encrypt($accessToken),
                         'expires_in'   => isset($refreshTokens['expires_in']) ? $refreshTokens['expires_in'] : '',
                         'created_at'   => time(),
                         'user_id'      => $connectedId,
@@ -80,13 +93,28 @@ class RefreshToken
                         'api_type'     => isset($connected_account['api_type']) ? $connected_account['api_type'] : '',
                         'user_avatar'  => isset($connected_account['user_avatar']) ? $connected_account['user_avatar'] : '',
                         'name'         => isset($connected_account['name']) ? $connected_account['name'] : ''
-                    );
-                    update_option($this->optionKey, array('connected_accounts' => $connected_accounts, 'no'));
+                    ));
+                    update_option($this->optionKey, array('connected_accounts' => $connected_accounts), 'no');
+
+                    foreach ($connected_accounts as $connected_account) {
+						if ($connected_account['api_type'] == 'personal' || $connected_account['api_type'] == 'business_basic') {
+							(new CacheHandler('instagram'))->createOrUpdateCache(
+								'wpsr_instagram_verification_configs_' . $connected_account['user_id'],
+								$connected_account['user_id'],
+								7 * 24 * 60 * 60
+							);
+						}
+                    }
+                }
+
+                if (empty($accessToken)) {
+                    $this->lastError = $refreshTokens;
                 }
 
                 return $accessToken;
 
             } else {
+                $this->lastError = $refreshTokens;
                 return false;
             }
         }
@@ -113,8 +141,10 @@ class RefreshToken
 
     public function refreshToken($token)
     {
+        $dataProtector = new DataProtector();
+        $accessToken = $dataProtector->decrypt($token['access_token']) ? $dataProtector->decrypt($token['access_token']) : $token['access_token'];
         $args = [
-            'access_token' => $token['access_token'],
+            'access_token' => $accessToken,
             'grant_type'   => $this->grant_type
         ];
 

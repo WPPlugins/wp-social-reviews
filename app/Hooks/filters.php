@@ -1,22 +1,17 @@
 <?php
 
+defined('ABSPATH') or die;
+
 /**
- * All registered filter's handlers should be in app\Hooks\Handlers,
- * addFilter is similar to add_filter and addCustomFlter is just a
- * wrapper over add_filter which will add a prefix to the hook name
- * using the plugin slug to make it unique in all wordpress plugins,
- * ex: $app->addCustomFilter('foo', ['FooHandler', 'handleFoo']) is
- * equivalent to add_filter('slug-foo', ['FooHandler', 'handleFoo']).
+ * Handlers live in app/Hooks/Handlers. addCustomFilter() is add_filter()
+ * with the hook name prefixed by the plugin slug.
  */
 
 /**
- * $app
- * @var WPFluent\Foundation\Application
+ * @var \WPSocialReviews\Framework\Foundation\Application $app
  */
 
 add_filter('cron_schedules', function ($schedules) {
-    // Adds custom schedules to the existing schedules.
-
     if (!isset($schedules['5min'])) {
         $schedules['5min'] = array(
             'display'  => __('5 min', 'wp-social-reviews'),
@@ -69,13 +64,102 @@ add_filter('cron_schedules', function ($schedules) {
     return $schedules;
 });
 
-/**
- * wp_kses style tag support
- *
- * @since  1.2.2
- */
-add_filter('safe_style_css', function ($styles) {
-    $styles = array('color', 'text-align');
+add_filter('admin_footer_text', function ($footer_text) {
+    $current_screen = get_current_screen();
+    $is_wpsn_screen = ($current_screen && false !== strpos($current_screen->id, 'wpsocialninja'));
+    if ($is_wpsn_screen) {
+        $footer_text = sprintf(
+        // translators: Please retain the placeholders (%s, %d, etc.) and ensure they are correctly used in context.
+            __('Happy with WP Social Ninja? A quick %1$s review on %2$s would mean the world to us. Take ♥ from the team!', 'wp-social-reviews'),
+            '<a href="https://wordpress.org/support/plugin/wp-social-reviews/reviews/#new-post" target="_blank" rel="nofollow">★★★★★</a>',
+            '<a target="_blank" rel="nofollow" href="https://wordpress.org/support/plugin/wp-social-reviews/reviews/#new-post">WordPress.org</a>'
+        );
+    }
+    return $footer_text;
+}, 11, 1);
 
-    return $styles;
-}, 10, 1);
+/*
+ * Exclude For WP Rocket Settings
+ */
+if (defined('WP_ROCKET_VERSION')) {
+    add_filter('rocket_excluded_inline_js_content', function ($lines) {
+        $lines[] = 'wpsr_popup_params';
+        $lines[] = 'wpsr_ajax_params';
+        $lines[] = 'WPSR_';
+        $lines[] = 'wpsr_';
+        return $lines;
+    });
+
+    add_filter('rocket_exclude_defer_js', function ($defers) {
+        $defers[] = wp_parse_url(WPSOCIALREVIEWS_URL . 'assets/js/', PHP_URL_PATH) . '(.*).js';
+        return $defers;
+    });
+}
+
+add_filter('wpsocialreviews/display_frontend_error_message', function ($platform, $error_message = '', $account_ids = [], $hashtags = ''){
+
+    $errors = (new \WPSocialReviews\App\Services\Platforms\PlatformErrorManager($platform))->getFrontEndErrors();
+
+    if(!current_user_can('manage_options')){
+        return false;
+    }
+
+    if( !empty($errors) && is_array($errors) ){
+        $inner_html = '';
+
+        foreach ($errors as $index => $error){
+            if(!isset($error['error_message'])){
+                return false;
+            }
+            $allowed_tags = [
+                'a' => ['href' => [], 'target' => []],
+            ];
+
+            $error_account_id = (new \WPSocialReviews\App\Services\Platforms\PlatformErrorManager($platform))->connectedAccountHasError($account_ids, $index);
+            if((int)$error_account_id === (int)$index || $index === 'error_message' || (isset($error['hashtag']) && strpos($hashtags, '#'.$error['hashtag']) !== false) || (strpos($error['admin_only'], 'http_request_failed') !== false) ){
+                $inner_html .= '<span>'.esc_html($error['error_message']).'</span><br/>';
+                $inner_html .=  '<strong>'.wp_kses($error['admin_only'], $allowed_tags).'</strong><br/><br/>';
+            }
+        }
+
+        if(!empty($inner_html)){
+            $html = '<div class="wpsr_frontend_errors">';
+            $html .= '<span>'.esc_html__('This error message is only visible to WordPress admins', 'wp-social-reviews').'</span><br/>';
+            $html .= $inner_html;
+            $html .= '</div>';
+            return $html;
+        }
+
+        return false;
+    }
+
+    if(!empty($error_message) && is_scalar($error_message)){
+        return '<div class="wpsr_frontend_errors">
+            <span>' . esc_html__('This error message is only visible to WordPress admins', 'wp-social-reviews') . '</span><br/>
+            <strong>' . wp_kses((string) $error_message, ['a' => ['href' => [], 'target' => []]]) . '</strong>
+       </div>';
+    }
+
+}, 10, 3);
+
+add_filter('plugin_row_meta', function ($meta, $plugin_file){
+    if ('wp-social-reviews/wp-social-reviews.php' === $plugin_file) {
+        $row_meta = array(
+            'docs'    => '<a rel="noopener" href="https://wpsocialninja.com/docs/" style="color: #197efb;font-weight: 600;" aria-label="' . esc_attr(esc_html__('View Documentation', 'wp-social-reviews')) . '" target="_blank">' . esc_html__('Docs', 'wp-social-reviews') . '</a>',
+            'support' => '<a rel="noopener" href="https://wpmanageninja.com/support-tickets/#/" style="color: #197efb;font-weight: 600;" aria-label="' . esc_attr(esc_html__('Get Support', 'wp-social-reviews')) . '" target="_blank">' . esc_html__('Support', 'wp-social-reviews') . '</a>',
+        );
+
+        if(!defined('WPSOCIALREVIEWS_PRO')) {
+            $dashboardNotices = new \WPSocialReviews\App\Services\DashboardNotices();
+            $upgradeButtonConfig = $dashboardNotices->getUpgradeButtonConfig();
+            $upgradeButtonText = \WPSocialReviews\Framework\Support\Arr::get($upgradeButtonConfig, 'text', __('Upgrade to Pro', 'wp-social-reviews'));
+            $upgradeButtonUrl = $dashboardNotices->getProUrl(
+                \WPSocialReviews\App\Services\UpgradeUrl::PLACEMENT_PLUGIN_ROW_META
+            );
+
+            $row_meta['pro'] = '<a rel="noopener" href="' . esc_url($upgradeButtonUrl) . '" style="color: #5525d9;font-weight: bold;" aria-label="' . esc_attr($upgradeButtonText) . '" target="_blank">' . esc_html($upgradeButtonText) . '</a>';
+        }
+        return array_merge($meta, $row_meta);
+    }
+    return (array)$meta;
+}, 10, 2);

@@ -74,12 +74,12 @@ class HtmlDomNode
     {
         $lead = str_repeat('    ', $deep);
 
-        echo $lead.$this->tag;
+        echo $lead.$this->tag;  // phpcs:ignore
         if ($show_attr && count($this->attr)>0)
         {
             echo '(';
             foreach ($this->attr as $k=>$v)
-                echo "[$k]=>\"".$this->$k.'", ';
+                echo "[$k]=>\"".$this->$k.'", '; // phpcs:ignore
             echo ')';
         }
         echo "\n";
@@ -150,7 +150,7 @@ class HtmlDomNode
 
         if ($echo)
         {
-            echo $string;
+            echo $string; // phpcs:ignore
             return;
         }
         else
@@ -624,7 +624,7 @@ class HtmlDomNode
             if (!empty($m[6])) {$val=$m[6];}
 
             // convert to lowercase
-            if ($this->dom->lowercase) {$tag=strtolower($tag); $key=strtolower($key);}
+            if ($this->dom->lowercase) {$tag=strtolower($tag ?? ''); $key=strtolower($key ?? '');}
             //elements that do NOT have the specified attribute
             if (isset($key[0]) && $key[0]==='!') {$key=substr($key, 1); $no_key=true;}
 

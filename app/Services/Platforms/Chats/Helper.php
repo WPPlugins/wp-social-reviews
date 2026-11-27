@@ -1,6 +1,8 @@
 <?php
 
 namespace WPSocialReviews\App\Services\Platforms\Chats;
+use WPSocialReviews\App\Services\Helper as GlobalHelper;
+use WPSocialReviews\Framework\Support\Arr;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -9,35 +11,31 @@ if (!defined('ABSPATH')) {
 class Helper
 {
     /**
-     * Get all pages list
+     * Decode a stored chat config by its content: the format depends on the charset at
+     * save time, which a database migration or an import can change.
      *
-     * @return array
-     * @since 1.1.0
+     * @param mixed $meta
+     * @return array Empty when the stored value is not a usable config.
      */
-    public static function getPagesList()
+    public static function decodeConfig($meta)
     {
-        $pages     = get_pages();
-        $page_list = array(array('page_id' => '-1', 'page_title' => __('All Pages', 'wp-social-reviews')));
-        if (!empty($pages) && !is_wp_error($pages)) {
-            foreach ($pages as $page) {
-                $page_list[] = array('page_id'    => $page->ID . '',
-                                     'page_title' => $page->post_title ? $page->post_title : __('Untitled',
-                                         'wp-social-reviews')
-                );
-            }
+        if (is_string($meta)) {
+            $meta = is_serialized($meta) ? GlobalHelper::safeUnserialize($meta) : json_decode($meta, true);
         }
 
-        return $page_list;
+        return is_array($meta) ? $meta : [];
     }
 
-
-    public static function getSvgIcons($settings = array(), $type = '')
+    public static function getSvgIcons($configs = [], $channel = [], $type = '')
     {
-        $button_color = $settings['styles']['button_color'] ? esc_attr($settings['styles']['button_color']) : '';
+        $settings = $configs[$configs['template']];
+
+        $button_color = $settings['styles']['widget_icon_bg_color'] ? esc_attr($settings['styles']['widget_icon_bg_color']) : '';
+
         $icons        = array(
-            'icon1'     => '<svg class="wpsr-icon-whatsapp" version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
+            'icon1'     => '<svg class="wpsr-icon-whatsapp" version="1.1" id="Layer_1" xmlns="https://www.w3.org/2000/svg" xmlns:xlink="https://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
                 <g>
-                    <path class="wpsr-fm-bubble-btn-svg-path-1" d="M378.853,294.202c-0.997-0.479-38.324-18.859-44.956-21.246c-2.708-0.972-5.609-1.922-8.694-1.922
+                    <path class="wpsr-path-1" d="M378.853,294.202c-0.997-0.479-38.324-18.859-44.956-21.246c-2.708-0.972-5.609-1.922-8.694-1.922
                             c-5.04,0-9.274,2.512-12.572,7.446c-3.729,5.542-15.016,18.736-18.503,22.678c-0.456,0.52-1.077,1.142-1.45,1.142
                             c-0.334,0-6.111-2.379-7.86-3.138c-40.041-17.393-70.433-59.219-74.601-66.272c-0.595-1.014-0.62-1.474-0.625-1.474
                             c0.146-0.537,1.493-1.887,2.188-2.583c2.033-2.011,4.236-4.663,6.367-7.228c1.009-1.215,2.02-2.432,3.012-3.579
@@ -47,7 +45,7 @@ class Helper
                             c29.711,43.39,66.75,75.547,104.297,90.546c36.148,14.439,53.265,16.108,62.996,16.108c0.002,0,0.002,0,0.002,0
                             c4.089,0,7.362-0.321,10.25-0.605l1.832-0.175c12.487-1.107,39.929-15.327,46.171-32.673c4.917-13.663,6.214-28.591,2.942-34.008
                             C387.604,298.403,383.742,296.549,378.853,294.202z" />
-                    <path class="wpsr-fm-bubble-btn-svg-path-2" d="M260.545,0C121.879,0,9.066,111.965,9.066,249.588c0,44.512,11.912,88.084,34.479,126.218
+                    <path class="wpsr-path-2" d="M260.545,0C121.879,0,9.066,111.965,9.066,249.588c0,44.512,11.912,88.084,34.479,126.218
                             L0.352,503.216c-0.805,2.375-0.206,5.002,1.551,6.791C3.172,511.302,4.892,512,6.649,512c0.673,0,1.351-0.101,2.013-0.313
                             l132.854-42.217c36.355,19.424,77.445,29.678,119.03,29.678C399.199,499.15,512,387.197,512,249.588
                             C512,111.965,399.199,0,260.545,0z M260.545,447.159c-39.13,0-77.029-11.299-109.608-32.677c-1.095-0.72-2.367-1.089-3.647-1.089
@@ -56,7 +54,7 @@ class Helper
                             C459.713,358.53,370.367,447.159,260.545,447.159z" />
                 </g>
             </svg>',
-            'icon2'     => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58.18 43.64">
+            'icon2'     => '<svg xmlns="https://www.w3.org/2000/svg" viewBox="0 0 58.18 43.64">
                             <g id="Layer_2" data-name="Layer 2">
                                 <g id="Layer_1-2" data-name="Layer 1">
                                     <path class="wpsr-fm-bubble-btn-svg-path-1"
@@ -64,7 +62,7 @@ class Helper
                                 </g>
                             </g>
                         </svg>',
-            'icon3'     => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58.21 50.91">
+            'icon3'     => '<svg xmlns="https://www.w3.org/2000/svg" viewBox="0 0 58.21 50.91">
                             <g id="Layer_2" data-name="Layer 2">
                                 <g id="Layer_1-2" data-name="Layer 1">
                                     <path class="wpsr-fm-bubble-btn-svg-path-1"
@@ -72,7 +70,7 @@ class Helper
                                 </g>
                             </g>
                         </svg>',
-            'icon4'     => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58.26 58.26">
+            'icon4'     => '<svg xmlns="https://www.w3.org/2000/svg" viewBox="0 0 58.26 58.26">
                             <g id="Layer_2" data-name="Layer 2">
                                 <g id="Layer_1-2" data-name="Layer 1">
                                     <path class="wpsr-fm-bubble-btn-svg-path-1"
@@ -80,7 +78,7 @@ class Helper
                                 </g>
                             </g>
                         </svg>',
-            'icon5'     => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56.36 56.36">
+            'icon5'     => '<svg xmlns="https://www.w3.org/2000/svg" viewBox="0 0 56.36 56.36">
                             <g id="Layer_2" data-name="Layer 2">
                                 <g id="Layer_1-2" data-name="Layer 1">
                                     <path class="wpsr-fm-bubble-btn-svg-path-1"
@@ -88,7 +86,7 @@ class Helper
                                 </g>
                             </g>
                         </svg>',
-            'icon6'     => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50.91 58.18">
+            'icon6'     => '<svg xmlns="https://www.w3.org/2000/svg" viewBox="0 0 50.91 58.18">
                             <g id="Layer_2" data-name="Layer 2">
                                 <g id="Layer_1-2" data-name="Layer 1">
                                     <path class="wpsr-fm-bubble-btn-svg-path-1"
@@ -96,30 +94,30 @@ class Helper
                                 </g>
                             </g>
                         </svg>',
-            'icon7'     => '<svg class="wpsr-icon-messenger" version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" viewBox="0 0 512.05 512.05" style="enable-background:new 0 0 512.05 512.05;" xml:space="preserve">
-                    <path class="wpsr-fm-bubble-btn-svg-path-1" d="M256.025,0.05C117.67-2.678,3.184,107.038,0.025,245.383c0.361,70.423,31.544,137.157,85.333,182.613
+            'icon7'     => '<svg class="wpsr-icon-messenger" version="1.1" id="Capa_1" xmlns="https://www.w3.org/2000/svg" x="0px" y="0px" viewBox="0 0 512.05 512.05" style="enable-background:new 0 0 512.05 512.05;" xml:space="preserve">
+                    <path class="wpsr-path-1" d="M256.025,0.05C117.67-2.678,3.184,107.038,0.025,245.383c0.361,70.423,31.544,137.157,85.333,182.613
                                     v73.387c0,5.891,4.776,10.667,10.667,10.667c1.999,0,3.958-0.562,5.653-1.621l59.456-37.141
                                     c30.292,11.586,62.459,17.494,94.891,17.429c138.355,2.728,252.841-106.988,256-245.333C508.866,107.038,394.38-2.678,256.025,0.05z
                                     " />
-                    <path class="wpsr-fm-bubble-btn-svg-path-2" style="fill:' . $button_color . '" d="M424.558,174.983c-3.174-4.254-8.993-5.527-13.653-2.987l-110.933,60.48l-69.013-59.179c-4.232-3.628-10.544-3.387-14.485,0.555l-128,128c-4.153,4.178-4.133,10.932,0.046,15.085c3.341,3.321,8.464,4.057,12.605,1.811l110.933-60.48l69.077,59.2c4.232,3.628,10.544,3.387,14.485-0.555l128-128C427.35,185.148,427.75,179.215,424.558,174.983z" />
+                    <path class="wpsr-path-2" style="fill:' . $button_color . '" d="M424.558,174.983c-3.174-4.254-8.993-5.527-13.653-2.987l-110.933,60.48l-69.013-59.179c-4.232-3.628-10.544-3.387-14.485,0.555l-128,128c-4.153,4.178-4.133,10.932,0.046,15.085c3.341,3.321,8.464,4.057,12.605,1.811l110.933-60.48l69.077,59.2c4.232,3.628,10.544,3.387,14.485-0.555l128-128C427.35,185.148,427.75,179.215,424.558,174.983z" />
                 </svg>',
             'messenger' => '<svg width="32" height="32" version="1.1" id="Capa_1"
-                     xmlns="http://www.w3.org/2000/svg" x="0px" y="0px"
+                     xmlns="https://www.w3.org/2000/svg" x="0px" y="0px"
                      viewBox="0 0 512.05 512.05" style="enable-background:new 0 0 512.05 512.05;"
                      xml:space="preserve">
-                <path class="wpsr-fm-btn-icon-path-1" d="M256.025,0.05C117.67-2.678,3.184,107.038,0.025,245.383c0.361,70.423,31.544,137.157,85.333,182.613
+                <path class="wpsr-path-1" d="M256.025,0.05C117.67-2.678,3.184,107.038,0.025,245.383c0.361,70.423,31.544,137.157,85.333,182.613
                     v73.387c0,5.891,4.776,10.667,10.667,10.667c1.999,0,3.958-0.562,5.653-1.621l59.456-37.141
                     c30.292,11.586,62.459,17.494,94.891,17.429c138.355,2.728,252.841-106.988,256-245.333C508.866,107.038,394.38-2.678,256.025,0.05z
                     "/>
-                    <path class="wpsr-fm-btn-icon-path-2"
+                    <path class="wpsr-path-2"
                           style="fill:' . $button_color . '"
                           d="M424.558,174.983c-3.174-4.254-8.993-5.527-13.653-2.987l-110.933,60.48l-69.013-59.179
                 c-4.232-3.628-10.544-3.387-14.485,0.555l-128,128c-4.153,4.178-4.133,10.932,0.046,15.085c3.341,3.321,8.464,4.057,12.605,1.811
                 l110.933-60.48l69.077,59.2c4.232,3.628,10.544,3.387,14.485-0.555l128-128C427.35,185.148,427.75,179.215,424.558,174.983z"/>
             </svg>',
-            'whatsapp'  => '<svg width="32" height="32" version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
+            'whatsapp'  => '<svg width="32" height="32" version="1.1" id="Layer_1" xmlns="https://www.w3.org/2000/svg" xmlns:xlink="https://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
                 <g>
-                    <path d="M378.853,294.202c-0.997-0.479-38.324-18.859-44.956-21.246c-2.708-0.972-5.609-1.922-8.694-1.922
+                    <path class="wpsr-path-1" d="M378.853,294.202c-0.997-0.479-38.324-18.859-44.956-21.246c-2.708-0.972-5.609-1.922-8.694-1.922
                                         c-5.04,0-9.274,2.512-12.572,7.446c-3.729,5.542-15.016,18.736-18.503,22.678c-0.456,0.52-1.077,1.142-1.45,1.142
                                         c-0.334,0-6.111-2.379-7.86-3.138c-40.041-17.393-70.433-59.219-74.601-66.272c-0.595-1.014-0.62-1.474-0.625-1.474
                                         c0.146-0.537,1.493-1.887,2.188-2.583c2.033-2.011,4.236-4.663,6.367-7.228c1.009-1.215,2.02-2.432,3.012-3.579
@@ -129,7 +127,7 @@ class Helper
                                         c29.711,43.39,66.75,75.547,104.297,90.546c36.148,14.439,53.265,16.108,62.996,16.108c0.002,0,0.002,0,0.002,0
                                         c4.089,0,7.362-0.321,10.25-0.605l1.832-0.175c12.487-1.107,39.929-15.327,46.171-32.673c4.917-13.663,6.214-28.591,2.942-34.008
                                         C387.604,298.403,383.742,296.549,378.853,294.202z" />
-                    <path d="M260.545,0C121.879,0,9.066,111.965,9.066,249.588c0,44.512,11.912,88.084,34.479,126.218
+                    <path class="wpsr-path-2" d="M260.545,0C121.879,0,9.066,111.965,9.066,249.588c0,44.512,11.912,88.084,34.479,126.218
                                         L0.352,503.216c-0.805,2.375-0.206,5.002,1.551,6.791C3.172,511.302,4.892,512,6.649,512c0.673,0,1.351-0.101,2.013-0.313
                                         l132.854-42.217c36.355,19.424,77.445,29.678,119.03,29.678C399.199,499.15,512,387.197,512,249.588
                                         C512,111.965,399.199,0,260.545,0z M260.545,447.159c-39.13,0-77.029-11.299-109.608-32.677c-1.095-0.72-2.367-1.089-3.647-1.089
@@ -142,8 +140,410 @@ class Helper
                 <path d="M27.1566711,3.01477064 C27.5924362,2.97926122 28.0620472,2.99321135 28.4483128,3.22233167 C28.7931173,3.42270627 28.9928078,3.82091907 29,4.2127909 C28.9860386,4.54505764 28.9610773,4.87647891 28.9314622,5.20747745 C28.7884635,6.88741129 28.4986585,8.55001316 28.2706222,10.2198015 C28.2126612,10.6691647 28.1411619,11.1164144 28.0730471,11.5645094 C27.7392425,13.7538344 27.3783613,15.938932 27.0136724,18.123607 C26.61683,20.4689197 26.2166029,22.8142325 25.8146836,25.1586998 C25.6979155,25.8283061 25.2393044,26.4133661 24.63981,26.7253417 C23.9823546,27.0791677 23.1370548,27.107068 22.4893301,26.7156189 C19.3458979,24.5871672 16.1800428,22.4904204 13.067495,20.3167365 C12.7709209,20.0707069 12.6004224,19.6864443 12.5902687,19.3034498 C12.5796919,18.9310236 12.7057676,18.5687429 12.8788045,18.2436626 C13.1246099,17.7875356 13.4774527,17.3982002 13.8717567,17.0655107 C15.3580121,15.608779 16.9293051,14.2433571 18.4578677,12.8318576 C19.4609737,11.9124172 20.4378492,10.9633857 21.3648021,9.96658545 C21.5188007,9.82581596 21.5653387,9.6110685 21.5996076,9.41407576 C21.6211843,9.29444282 21.5839539,9.13169131 21.4439167,9.10928655 C21.1934575,9.07884991 20.9607674,9.20820566 20.7390772,9.30670203 C20.1484673,9.61064577 19.5976263,9.98603109 19.0544006,10.3669119 C17.9654108,11.1202189 16.8844593,11.8857852 15.7997002,12.6450104 C13.566298,14.2036204 11.3159729,15.7470121 8.94549505,17.0925655 C8.29015502,17.4282141 7.54046972,17.5486925 6.80939963,17.5051512 C5.872293,17.4540007 4.96353226,17.1931756 4.07338673,16.9116366 C3.62916011,16.7700216 3.17774125,16.6470068 2.74789911,16.4643869 C1.99863688,16.1566386 1.21933647,15.9017317 0.527189087,15.4730822 C0.307614215,15.3238581 0.0643472572,15.1437746 0.00554011426,14.8694221 C-0.0405748395,14.567592 0.209884359,14.3279034 0.434113033,14.1693792 C0.977338727,13.8624763 1.53283354,13.5792464 2.08875142,13.2964392 C4.04419469,12.3220438 6.04532984,11.444031 8.04731114,10.5706684 C8.82872691,10.2312152 9.60464274,9.87950282 10.3919815,9.55442252 C12.9194195,8.49590356 15.4460112,7.43569368 17.9861414,6.4080341 C20.3625422,5.44336147 22.7461354,4.49602082 25.1415745,3.57953955 C25.7892992,3.31871439 26.4543699,3.07310755 27.1566711,3.01477064 Z"></path>
             </svg>',
         );
-        $icon         = $type === 'platform' && $settings ? $settings['platform'] : $settings['chat_bubble']['cb_button_icon'];
+        $icon         = $type === 'platform' && $channel ? $channel['name'] : $settings['chat_bubble']['cb_button_icon'];
+
+        $platforms = ['messenger' => 'icon7', 'whatsapp' => 'icon1', 'telegram' => 'icon4'];
+        if (empty($icon) && count($configs['channels']) === 1 &&  empty($settings['chat_bubble']['cb_button_icon']) && $configs['layout_type'] === 'chat_box') {
+            $icon = $platforms[$configs['channels'][0]['name']];
+        }
+
+        if(empty($icon)) {
+            $icon = 'icon3';
+        }
 
         return $icons[$icon];
+    }
+
+    public static function isUrl($s)
+    {
+        return preg_match('/(ftp|http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!\-\/]))?/', $s);
+    }
+
+    public static function encodeCredentials($credential)
+    {
+        $credential = (string) $credential;
+
+        // Prefix checks only: "hotel" or "telegram" in a URL, or an encoded email, is not a tel: link.
+        if (strpos($credential, 'mailto:') === 0) {
+            $credential = 'mailto:' . antispambot(substr($credential, strlen('mailto:')), 1);
+        } elseif (strpos($credential, 'tel:') === 0) {
+            // esc_url_raw() turns spaces into %20, which antispambot() would encode again; tel: allows no spaces.
+            $number = str_replace('%20', '', substr($credential, strlen('tel:')));
+            $credential = 'tel:' . antispambot($number, 1);
+        }
+
+        if(strpos($credential, '?users=') !== false){
+            $parts = explode('=', $credential, 2);
+            if (isset($parts[1]) && str_contains($parts[1] ?? '', '@')) {
+                $credential = $parts[0] . '=' . urlencode(trim($parts[1]));
+            }
+        }
+
+        return $credential;
+    }
+
+    public static function isSafeChannelUrl($url, $channelName = '')
+    {
+        $url = trim((string) $url);
+
+        if ($url === '') {
+            return false;
+        }
+
+        $scheme = static::getUriScheme($url);
+
+        if (!$scheme) {
+            return false;
+        }
+
+        return in_array(strtolower($scheme), static::getAllowedChannelSchemes($channelName), true);
+    }
+
+    public static function sanitizeChannelUrl($url, $channelName = '')
+    {
+        if (!static::isSafeChannelUrl($url, $channelName)) {
+            return '';
+        }
+
+        return esc_url_raw($url, static::getAllowedChannelSchemes($channelName));
+    }
+
+    public static function sanitizeChannelSettingUrl($url, $channelName = '')
+    {
+        $url = trim(wp_unslash($url));
+
+        if ($url === '') {
+            return '';
+        }
+
+        if (!static::getUriScheme($url)) {
+            return sanitize_text_field($url);
+        }
+
+        return static::sanitizeChannelUrl($url, $channelName);
+    }
+
+    public static function getWooCommerceProductContext()
+    {
+        static $productContext = null;
+
+        if ($productContext !== null) {
+            return $productContext;
+        }
+
+        $productContext = [];
+
+        if (!function_exists('is_product') || !function_exists('wc_get_product') || !is_product()) {
+            return $productContext;
+        }
+
+        $product = wc_get_product(get_queried_object_id());
+
+        if (!$product) {
+            return $productContext;
+        }
+
+        $stockStatus = $product->is_on_backorder()
+            ? __('Available on backorder', 'wp-social-reviews')
+            : ($product->is_in_stock() ? __('In stock', 'wp-social-reviews') : __('Out of stock', 'wp-social-reviews'));
+
+        $productContext = array_filter([
+            'title' => wp_strip_all_tags($product->get_name()),
+            'price' => wp_strip_all_tags(html_entity_decode($product->get_price_html(), ENT_QUOTES, get_bloginfo('charset'))),
+            'sku'   => $product->get_sku(),
+            'stock' => $stockStatus,
+            'url'   => get_permalink($product->get_id()),
+        ], function ($value) {
+            return $value !== '' && $value !== null && $value !== false;
+        });
+
+        return $productContext;
+    }
+
+    public static function getFluentCartProductContext()
+    {
+        static $productContext = null;
+
+        if ($productContext !== null) {
+            return $productContext;
+        }
+
+        $productContext = [];
+
+        if (
+            !defined('FLUENTCART_VERSION') ||
+            !class_exists('\FluentCart\App\CPT\FluentProducts') ||
+            !class_exists('\FluentCart\App\Models\Product') ||
+            !class_exists('\FluentCart\App\Models\ProductVariation')
+        ) {
+            return $productContext;
+        }
+
+        $postId = absint(get_queried_object_id());
+
+        if (!$postId || get_post_type($postId) !== \FluentCart\App\CPT\FluentProducts::CPT_NAME) {
+            return $productContext;
+        }
+
+        try {
+            $product = \FluentCart\App\Models\Product::query()->find($postId);
+        } catch (\Throwable $exception) {
+            return $productContext;
+        }
+
+        if (!$product) {
+            return $productContext;
+        }
+
+        $detail = !empty($product->detail) ? $product->detail : null;
+        $variation = static::getFluentCartProductVariation($postId, $detail);
+
+        $productContext = array_filter([
+            'title' => wp_strip_all_tags($product->post_title),
+            'price' => static::getFluentCartProductPrice($detail, $variation),
+            'sku'   => isset($variation->sku) ? sanitize_text_field($variation->sku) : '',
+            'stock' => static::getFluentCartProductStock($detail, $variation),
+            'url'   => get_permalink($postId),
+        ], function ($value) {
+            return $value !== '' && $value !== null && $value !== false;
+        });
+
+        return $productContext;
+    }
+
+    protected static function getFluentCartProductVariation($postId, $detail = null)
+    {
+        try {
+            if (!empty($detail->default_variation_id)) {
+                $variation = \FluentCart\App\Models\ProductVariation::query()->find(absint($detail->default_variation_id));
+
+                if ($variation) {
+                    return $variation;
+                }
+            }
+
+            return \FluentCart\App\Models\ProductVariation::query()
+                ->where('post_id', $postId)
+                ->orderBy('serial_index', 'asc')
+                ->first();
+        } catch (\Throwable $exception) {
+            return null;
+        }
+    }
+
+    protected static function getFluentCartProductPrice($detail = null, $variation = null)
+    {
+        if ($detail) {
+            $minPrice = isset($detail->formatted_min_price) ? (string) $detail->formatted_min_price : '';
+            $maxPrice = isset($detail->formatted_max_price) ? (string) $detail->formatted_max_price : '';
+
+            if ($minPrice !== '' && $maxPrice !== '' && $minPrice !== $maxPrice) {
+                return wp_strip_all_tags($minPrice . ' - ' . $maxPrice);
+            }
+
+            if ($minPrice !== '') {
+                return wp_strip_all_tags($minPrice);
+            }
+
+            if ($maxPrice !== '') {
+                return wp_strip_all_tags($maxPrice);
+            }
+        }
+
+        return isset($variation->formatted_total) ? wp_strip_all_tags((string) $variation->formatted_total) : '';
+    }
+
+    protected static function getFluentCartProductStock($detail = null, $variation = null)
+    {
+        if ($detail && method_exists($detail, 'getStockAvailability')) {
+            try {
+                $stock = $detail->getStockAvailability(!empty($variation->id) ? $variation->id : null);
+
+                if (!empty($stock['availability'])) {
+                    return wp_strip_all_tags($stock['availability']);
+                }
+            } catch (\Throwable $exception) {
+                return '';
+            }
+        }
+
+        if (!empty($variation->stock_status) && class_exists('\FluentCart\App\Helpers\Helper')) {
+            $statuses = \FluentCart\App\Helpers\Helper::getStockStatuses();
+
+            return !empty($statuses[$variation->stock_status]) ? wp_strip_all_tags($statuses[$variation->stock_status]) : '';
+        }
+
+        return '';
+    }
+
+    public static function getDefaultPageMessageFormat()
+    {
+        return sprintf(
+            "%s: {page_title}\n%s: {page_url}",
+            __('Page', 'wp-social-reviews'),
+            __('Link', 'wp-social-reviews')
+        );
+    }
+
+    public static function getDefaultProductMessageFormat()
+    {
+        return sprintf(
+            "%s: {product_title}\n%s: {product_price}\n%s: {product_sku}\n%s: {product_stock}\n%s: {product_url}",
+            __('Product', 'wp-social-reviews'),
+            __('Price', 'wp-social-reviews'),
+            __('SKU', 'wp-social-reviews'),
+            __('Stock', 'wp-social-reviews'),
+            __('Link', 'wp-social-reviews')
+        );
+    }
+
+    public static function getDefaultWooCommerceMessageFormat()
+    {
+        return static::getDefaultProductMessageFormat();
+    }
+
+    public static function getDefaultFluentCartMessageFormat()
+    {
+        return static::getDefaultProductMessageFormat();
+    }
+
+    public static function getMessageContextData($settings)
+    {
+        $messageContext = Arr::get($settings, 'chat_button.message_context', 'none');
+        $allowedContexts = ['none', 'page', 'woocommerce_product', 'fluentcart_product', 'custom'];
+
+        if (!defined('WPSOCIALREVIEWS_PRO') || !in_array($messageContext, $allowedContexts, true)) {
+            $messageContext = 'none';
+        }
+
+        $customFormat = Arr::get($settings, 'chat_button.custom_message_format', '');
+        $pageFormat = Arr::get($settings, 'chat_button.page_message_format', static::getDefaultPageMessageFormat());
+        $woocommerceFormat = Arr::get($settings, 'chat_button.woocommerce_message_format', static::getDefaultWooCommerceMessageFormat());
+        $fluentCartFormat = Arr::get($settings, 'chat_button.fluentcart_message_format', static::getDefaultFluentCartMessageFormat());
+
+        if ($messageContext === 'none') {
+            return [
+                'context'      => $messageContext,
+                'format'       => '',
+                'page_format'  => '',
+                'product_json' => '',
+            ];
+        }
+
+        if ($messageContext === 'custom') {
+            $contextFormat = $customFormat;
+        } elseif ($messageContext === 'woocommerce_product') {
+            $contextFormat = $woocommerceFormat;
+        } elseif ($messageContext === 'fluentcart_product') {
+            $contextFormat = $fluentCartFormat;
+        } else {
+            $contextFormat = $pageFormat;
+        }
+
+        if ($messageContext === 'woocommerce_product') {
+            $productInfo = static::getWooCommerceProductContext();
+        } elseif ($messageContext === 'fluentcart_product') {
+            $productInfo = static::getFluentCartProductContext();
+        } elseif ($messageContext === 'custom') {
+            $productInfo = static::getWooCommerceProductContext();
+            $productInfo = !empty($productInfo) ? $productInfo : static::getFluentCartProductContext();
+        } else {
+            $productInfo = [];
+        }
+
+        return [
+            'context'      => $messageContext,
+            'format'       => $contextFormat,
+            'page_format'  => $pageFormat,
+            'product_json' => !empty($productInfo) ? wp_json_encode($productInfo) : '',
+        ];
+    }
+
+    public static function getFluentFormsShortcode($credential)
+    {
+        $credential = trim((string) $credential);
+
+        if (is_numeric($credential)) {
+            $formId = absint($credential);
+            return $formId ? '[fluentform id="' . $formId . '"]' : '';
+        }
+
+        if (preg_match('/^\[fluentform\s+id=(["\']?)(\d+)\1\s*\]$/i', $credential, $matches)) {
+            return '[fluentform id="' . absint($matches[2]) . '"]';
+        }
+
+        if (preg_match('/^\[fluentform_modal\s+form_id=(["\']?)(\d+)\1\s*\]$/i', $credential, $matches)) {
+            return '[fluentform_modal form_id="' . absint($matches[2]) . '"]';
+        }
+
+        return '';
+    }
+
+    public static function isFluentFormsModalShortcode($credential)
+    {
+        $shortcode = static::getFluentFormsShortcode($credential);
+
+        return $shortcode && strpos($shortcode, '[fluentform_modal ') === 0;
+    }
+
+    public static function getAllowedChannelSchemes($channelName = '')
+    {
+        $schemes = [
+            'microsoft-teams' => ['https', 'msteams'],
+            'phone'           => ['tel'],
+            'sms'             => ['sms'],
+            'email'           => ['mailto'],
+            'wechat'          => ['weixin'],
+            'viber'           => ['viber'],
+            'fluent_forms'    => [],
+        ];
+
+        return $schemes[$channelName] ?? ['http', 'https'];
+    }
+
+    public static function getUriScheme($value)
+    {
+        if (preg_match('/^([a-z][a-z0-9+.-]*):/i', (string) $value, $matches)) {
+            return strtolower($matches[1]);
+        }
+
+        return '';
+    }
+
+    public static function getImageUrl ($settings)
+    {
+        $channels = Arr::get($settings, 'channels', []);
+        if(empty($channels)) return;
+
+        $template = Arr::get($settings, 'template', '');
+        $image_url = WPSOCIALREVIEWS_URL . 'assets/images/icon/chat-icon/' . Arr::get($settings, $template . '.chat_bubble.cb_button_icon') . '.svg';
+        if (empty($settings[$template]['chat_bubble']['cb_button_icon'])) {
+            $image_url = WPSOCIALREVIEWS_URL . 'assets/images/svg/' . Arr::get($channels, '0.name') . '.svg';
+        } else if ($settings[$template]['chat_bubble']['cb_button_icon'] === 'custom') {
+            $image_url = Arr::get($settings, $template . '.chat_bubble.cb_custom_icon');
+        }
+
+        return $image_url;
+    }
+
+    public static function formatedLocalTimeToUTCTime($availableTime)
+    {
+        $timeZone = new \DateTimeZone(wp_timezone_string());
+        $formattedTime = \DateTimeImmutable::createFromFormat('h:i:s A', $availableTime, $timeZone);
+
+        // Handle errors in creating DateTimeImmutable object
+        if ($formattedTime === false) {
+            return null;
+        }
+
+        // Set the timezone to UTC
+        $utcTime = $formattedTime->setTimezone(new \DateTimeZone('UTC'));
+        // Format and return the UTC time
+        return $utcTime->format('H:i:s');
+    }
+
+    public static function getPrefilledPlatform()
+    {
+        return $platforms = ['whatsapp', 'sms'];
     }
 }

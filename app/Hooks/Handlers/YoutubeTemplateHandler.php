@@ -2,25 +2,44 @@
 
 namespace WPSocialReviews\App\Hooks\Handlers;
 
-use WPSocialReviews\App\Http\Controllers\ShortcodeController;
 use WPSocialReviews\Framework\Foundation\App;
 use WPSocialReviews\Framework\Support\Arr;
 use WPSocialReviews\App\Services\Platforms\Feeds\Youtube\YoutubeFeed;
 use WPSocialReviews\App\Services\Platforms\Feeds\Youtube\Helper as YoutubeHelper;
+use WPSocialReviews\App\Services\Integrations\FluentPlayer\FluentPlayerEmbed;
 
 class YoutubeTemplateHandler
 {
-    public function renderChannelBanner($header = [], $template_header_meta = [])
+
+    /**
+     * @param $template_meta
+     * @since 3.7.0
+     **/
+    public function renderTemplateItemWrapper($template_meta = []){
+        $app = App::getInstance();
+
+        $desktop_column = Arr::get($template_meta, 'responsive_column_number.desktop');
+        $tablet_column = Arr::get($template_meta, 'responsive_column_number.tablet');
+        $mobile_column = Arr::get($template_meta, 'responsive_column_number.mobile');
+
+        $classes = 'wpsr-col-' . esc_attr($desktop_column) . ' wpsr-col-sm-' . esc_attr($tablet_column) . ' wpsr-col-xs-' . esc_attr($mobile_column);
+        $app->view->render('public.feeds-templates.youtube.elements.item-wrapper-before', array(
+            'classes' => $classes,
+        ));
+    }
+
+    public function renderChannelBanner($template_header_meta = [], $header = [])
     {
+        $custom_banner = Arr::get($template_header_meta, 'custom_banner');
+
         if (Arr::get($template_header_meta, 'display_banner') === 'false') {
             return;
         }
-        $app = app::getInstance();
-        if (Arr::get($header, 'items.0.brandingSettings.image.bannerExternalUrl')) {
-            echo $app->view->make('public.feeds-templates.youtube.elements.channel_banner', array(
-                'header' => $header
-            ));
-        }
+        $custom_banner = empty($custom_banner) ? $header['cover'] : $custom_banner;
+        $app = App::getInstance();
+        $app->view->render('public.feeds-templates.youtube.elements.channel_banner', array(
+            'custom_banner' => $custom_banner
+        ));
     }
 
     public function renderChannelLogo($header = [], $template_header_meta = [])
@@ -28,8 +47,8 @@ class YoutubeTemplateHandler
         if (Arr::get($template_header_meta, 'display_logo') === 'false') {
             return;
         }
-        $app = app::getInstance();
-        echo $app->view->make('public.feeds-templates.youtube.elements.channel_logo', array(
+        $app = App::getInstance();
+        $app->view->render('public.feeds-templates.youtube.elements.channel_logo', array(
             'header' => $header
         ));
     }
@@ -39,8 +58,8 @@ class YoutubeTemplateHandler
         if (Arr::get($template_header_meta, 'display_name') === 'false') {
             return;
         }
-        $app = app::getInstance();
-        echo $app->view->make('public.feeds-templates.youtube.elements.channel_name', array(
+        $app = App::getInstance();
+        $app->view->render('public.feeds-templates.youtube.elements.channel_name', array(
             'header' => $header
         ));
     }
@@ -53,15 +72,21 @@ class YoutubeTemplateHandler
         $feed_info = []
     )
     {
+        $layout_type = Arr::get($template_meta, 'layout_type', '');
         $videoId = YoutubeHelper::getVideoId($feed);
-        $app     = app::getInstance();
-        echo $app->view->make('public.feeds-templates.youtube.elements.preview_image', array(
+        $app = App::getInstance();
+        $gdpr_settings = (new YoutubeFeed())->getGdprSettings('youtube');
+
+        $app->view->render('public.feeds-templates.youtube.elements.preview_image', array(
             'feed'          => $feed,
             'template_meta' => $template_meta,
             'index'         => $index,
             'templateId'    => $templateId,
             'feed_info'     => $feed_info,
-            'videoId'       => $videoId
+            'videoId'       => $videoId,
+            'animation_img_class' => $layout_type === 'carousel' ? 'wpsr-animated-background' : '',
+            'layout_type' => $layout_type,
+            'image_settings' => $gdpr_settings
         ));
     }
 
@@ -71,9 +96,9 @@ class YoutubeTemplateHandler
             return;
         }
         $trim_title_words = isset($template_meta['video_settings']['trim_title_words']) && $template_meta['video_settings']['trim_title_words'] > 0 ? $template_meta['video_settings']['trim_title_words'] : null;
-        $videoId          = YoutubeHelper::getVideoId($feed);
-        $app              = app::getInstance();
-        echo $app->view->make('public.feeds-templates.youtube.elements.feed_title', array(
+        $videoId = YoutubeHelper::getVideoId($feed);
+        $app = App::getInstance();
+        $app->view->render('public.feeds-templates.youtube.elements.feed_title', array(
             'feed'             => $feed,
             'template_meta'    => $template_meta,
             'index'            => $index,
@@ -85,44 +110,104 @@ class YoutubeTemplateHandler
 
     public function renderPopupFeed()
     {
-        check_ajax_referer('wpsr-ajax-nonce', 'security');
-        $feedId     = intval($_POST['feedId']);
-        $templateId = intval($_POST['templateId']);
+        if (!check_ajax_referer('wpsr-ajax-nonce', 'security', false)) {
+            wp_send_json_error(['message' => __('Security validation failed.', 'wp-social-reviews')], 403);
+        }
 
-        $app                 = app::getInstance();
-        $shortcodeController = new ShortcodeController();
+        $feedId     = Arr::get($_REQUEST, 'feedId', ''); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce verified above
+        $feedId     = is_scalar($feedId) ? sanitize_text_field(wp_unslash((string) $feedId)) : '';
+        $templateId = absint(Arr::get($_REQUEST, 'templateId')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce verified above
 
-        $template_meta = $shortcodeController->templateMeta($templateId, 'youtube');
-        $feed          = (new YoutubeFeed())->getTemplateMeta($template_meta, $templateId);
-        $settings      = $shortcodeController->formatFeedSettings($feed);
+        if ($feedId === '') {
+            wp_send_json_error(['message' => __('Invalid feed.', 'wp-social-reviews')], 400);
+        }
 
-        echo $app->view->make('public.feeds-templates.youtube.popup', array(
+        $app = App::getInstance();
+        $shortcodeHandler = new ShortcodeHandler();
+
+        if (!$shortcodeHandler->isPublicRenderableTemplate($templateId)) {
+            wp_send_json_error(['message' => __('Invalid template.', 'wp-social-reviews')], 403);
+        }
+
+        $template_meta = $shortcodeHandler->templateMeta($templateId, 'youtube');
+        $feeds = (new YoutubeFeed())->getTemplateMeta($template_meta, $templateId);
+        $settings = $shortcodeHandler->formatFeedSettings($feeds);
+
+        $feeds = Arr::get($settings, 'feeds', []);
+        $feed  = YoutubeHelper::getFeedById($feedId, $feeds);
+
+        $gdpr_settings = (new YoutubeFeed())->getGdprSettings('youtube');
+        $dp = $gdpr_settings['optimized_images'] === 'true' ? Arr::get($settings, 'header.avatar.local_avatar', '') : Arr::get($settings, 'header.items.0.snippet.thumbnails.high.url', '');
+        if($settings['header']){
+           $settings['header']['avatar'] = $dp;
+        }
+
+
+        $app->view->render('public.feeds-templates.youtube.popup', array(
             'header'        => $settings['header'],
-            'feed'          => $settings['feeds'][$feedId],
+            'feed'          => $feed,
             'template_meta' => $settings['feed_settings'],
+            'image_settings' => $gdpr_settings
         ));
         die();
     }
 
-    public function handleAjaxPagination()
+    /**
+     * Render a feed video as a Fluent Player instance for the inline and gallery
+     * play modes. Only the server can run Fluent Player's shortcode.
+     *
+     * @since 4.4.0
+     */
+    public function renderFluentPlayer()
     {
-        check_ajax_referer('wpsr-ajax-nonce', 'security');
-        $templateId          = intval($_POST['templateId']);
-        $page                = intval($_POST['page']);
-        $app                 = App::getInstance();
-        $shortcodeController = new ShortcodeController();
+        if (!check_ajax_referer('wpsr-ajax-nonce', 'security', false)) {
+            wp_send_json_error(['message' => __('Security validation failed.', 'wp-social-reviews')], 403);
+        }
 
-        $template_meta       = $shortcodeController->templateMeta($templateId, 'youtube');
-        $feed                = (new YoutubeFeed())->getTemplateMeta($template_meta, $templateId);
-        $feed_info           = Arr::get($feed, 'feed_info', []);
-        $settings            = $shortcodeController->formatFeedSettings($feed);
-        $pagination_settings = $shortcodeController->formatPaginationSettings($feed);
+        $templateId = absint(Arr::get($_REQUEST, 'templateId')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce verified above
+        $videoId    = sanitize_text_field(Arr::get($_REQUEST, 'videoId', '')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce verified above
+        $duration   = absint(Arr::get($_REQUEST, 'duration', 0)); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce verified above
 
-        $sinceId = ($page * $pagination_settings['paginate']);
-        $maxId   = ($sinceId + $pagination_settings['paginate']) - 1;
+        $shortcodeHandler = new ShortcodeHandler();
 
-        $html = '';
-        $html .= $app->view->make('public.feeds-templates.youtube.template1', array(
+        if (!$shortcodeHandler->isPublicRenderableTemplate($templateId)) {
+            wp_send_json_error(['message' => __('Invalid template.', 'wp-social-reviews')], 403);
+        }
+
+        $template_meta = $shortcodeHandler->templateMeta($templateId, 'youtube');
+        $feed_settings = Arr::get($template_meta, 'feed_settings', []);
+
+        $html = FluentPlayerEmbed::render($videoId, $feed_settings, [
+            'autoplay' => true,
+            // Taken from the request to skip a feed lookup. A spoofed value only
+            // shifts that visitor's own layer timing.
+            'duration' => Arr::get($feed_settings, 'video_settings.fluent_player_layers_at_end') === 'true'
+                ? $duration
+                : 0
+        ]);
+
+        if ($html === '') {
+            wp_send_json_error(['message' => __('Fluent Player is not available for this feed.', 'wp-social-reviews')], 404);
+        }
+
+        wp_send_json_success(['html' => $html]);
+    }
+
+    public function getPaginatedFeedHtml($templateId, $page)
+    {
+        $app = App::getInstance();
+        $shortcodeHandler = new ShortcodeHandler();
+
+        $template_meta = $shortcodeHandler->templateMeta($templateId, 'youtube');
+        $feed = (new YoutubeFeed())->getTemplateMeta($template_meta, $templateId);
+        $feed_info = Arr::get($feed, 'feed_info', []);
+        $settings = $shortcodeHandler->formatFeedSettings($feed);
+        $pagination_settings = $shortcodeHandler->formatPaginationSettings($feed);
+
+        $sinceId = (($page - 1) * $pagination_settings['paginate']);
+        $maxId = ($sinceId + $pagination_settings['paginate']) - 1;
+
+        return (string) $app->view->make('public.feeds-templates.youtube.template1', array(
             'templateId'    => $templateId,
             'feeds'         => $settings['feeds'],
             'feed_info'     => $feed_info,
@@ -131,7 +216,5 @@ class YoutubeTemplateHandler
             'sinceId'       => $sinceId,
             'maxId'         => $maxId
         ));
-        echo $html;
-        die();
     }
 }

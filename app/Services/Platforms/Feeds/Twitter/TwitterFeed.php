@@ -3,18 +3,21 @@
 namespace WPSocialReviews\App\Services\Platforms\Feeds\Twitter;
 
 use WpFluent\Exception;
-use WPSocialReviews\App\Models\Option;
+use WPSocialReviews\App\Services\Onboarding\OnboardingHelper;
 use WPSocialReviews\App\Services\Platforms\Feeds\BaseFeed;
 use WPSocialReviews\App\Services\Platforms\Feeds\CacheHandler;
 use WPSocialReviews\Framework\Support\Arr;
 use WPSocialReviews\App\Services\Platforms\Feeds\Config;
+use WPSocialReviews\App\Services\Platforms\Feeds\Twitter\Config as TwitterConfig;
 use WPSocialReviews\App\Services\Platforms\Feeds\Common\FeedFilters;
+use WPSocialReviews\App\Services\GlobalSettings;
 
 class TwitterFeed extends BaseFeed
 {
-    protected $consumerKey = '';
-    protected $consumerSecret = '';
-    protected $baseFeedUrl = 'https://api.twitter.com/1.1/';
+    protected $baseFeedUrl = 'https://api.twitter.com/';
+    protected $version = '1.1';
+    protected $extraFields = '';
+
     protected $totalFeed = 10;
     protected $paginate = 6;
     protected $cacheHandler;
@@ -22,33 +25,63 @@ class TwitterFeed extends BaseFeed
     public $platform = 'twitter';
     public $transient_name;
     private $cronScheduleName = 'wpsr_twitter_feed_update';
+    public $userId = null;
+    public $userName = null;
 
     public function __construct()
     {
         parent::__construct($this->platform);
         $this->cacheHandler = new CacheHandler($this->platform);
+        // (new ImageOptimizationHandler($this->platform))->registerHooks();
     }
 
-    public function verifyApiCredentials($settings = array())
+    public function pushValidPlatform($platforms)
     {
-        $requestMethod = "GET";
-        $apiUrl        = $this->baseFeedUrl . 'account/verify_credentials.json';
-        $twitterApi    = new TwitterApi($settings);
+        $isActive = get_option('wpsr_'.$this->platform.'_verification_configs');
+        if($isActive) {
+            $platforms['twitter'] = __('X (Twitter)', 'wp-social-reviews');
+        }
 
+        return $platforms;
+    }
+
+    public function verifyApiCredentials($settings = [])
+    {
+        $this->version = Arr::get($settings, 'api_version', '1.1');
+        $requestMethod = "GET";
+        $apiUrl        = $this->baseFeedUrl . $this->version . '/users/by/username/'. Arr::get($settings, 'username', '');
+        if($this->version === '1.1') {
+            $apiUrl        = $this->baseFeedUrl . $this->version . '/account/verify_credentials.json';
+        }
+
+        $twitterApi    = new TwitterApi($settings);
         try {
-            $response = $twitterApi->buildOauth($apiUrl, $requestMethod)->performRequest();
-            if (Arr::get($response, 'errors') || Arr::get($response, 'error')) {
-                $errorMessage = __('Can\'t authenticate you,please provide valid information', 'wp-social-reviews');
-                if (Arr::get($response, 'errors') && isset($response['errors'][0]['message'])) {
-                    $errorMessage = $response['errors'][0]['message'];
-                }
-                if (Arr::get($response, 'error')) {
-                    $errorMessage = $response['error'];
-                }
-                throw new \Exception($errorMessage);
+            if($this->version === '1.1') {
+                $results = $twitterApi->buildOauth($apiUrl, $requestMethod)->performRequest();
+                $data = [
+                    'username' => Arr::get($results, 'screen_name')
+                ];
+
+                return $data;
             }
 
-            return $response;
+            else {
+                $accessTokenBearer = Arr::get($settings, 'access_token_bearer', '');
+                if($accessTokenBearer) {
+                    $headers = [
+                        'Authorization' => 'Bearer ' . $accessTokenBearer,
+                    ];
+
+                    $results = $twitterApi->makeRequest($apiUrl, false, 'GET', $headers);
+                    $data = [
+                        'username' => Arr::get($results, 'data.username')
+                    ];
+
+                    return $data;
+                }
+
+                throw new \Exception('Bearer token not provided');
+            }
         } catch (\Exception $exception) {
             wp_send_json_error([
                 'message' => $exception->getMessage()
@@ -56,46 +89,41 @@ class TwitterFeed extends BaseFeed
         }
     }
 
-    public function getCredentialsSettings($args = array())
+    public function getCredentialsSettings($args = [])
     {
-        $settings = array();
-        if (Arr::get($args, 'manual_connect')) {
-            $settings['consumer_key']    = Arr::get($args, 'consumer_key');
-            $settings['consumer_secret'] = Arr::get($args, 'consumer_secret');
-        } else {
-            $settings['consumer_key']    = $this->consumerKey;
-            $settings['consumer_secret'] = $this->consumerSecret;
-        }
+        $settings = [];
+        $settings['consumer_key']    = Arr::get($args, 'consumer_key', '');
+        $settings['consumer_secret'] = Arr::get($args, 'consumer_secret', '');
         $settings['oauth_access_token']        = Arr::get($args, 'oauth_access_token');
         $settings['oauth_access_token_secret'] = Arr::get($args, 'oauth_access_token_secret');
-        $settings['manual_connect']            = Arr::get($args, 'manual_connect');
+        $settings['access_token_bearer']       = Arr::get($args, 'access_token_bearer', '');
+        $settings['api_version']               = Arr::get($args, 'api_version', '1.1');
+        $settings['username']                  = Arr::get($args, 'username', '');
         $settings['platform']                  = Arr::get($args, 'platform');
+
         $this->isTwitterConnected              = true;
 
         return $settings;
     }
 
-    public function handleCredential($args = array())
+    public function handleCredential($args = [])
     {
         $settings                = $this->getCredentialsSettings($args);
         $response                = $this->verifyApiCredentials($settings);
-        $settings['screen_name'] = Arr::get($response, 'screen_name', '');
-        $dynamicConfigs          = ['dynamic' => $settings];
+        $settings['screen_name'] = Arr::get($response, 'username', '');
+        $dynamicConfigs           = ['dynamic' => $settings];
         update_option('wpsr_twitter_verification_configs', $dynamicConfigs, 'no');
         $settings = get_option('wpsr_twitter_verification_configs');
 
         // add global twitter settings when user verified
-        $args = array(
-            'global_settings' => array(
-                'feed_cache_time'  => 60 * 60 * 6,
-                'cache_recurrence' => 'twicedaily',
-                'caching_type'     => 'page_load'
-            )
-        );
+        $args = [
+            'global_settings' => [
+                'expiration'    => 60*60*24*7, //1 week
+                'caching_type'  => 'background'
+            ]
+        ];
 
         update_option('wpsr_twitter_global_settings', $args);
-
-        $this->activateCronEvent();
 
         wp_send_json_success([
             'message'  => __('Twitter Successfully Connected!', 'wp-social-reviews'),
@@ -115,9 +143,8 @@ class TwitterFeed extends BaseFeed
     public function clearVerificationConfigs()
     {
         $settings = delete_option('wpsr_twitter_verification_configs');
-        delete_option('wpsr_twitter_global_settings');
         wp_clear_scheduled_hook($this->cronScheduleName);
-        $this->cacheHandler->clearAllCache();
+        $this->cacheHandler->clearCache();
 
         wp_send_json_success([
             'message'  => __('Twitter Successfully Disconnected!', 'wp-social-reviews'),
@@ -125,53 +152,59 @@ class TwitterFeed extends BaseFeed
         ], 200);
     }
 
-    public function getTemplateMeta($settings = array())
+    public function getTemplateMeta($settings = array(), $postId = null)
     {
-        $formatted_feed_template_meta = $settings;
+        $feed_settings = Arr::get($settings, 'feed_settings', []);
 
-        //feed settings to simplify repetitive use
-        $feed_settings = Arr::get($formatted_feed_template_meta, 'feed_settings', []);
-        //get dynamic response
-        $apiSettings = Arr::get($feed_settings, 'additional_settings', []);
-        $feed_type   = Arr::get($apiSettings, 'additional_settings.feed_type', '');
-        $count       = Arr::get($apiSettings, 'additional_settings.feed_count', $this->totalFeed);
-
-        $response       = $this->apiConnectionResponse($feed_type, $count, $formatted_feed_template_meta);
-        $filterSettings = Arr::get($feed_settings, 'filters', []);
-
+        $response       = $this->apiConnectionResponse($settings);
         if (isset($response['error_message'])) {
             $filterResponse = $response;
         } else {
-            $filterResponse = (new FeedFilters())->filterFeedResponse($this->platform, $filterSettings, $response);
+            $filterResponse = (new FeedFilters())->filterFeedResponse($this->platform, $feed_settings, $response);
         }
 
-        $formatted_feed_template_meta['dynamic']       = Arr::get($filterResponse, 'items', []);
-        $formatted_feed_template_meta['header']        = Arr::get($filterResponse, 'header', []);
-        $formatted_feed_template_meta['error_message'] = Arr::get($filterResponse, 'error_message', []);
+        $settings['dynamic']  = $filterResponse;
+        $settings['api_version'] = $this->version;
 
-        return $formatted_feed_template_meta;
+        if (Arr::get($settings, 'feed_settings.created_from_onboarding') && $postId) {
+            OnboardingHelper::applyOnboardingSettings($postId,'twitter', $settings);
+        }
+        return $settings;
     }
 
-    public function getEditorSettings($postId = null)
+    public function getEditorSettings($args = [])
     {
+        $postId = Arr::get($args, 'postId');
+        $twitterConfig = new TwitterConfig();
+
         $feed_template_meta = get_post_meta($postId, '_wpsr_template_config', true);
-        $feed_settings      = Arr::get($feed_template_meta, 'feed_settings', []);
+        $feed_template_style_meta = get_post_meta($postId, '_wpsr_template_styles_config', true);
+        $decodedMeta        = json_decode($feed_template_meta, true);
+        $feed_settings      = Arr::get($decodedMeta, 'feed_settings', []);
         $feed_settings      = Config::formatTwitterConfig($feed_settings, array());
-        $settings           = $this->getTemplateMeta($feed_settings);
+        $settings           = $this->getTemplateMeta($feed_settings, $postId);
+
+        $settings['styles_config'] = $twitterConfig->formatStylesConfig(json_decode($feed_template_style_meta, true), $postId);
         $templateDetails    = get_post($postId);
 
         wp_send_json_success([
             'message'          => __('Success', 'wp-social-reviews'),
             'settings'         => $settings,
             'template_details' => $templateDetails,
+            'elements'  => $twitterConfig->getStyleElement(),
+            'default_styles' => $twitterConfig->formatStylesConfig([], $postId)
         ], 200);
     }
 
     public function editEditorSettings($configs = array(), $postId = null)
     {
+        $styles_config = Arr::get($configs, 'styles_config');
+
         $feed_settings = Arr::get($configs, 'feed_settings', []);
         $feed_settings = Config::formatTwitterConfig($feed_settings, array());
-        $settings      = $this->getTemplateMeta($feed_settings);
+        $settings      = $this->getTemplateMeta($feed_settings, $postId);
+
+        $settings['styles_config'] = $styles_config;
         wp_send_json_success([
             'message'  => __('Twitter Settings Updated', 'wp-social-reviews'),
             'settings' => $settings,
@@ -180,7 +213,26 @@ class TwitterFeed extends BaseFeed
 
     public function updateEditorSettings($settings = array(), $postId = null)
     {
-        update_post_meta($postId, '_wpsr_template_config', $settings);
+        if(defined('WPSOCIALREVIEWS_PRO') && class_exists('\WPSocialReviewsPro\App\Services\TemplateCssHandler')){
+            (new \WPSocialReviewsPro\App\Services\TemplateCssHandler())->saveCss($settings, $postId);
+        }
+
+        // Remove template from onboarding sessions since it's now been edited
+        if (Arr::get($settings, 'feed_settings.created_from_onboarding')) {
+            OnboardingHelper::removeFromOnboardingSessions($postId);
+        }
+
+        $unsetKeys = ['dynamic', 'header', 'styles_config', 'styles', 'responsive_styles'];
+        foreach ($unsetKeys as $key){
+            if(Arr::get($settings, $key, false)){
+                unset($settings[$key]);
+            }
+        }
+
+        $encodedMeta        = json_encode($settings, JSON_UNESCAPED_UNICODE);
+        update_post_meta($postId, '_wpsr_template_config', wp_slash($encodedMeta));
+
+        $this->cacheHandler->clearPageCaches($this->platform);
         wp_send_json_success([
             'message' => __('Template Saved Successfully!!', 'wp-social-reviews')
         ], 200);
@@ -219,155 +271,251 @@ class TwitterFeed extends BaseFeed
      * @param string $feed_type
      * @param string $hashtag
      *
-     * @return string
+     * @return void
      * @since 2.0.0
      */
-    public function setGetFieldsString(string $name, int $count, string $feed_type, string $hashtag)
+    public function setGetFieldsString($name, $count, $feed_type, $hashtag)
     {
-        $get_field = '?count=' . intval($count);
+        $count = (int) $count;
+        $get_field = '?count=' . $count;
         if ($feed_type === 'user_timeline') {
-            $get_field = "?screen_name=" . $name . "&count=" . intval($count) . "&tweet_mode=extended&exclude_replies=true";
+            $get_field = "?screen_name=" . $name . "&count=" . $count . "&tweet_mode=extended&exclude_replies=true";
         } elseif ($feed_type === 'home_timeline') {
-            $get_field = '?count=' . intval($count) . "&tweet_mode=extended&exclude_replies=true";
+            $get_field = '?count=' . $count . "&tweet_mode=extended&exclude_replies=true";
         } elseif (($feed_type === 'hashtag' || $feed_type === 'user_mentions') && defined('WPSOCIALREVIEWS_PRO')) {
             $get_field = apply_filters('wpsocialreviews/twitter_set_get_field', $feed_type, $count, $hashtag);
         }
 
-        return $get_field;
+        $this->extraFields = $get_field;
     }
 
     /**
      * sets the complete url for API endpoint
      *
-     * @param string $feed_type
+     * @param string $apiType
      *
      * @return string
      * @since 2.0.0
      */
-    public function setBaseUrl(string $feed_type)
+    public function makeApiUrl($apiType)
     {
-        $api_base_url = '';
-        if ($feed_type === 'user_timeline') {
-            $api_base_url = $this->baseFeedUrl . 'statuses/user_timeline.json';
-        } elseif ($feed_type === 'home_timeline') {
-            $api_base_url = $this->baseFeedUrl . 'statuses/home_timeline.json';
-        } elseif (($feed_type === 'hashtag' || $feed_type === 'user_mentions') && defined('WPSOCIALREVIEWS_PRO')) {
-            $api_base_url = apply_filters('wpsocialreviews/set_twitter_api_base_url', $feed_type, $this->baseFeedUrl);
+        $apiUrl = '';
+        if($apiType === 'header') {
+            if($this->version === '1.1') {
+               return $this->baseFeedUrl . $this->version . '/account/verify_credentials.json';
+            }
+
+            if(!empty($this->userName)) {
+                $userFields = "created_at,description,entities,id,location,name,pinned_tweet_id,profile_image_url,protected,public_metrics,url,username,verified,verified_type";
+                return $this->baseFeedUrl . $this->version . '/users/by/username/' . $this->userName . "?user.fields=" . $userFields;
+            }
+        } else if ($apiType === 'user_timeline') {
+            if($this->version === '1.1') {
+                return $this->baseFeedUrl . $this->version . '/statuses/user_timeline.json';
+            }
+
+            if(!empty($this->userId)) {
+                $mediaFields = 'duration_ms,height,media_key,preview_image_url,type,url,width,public_metrics,variants';
+                $tweetFields = 'attachments,author_id,context_annotations,conversation_id,created_at,entities,geo,id,in_reply_to_user_id,possibly_sensitive,referenced_tweets,reply_settings,source,text,lang,public_metrics';
+                $userFields = 'created_at,description,entities,id,location,name,profile_image_url,public_metrics,url,username,verified,verified_type';
+                $fields = '?exclude=replies' . '&tweet.fields=' . $tweetFields . '&user.fields=' . $userFields . '&media.fields=' . $mediaFields . '&max_results=10&expansions=attachments.media_keys,referenced_tweets.id,author_id,referenced_tweets.id.author_id';
+                return $this->baseFeedUrl . $this->version. '/users/' . $this->userId . '/tweets' . $fields;
+            }
         }
 
-        return $api_base_url;
+        return $apiUrl;
     }
 
-    public function sendApiRequest($settings, $get_field, $api_base_url, $feed_type, $name)
+    public function sendHeaderApiRequest($settings)
     {
-        $response      = array();
-        $requestMethod = "GET";
+        $this->version = Arr::get($settings, 'api_version', '1.1');
         $twitterApi    = new TwitterApi($settings);
+        $accessTokenBearer = Arr::get($settings, 'access_token_bearer');
 
-        $responseTwitter = $twitterApi->setGetfield($get_field)->buildOauth($api_base_url,
-            $requestMethod)->performRequest();
-        if (isset($responseTwitter['error'])) {
-            return array('error_message' => $responseTwitter['error']);
+        $headers = [
+            'Authorization' => 'Bearer ' . $accessTokenBearer,
+        ];
+
+        $headerCacheName    = 'twitter_feed_header_' . $this->userName;
+        $headerApiUrl = $this->makeApiUrl('header');
+
+        $headerResponse = [];
+        if(!empty($headerApiUrl)) {
+            try {
+                if($this->version === '1.1') {
+                    $results = $twitterApi->buildOauth($headerApiUrl, 'GET')->performRequest();
+                    $headerResponse = (new TwitterConfig())->formatHeader($results);
+                    if(!empty($headerResponse)) {
+                        $this->cacheHandler->createCache($headerCacheName, $headerResponse);
+                    }
+                } else {
+                    $results = $twitterApi->makeRequest($headerApiUrl, false, 'GET', $headers);
+                    $headerResponse = Arr::get($results, 'data', []);
+                    if(!empty($headerResponse)) {
+                        $this->userId = Arr::get($headerResponse, 'id', null);
+                        $this->cacheHandler->createCache($headerCacheName, $headerResponse);
+                    }
+                }
+            } catch (\Exception $exception) {
+                $error_message = $exception->getMessage();
+                return ['error' => $error_message];
+            }
         }
 
-        if ($feed_type === 'hashtag' && defined('WPSOCIALREVIEWS_PRO')) {
-            $responseTwitter = apply_filters('wpsocialreviews/twitter_feed_response', $responseTwitter);
-        }
-
-        $this->cacheHandler->createFeedCache($this->transient_name, $responseTwitter);
-        $response['items'] = $responseTwitter;
-
-        if (defined('WPSOCIALREVIEWS_PRO') && ($feed_type === 'user_timeline' || $feed_type === 'home_timeline')) {
-            $headerCacheName    = 'twitter_feed_header_' . $name;
-            $headerResponse     = $this->headerResponse($twitterApi, $name, $headerCacheName);
-            $response['header'] = $headerResponse;
-        }
-
-        return $response;
+        return $headerResponse;
     }
 
-    public function headerResponse($twitterApi, $name, $headerCacheName)
+    public function sendFeedsApiRequest($settings, $feed_type)
     {
-        $headerResponse = apply_filters('wpsocialreviews/twitter_feed_header_api_response', $twitterApi,
-            $name, $this->baseFeedUrl);
+        $this->version = Arr::get($settings, 'api_version', '1.1');
+        $twitterApi    = new TwitterApi($settings);
+        $accessTokenBearer = Arr::get($settings, 'access_token_bearer');
+
+        $headers = [
+            'Authorization' => 'Bearer ' . $accessTokenBearer,
+        ];
+
+        $responseTwitter = [];
+        $tweetsApiUrl = $this->makeApiUrl($feed_type);
+
+        if(!empty($tweetsApiUrl)) {
+            try {
+                if($this->version === '1.1') {
+                    $results = $twitterApi->setGetfield($this->extraFields)->buildOauth($tweetsApiUrl, 'GET')->performRequest();
+                    if(!empty($results)) {
+                        $responseTwitter = (new TwitterConfig())->formatAllOldFeeds($results);
+                        $this->cacheHandler->createCache($this->transient_name, $responseTwitter);
+                    }
+                }
+
+                else {
+                    $results = $twitterApi->makeRequest($tweetsApiUrl, false, 'GET', $headers);
+                    if(!empty($results)) {
+                        $responseTwitter = (new TwitterConfig())->formatAllNewFeeds($results);
+                        $this->cacheHandler->createCache($this->transient_name, $responseTwitter);
+                    }
+                }
+            } catch (\Exception $exception) {
+                $error_message = $exception->getMessage();
+                return ['error' => $error_message];
+            }
+        }
+
+        return $responseTwitter;
+    }
+
+    public function sendApiRequest($settings, $feed_type)
+    {
+        if ($feed_type !== 'hashtag') {
+            $this->sendHeaderApiRequest($settings);
+        }
+
+        $this->sendFeedsApiRequest($settings, $feed_type);
+    }
+
+    public function headerResponse($twitterObj, $username, $headerCacheName, $headers)
+    {
+        $headerResponse = apply_filters('wpsocialreviews/twitter_feed_header_api_response', $twitterObj, $username, $this->baseFeedUrl, $headers);
+
         $hasError       = isset($headerResponse['error']);
         if (!$hasError) {
-            $this->cacheHandler->createFeedCache($headerCacheName, $headerResponse);
-
+            $this->cacheHandler->createCache($headerCacheName, $headerResponse);
             return $headerResponse;
         }
     }
 
-    public function apiConnectionResponse($feed_type, $count, $newConfigs = null)
+    public function apiConnectionResponse($newConfigs = [])
     {
         //do not cache if no tweets found
         $configs = get_option('wpsr_twitter_verification_configs');
-        $name    = $hashtag = '';
-        if ($newConfigs) {
-            $newConfigs = $newConfigs['feed_settings']['additional_settings'];
-            $feed_type  = isset($newConfigs['feed_type']) ? $newConfigs['feed_type'] : '';
-            $count      = isset($newConfigs['feed_count']) ? $newConfigs['feed_count'] : '';
-            $name       = isset($newConfigs['screen_name']) ? $newConfigs['screen_name'] : '';
-            $hashtag    = isset($newConfigs['hashtag']) ? $newConfigs['hashtag'] : '';
-        }
-        if (!$name) {
-            //for old settings
-            if (isset($configs['dynamic']['screen_name'])) {
-                $name = $configs['dynamic']['screen_name'];
-            }
+
+        $newConfigs = Arr::get($newConfigs, 'feed_settings.additional_settings');
+        $feed_type  = Arr::get($newConfigs, 'feed_type', '');
+        $count      = Arr::get($newConfigs, 'feed_count', '');
+        $name       = Arr::get($newConfigs, 'screen_name', '');
+        $hashtag    = Arr::get($newConfigs, 'hashtag', '');
+        $this->userName = $name;
+
+        $settings = [];
+        if (!empty(Arr::get($configs, 'dynamic'))) {
+            $settings = $this->getCredentialsSettings(Arr::get($configs, 'dynamic'));
         }
 
-        $settings = array();
-        if (!empty($configs) && is_array($configs)) {
-            $settings = $this->getCredentialsSettings($configs['dynamic']);
-        }
-
-        if ($name) {
+        if (!empty($name)) {
             $this->transient_name = $this->setTransientName($feed_type, $count, $name, $hashtag);
-            $response             = array();
-            // check cache data exist or not
-            if (false !== $this->cacheHandler->checkFeedCacheExists($this->transient_name)) {
-                $response['items'] = $this->cacheHandler->getFeedCache($this->transient_name);
-                if (defined('WPSOCIALREVIEWS_PRO') && ($feed_type === 'user_timeline' || $feed_type === 'home_timeline')) {
-                    $headerCacheName = 'twitter_feed_header_' . $name;
-                    if (false !== $this->cacheHandler->checkFeedCacheExists($headerCacheName)) {
-                        $response['header'] = $this->cacheHandler->getFeedCache($headerCacheName);
-                    } else {
-                        $twitterApi         = new TwitterApi($settings);
-                        $headerResponse     = $this->headerResponse($twitterApi, $name, $headerCacheName);
+
+            $response             = [];
+            if ($feed_type !== 'hashtag') {
+                // check cache data exist or not
+                $headerCacheName = 'twitter_feed_header_' . $name;
+                $headerResponse = $this->cacheHandler->getFeedCache($headerCacheName);
+                if (!empty($headerResponse)) {
+                    //we may need to format this previously connected account here if already not formatted
+                    //this is for previous version compatibility
+                    if(!Arr::get($headerResponse, 'formatted')) {
+                        $headerResponse = (new TwitterConfig())->formatHeader($headerResponse);
+                        $headerCacheName    = 'twitter_feed_header_' . $this->userName;
+                        $this->cacheHandler->createCache($headerCacheName, $headerResponse);
+                    }
+
+                    if(Arr::get($headerResponse, 'formatted')) {
+                        unset($headerResponse['formatted']);
+                    }
+
+                    $response['header'] = $headerResponse;
+                } else {
+                    $headerResponse = $this->sendHeaderApiRequest($settings);
+                    if(!empty($headerResponse) && !Arr::get($headerResponse, 'error')) {
                         $response['header'] = $headerResponse;
                     }
                 }
-            } else {
-                if ($this->isTwitterConnected) {
-                    $get_field    = $this->setGetFieldsString($name, $count, $feed_type, $hashtag);
-                    $api_base_url = $this->setBaseUrl($feed_type);
-                    $response     = $this->sendApiRequest($settings, $get_field, $api_base_url, $feed_type, $name);
+
+                $this->userId = Arr::get($headerResponse, 'id', null);
+            }
+
+            if ($this->isTwitterConnected) {
+                $tweetResponse = $this->cacheHandler->getFeedCache($this->transient_name);
+
+                if (!empty($tweetResponse)) {
+                    //we may need to format this previously connected account here if already not formatted
+                    //this is for previous version compatibility
+                    if(!Arr::get($tweetResponse, 'formatted')) {
+                        $tweetResponse = (new TwitterConfig())->formatAllOldFeeds($tweetResponse);
+                        $this->cacheHandler->createCache($this->transient_name, $tweetResponse);
+                    }
+
+                    if(Arr::get($tweetResponse, 'formatted')) {
+                        unset($tweetResponse['formatted']);
+                    }
+
+                    $response['items'] = $tweetResponse;
                 } else {
-                    return array(
-                        'error_message' => __('Please set your twitter configuration correctly!!', 'wp-social-reviews')
-                    );
+                    $this->setGetFieldsString($name, $count, $feed_type, $hashtag);
+                    $tweetResponse = $this->sendFeedsApiRequest($settings, $feed_type);
+                    if(!empty($tweetResponse) && !Arr::get($tweetResponse, 'error')) {
+                        $response['items'] = $tweetResponse;
+                    }
                 }
+            } else {
+                return ['error_message' => __('Please set your twitter configuration correctly!!', 'wp-social-reviews')];
             }
 
             return $response;
         }
     }
 
-    public function doCronEvent()
+    public function updateCachedFeeds($caches)
     {
-        $settings    = get_option('wpsr_twitter_global_settings');
-        $cachingType = Arr::get($settings, 'global_settings.caching_type', 'page_load');
+        //update cron schedule with new one in next run for old users
+       $cronSchedule = get_option('wpsr_twitter_global_settings');
+       if($cronSchedule) {
+           if(Arr::get($cronSchedule, 'global_settings.expiration', 0) < 604800) {
+               $cronSchedule['global_settings']['expiration'] = 604800;
+               update_option('wpsr_twitter_global_settings', $cronSchedule);
+           }
+       }
 
-        if ($cachingType === 'background') {
-            $this->updateCachedFeeds();
-        }
-    }
-
-    public function updateCachedFeeds()
-    {
-        $caches   = Option::where('option_name', 'LIKE', '_transient_wpsr_twitter_pc%')->get();
-        $caches   = json_decode($caches, true);
+        $this->cacheHandler->clearPageCaches($this->platform);
         $settings = get_option('wpsr_twitter_verification_configs');
 
         if ($settings && isset($settings['dynamic'])) {
@@ -376,38 +524,38 @@ class TwitterFeed extends BaseFeed
                 $optionName = $cache['option_name'];
 
                 $name_position    = strpos($optionName, '_name_');
-                $hashtag_position = strpos($optionName, 'hashtag');
+                $hashtag = '';
                 $hash_position    = strpos($optionName, '_#');
-                $cache_position   = strpos($optionName, 'twitter_');
+                $cache_position   = 0;
                 $num_position     = strpos($optionName, '_num');
                 $screenName       = '';
                 if ($name_position) {
-                    $feedType   = substr($optionName, $cache_position + 11, $name_position - $cache_position - 11);
+                    $feedType   = substr($optionName, $cache_position, $name_position);
                     $screenName = substr($optionName, $name_position + 6, $num_position - $name_position - 6);
-                } elseif ($hashtag_position) {
-                    $feedType = substr($optionName, $cache_position + 11, $hash_position - $cache_position - 11);
+                } elseif ($hash_position) {
+                    $feedType = substr($optionName, $cache_position, $hash_position);
+					$hashtag = substr($optionName, $hash_position + 1, $num_position - ($hash_position + 1));
                 } else {
-                    $feedType = substr($optionName, $cache_position + 11, $num_position - $cache_position - 11);
+                    $feedType = substr($optionName, $cache_position, $num_position);
                 }
+
                 $totalFeed = substr($optionName, $num_position + 4);
                 $totalFeed = intval($totalFeed);
+                $this->userName = $screenName;
 
-                $feedSettings['feed_type']   = $feedType;
-                $feedSettings['feed_count']  = $totalFeed;
-                $feedSettings['screen_name'] = $screenName;
+                $this->setGetFieldsString($screenName, $totalFeed, $feedType, $hashtag);
 
-                $get_field            = $this->setGetFieldsString($screenName, $totalFeed, $feedType, '');
-                $api_base_url         = $this->setBaseUrl($feedType);
-                $this->transient_name = $this->setTransientName($feedType, $totalFeed, $screenName, '');
+                $this->transient_name = $this->setTransientName($feedType, $totalFeed, $screenName, $hashtag);
 
-                $this->sendApiRequest($settings, $get_field, $api_base_url, $feedType, $screenName);
+                $this->sendApiRequest($settings, $feedType);
             }
         }
     }
 
-    public function clearCache(string $cacheType)
+    public function clearCache()
     {
-        $this->cacheHandler->clearCache($cacheType);
+        $this->cacheHandler->clearPageCaches($this->platform);
+        $this->cacheHandler->clearCache();
         wp_send_json_success([
             'message' => __('Cache cleared successfully!', 'wp-social-reviews'),
         ], 200);

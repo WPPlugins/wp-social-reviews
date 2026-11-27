@@ -2,7 +2,10 @@
 
 namespace WPSocialReviews\App\Services\Platforms\Feeds;
 
+use WPSocialReviews\App\Services\GlobalSettings;
 use WPSocialReviews\App\Services\Platforms\Feeds\Instagram\Helper as InstagramHelper;
+use WPSocialReviews\App\Services\Platforms\Feeds\Facebook\Helper as FacebookHelper;
+
 use WPSocialReviews\Framework\Support\Arr;
 
 class Config
@@ -17,89 +20,115 @@ class Config
         return array(
             'feed_settings' => array(
                 'platform'               => 'twitter',
-                'template'               => isset($settings['template']) ? $settings['template'] : 'template1',
-                'layout_type'            => isset($settings['layout_type']) ? $settings['layout_type'] : 'standard',
-                'column_number'          => isset($settings['column_number']) ? $settings['column_number'] : 4,
-                'column_gaps'            => isset($settings['column_gaps']) ? $settings['column_gaps'] : 'default',
+                'created_from_onboarding' => Arr::get($settings,'created_from_onboarding', false),
+                'template'               => Arr::get($settings,'template', 'template1'),
+                'layout_type'            => Arr::get($settings,'layout_type', 'standard'),
+                'column_number'          => Arr::get($settings,'column_number', '4'),
+                'responsive_column_number'  => array(
+                    'desktop'  => Arr::get($settings, 'responsive_column_number.desktop', Arr::get($settings,'column_number', '4')),
+                    'tablet'   => Arr::get($settings, 'responsive_column_number.tablet','6'),
+                    'mobile'   => Arr::get($settings, 'responsive_column_number.mobile', '12')
+                ),
+                'column_gaps'            => Arr::get($settings,'column_gaps', 'default'),
+                'enable_style'           => 'true',
                 'additional_settings'    => array(
-                    'feed_type'   => isset($settings['additional_settings']['feed_type']) ? $settings['additional_settings']['feed_type'] : 'user_timeline',
-                    'feed_count'  => isset($settings['additional_settings']['feed_count']) ? $settings['additional_settings']['feed_count'] : 10,
-                    "screen_name" => isset($settings['additional_settings']['screen_name']) ? $settings['additional_settings']['screen_name'] : '',
-                    "hashtag"     => isset($settings['additional_settings']['hashtag']) ? $settings['additional_settings']['hashtag'] : '',
+                    'feed_type'   => Arr::get($settings,'additional_settings.feed_type', 'user_timeline'),
+                    'feed_count'  => (int) Arr::get($settings,'additional_settings.feed_count', 10),
+                    "screen_name" => sanitize_text_field(Arr::get($settings,'additional_settings.screen_name', '')),
+                    "hashtag"     => sanitize_text_field(Arr::get($settings,'additional_settings.hashtag', '')),
                 ),
                 'pagination_settings'    => array(
-                    'pagination_type' => isset($settings['pagination_settings']['pagination_type']) ? $settings['pagination_settings']['pagination_type'] : 'none',
-                    'paginate'        => (isset($settings['pagination_settings']['paginate']) && !empty($settings['pagination_settings']['paginate'])) ? $settings['pagination_settings']['paginate'] : 6,
+                    'pagination_type'       => Arr::get($settings,'pagination_settings.pagination_type', 'none'),
+                    'load_more_button_text' => sanitize_text_field(Arr::get($settings, 'pagination_settings.load_more_button_text', __( 'Load More', 'wp-social-reviews' ))),
+                    'paginate'              => (int) Arr::get($settings,'pagination_settings.paginate', 6),
+                    'paginate_number'       => array(
+                        'desktop' => (int) Arr::get($settings, 'pagination_settings.paginate_number.desktop', Arr::get($settings, 'pagination_settings.paginate', 6)),
+                        'mobile'  => (int) Arr::get($settings, 'pagination_settings.paginate_number.mobile', 6)
+                    ),
                 ),
-                'carousel_settings'      => array(
-                    'autoplay'         => isset($settings['carousel_settings']['autoplay']) ? $settings['carousel_settings']['autoplay'] : 'true',
-                    'autoplay_speed'   => isset($settings['carousel_settings']['autoplay_speed']) ? intval($settings['carousel_settings']['autoplay_speed']) : 3000,
-                    'slides_to_show'   => isset($settings['carousel_settings']['slides_to_show']) ? intval($settings['carousel_settings']['slides_to_show']) : 3,
-                    'slides_to_scroll' => isset($settings['carousel_settings']['slides_to_scroll']) ? intval($settings['carousel_settings']['slides_to_scroll']) : 3,
-                    'navigation'       => isset($settings['carousel_settings']['navigation']) ? $settings['carousel_settings']['navigation'] : 'dot'
+                'carousel_settings' => array(
+                    'autoplay'         => Arr::get($settings,'carousel_settings.autoplay', 'true'),
+                    'autoplay_speed'   => (int) Arr::get($settings,'carousel_settings.autoplay_speed', 3000),
+                    'slides_to_show'   => (int) Arr::get($settings,'carousel_settings.slides_to_show', 3),
+                    'responsive_slides_to_show'  => array(
+	                    'desktop'  => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_show.desktop', Arr::get($settings, 'carousel_settings.slides_to_show', 3)),
+	                    'tablet'   => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_show.tablet',2),
+	                    'mobile'   => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_show.mobile', 1)
+                    ),
+                    'slides_to_scroll' => (int) Arr::get($settings,'carousel_settings.slides_to_scroll', 3),
+                    'responsive_slides_to_scroll' => array(
+	                    'desktop'  => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_scroll.desktop', Arr::get($settings, 'carousel_settings.slides_to_scroll', 3)),
+	                    'tablet'   => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_scroll.tablet',2),
+	                    'mobile'   => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_scroll.mobile', 1)
+                    ),
+                    'navigation'       => Arr::get($settings,'carousel_settings.navigation', 'dot')
                 ),
                 'advance_settings'       => array(
-                    'user_name'                     => isset($settings['advance_settings']['user_name']) ? $settings['advance_settings']['user_name'] : 'true',
-                    'avatar_image'                  => isset($settings['advance_settings']['avatar_image']) ? $settings['advance_settings']['avatar_image'] : 'true',
-                    'author_name'                   => isset($settings['advance_settings']['author_name']) ? $settings['advance_settings']['author_name'] : 'true',
-                    'twitter_logo'                  => isset($settings['advance_settings']['twitter_logo']) ? $settings['advance_settings']['twitter_logo'] : 'true',
-                    'tweet_text'                    => isset($settings['advance_settings']['tweet_text']) ? $settings['advance_settings']['tweet_text'] : 'true',
-                    'date'                          => isset($settings['advance_settings']['date']) ? $settings['advance_settings']['date'] : 'true',
-                    'show_reply_action'             => isset($settings['advance_settings']['show_reply_action']) ? $settings['advance_settings']['show_reply_action'] : 'true',
-                    'show_retweet_action'           => isset($settings['advance_settings']['show_retweet_action']) ? $settings['advance_settings']['show_retweet_action'] : 'true',
-                    'show_like_action'              => isset($settings['advance_settings']['show_like_action']) ? $settings['advance_settings']['show_like_action'] : 'true',
-                    'equal_height'                  => isset($settings['advance_settings']['equal_height']) ? $settings['advance_settings']['equal_height'] : 'true',
-                    'show_retweeted_tweet'          => isset($settings['advance_settings']['show_retweeted_tweet']) ? $settings['advance_settings']['show_retweeted_tweet'] : 'true',
-                    'show_quoted_tweet'             => isset($settings['advance_settings']['show_quoted_tweet']) ? $settings['advance_settings']['show_quoted_tweet'] : 'true',
-                    'show_tweet_image'              => isset($settings['advance_settings']['show_tweet_image']) ? $settings['advance_settings']['show_tweet_image'] : 'true',
-                    'show_tweet_video'              => isset($settings['advance_settings']['show_tweet_video']) ? $settings['advance_settings']['show_tweet_video'] : 'true',
-                    'show_tweet_gif'                => isset($settings['advance_settings']['show_tweet_gif']) ? $settings['advance_settings']['show_tweet_gif'] : 'true',
+                    'user_name'                     => Arr::get($settings,'advance_settings.user_name', 'true'),
+                    'avatar_image'                  => Arr::get($settings,'advance_settings.avatar_image', 'true'),
+                    'author_name'                   => Arr::get($settings,'advance_settings.author_name', 'true'),
+                    'twitter_logo'                  => Arr::get($settings,'advance_settings.twitter_logo', 'true'),
+                    'tweet_text'                    => Arr::get($settings,'advance_settings.tweet_text', 'true'),
+                    'date'                          => Arr::get($settings,'advance_settings.date', 'true'),
+                    'tweet_action_target'           => Arr::get($settings,'advance_settings.tweet_action_target', '_blank'),
+                    'show_reply_action'             => Arr::get($settings,'advance_settings.show_reply_action', 'true'),
+                    'show_retweet_action'           => Arr::get($settings,'advance_settings.show_retweet_action', 'true'),
+                    'show_like_action'              => Arr::get($settings,'advance_settings.show_like_action', 'true'),
+                    'equal_height'                  => Arr::get($settings,'advance_settings.equal_height', 'false'),
+                    'show_retweeted_tweet'          => Arr::get($settings,'advance_settings.show_retweeted_tweet', 'true'),
+                    'show_quoted_tweet'             => Arr::get($settings,'advance_settings.show_quoted_tweet', 'true'),
+                    'show_tweet_image'              => Arr::get($settings,'advance_settings.show_tweet_image', 'true'),
+                    'show_tweet_video'              => Arr::get($settings,'advance_settings.show_tweet_video', 'true'),
+                    'show_tweet_gif'                => Arr::get($settings,'advance_settings.show_tweet_gif', 'true'),
                     'show_image_video_popup'        => $isPopup,
-                    'show_twitter_card'             => isset($settings['advance_settings']['show_twitter_card']) ? $settings['advance_settings']['show_twitter_card'] : 'false',
-                    'show_card_for_third_party_url' => isset($settings['advance_settings']['show_card_for_third_party_url']) ? $settings['advance_settings']['show_card_for_third_party_url'] : 'false',
+                    'show_twitter_card'             => Arr::get($settings,'advance_settings.show_twitter_card', 'false'),
+                    'show_card_for_third_party_url' => Arr::get($settings,'advance_settings.show_card_for_third_party_url', 'false'),
                 ),
                 'header_settings'        => array(
-                    'show_header'       => isset($settings['header_settings']['show_header']) ? $settings['header_settings']['show_header'] : 'true',
-                    'show_total_tweets' => isset($settings['header_settings']['show_total_tweets']) ? $settings['header_settings']['show_total_tweets'] : 'true',
-                    'show_following'    => isset($settings['header_settings']['show_following']) ? $settings['header_settings']['show_following'] : 'true',
-                    'show_followers'    => isset($settings['header_settings']['show_followers']) ? $settings['header_settings']['show_followers'] : 'true',
-                    // 'show_follow_button' => isset($settings['header_settings']['show_follow_button']) ? $settings['header_settings']['show_follow_button'] : 'true',
-                    'show_name'         => isset($settings['header_settings']['show_name']) ? $settings['header_settings']['show_name'] : 'true',
-                    'show_user_name'    => isset($settings['header_settings']['show_user_name']) ? $settings['header_settings']['show_user_name'] : 'true',
-                    'show_avatar'       => isset($settings['header_settings']['show_avatar']) ? $settings['header_settings']['show_avatar'] : 'true',
-                    'show_description'  => isset($settings['header_settings']['show_description']) ? $settings['header_settings']['show_description'] : 'true',
-                    'show_banner_image' => isset($settings['header_settings']['show_banner_image']) ? $settings['header_settings']['show_banner_image'] : 'true',
-                    'show_location'     => isset($settings['header_settings']['show_location']) ? $settings['header_settings']['show_location'] : 'true',
+                    'show_header'       => Arr::get($settings,'header_settings.show_header', 'true'),
+                    'show_total_tweets' => Arr::get($settings,'header_settings.show_total_tweets', 'true'),
+                    'show_following'    => Arr::get($settings,'header_settings.show_following', 'true'),
+                    'show_followers'    => Arr::get($settings,'header_settings.show_followers', 'true'),
+                    'show_name'         => Arr::get($settings,'header_settings.show_name', 'true'),
+                    'show_user_name'    => Arr::get($settings,'header_settings.show_user_name', 'true'),
+                    'show_avatar'       => Arr::get($settings,'header_settings.show_avatar', 'true'),
+                    'show_description'  => Arr::get($settings,'header_settings.show_description', 'true'),
+                    'show_banner_image' => Arr::get($settings,'header_settings.show_banner_image', 'true'),
+                    'show_location'     => Arr::get($settings,'header_settings.show_location', 'true'),
                 ),
                 'follow_button_settings' => array(
-                    'display_follow_button'  => isset($settings['follow_button_settings']['display_follow_button']) ? $settings['follow_button_settings']['display_follow_button'] : 'true',
-                    'follow_button_text'     => isset($settings['follow_button_settings']['follow_button_text']) ? $settings['follow_button_settings']['follow_button_text'] : __('Follow',
-                        'wp-social-reviews'),
-                    'follow_button_position' => isset($settings['follow_button_settings']['follow_button_position']) ? $settings['follow_button_settings']['follow_button_position'] : 'header',
+                    'display_follow_button'  => Arr::get($settings,'follow_button_settings.display_follow_button', 'true'),
+                    'follow_button_text'     => sanitize_text_field(Arr::get($settings,'follow_button_settings.follow_button_text', __('Follow', 'wp-social-reviews'))),
+                    'follow_button_position' => Arr::get($settings,'follow_button_settings.follow_button_position', 'header'),
                 ),
                 'filters'                => array(
-                    'total_posts'      => isset($settings['filters']['total_posts']) ? intval($settings['filters']['total_posts']) : 50,
-                    'post_order'       => isset($settings['filters']['post_order']) ? $settings['filters']['post_order'] : 'ascending',
-                    'includes_inputs'  => isset($settings['filters']['includes_inputs']) ? $settings['filters']['includes_inputs'] : '',
-                    'excludes_inputs'  => isset($settings['filters']['excludes_inputs']) ? $settings['filters']['excludes_inputs'] : '',
-                    'hide_posts_by_id' => isset($settings['filters']['hide_posts_by_id']) ? $settings['filters']['hide_posts_by_id'] : ''
+                    'total_posts'      => (int) Arr::get($settings,'filters.total_posts', 50),
+                    'total_posts_number'  => array(
+                        'desktop'  => (int) Arr::get($settings, 'filters.total_posts_number.desktop', Arr::get($settings,'filters.total_posts', 50)),
+                        'mobile'   => (int) Arr::get($settings, 'filters.total_posts_number.mobile', Arr::get($settings,'filters.total_posts', 50))
+                    ),
+                    'post_order'       => Arr::get($settings,'filters.post_order', 'ascending'),
+                    'includes_inputs'  => sanitize_text_field(Arr::get($settings,'filters.includes_inputs', '')),
+                    'excludes_inputs'  => sanitize_text_field(Arr::get($settings,'filters.excludes_inputs', '')),
+                    'hide_posts_by_id' => sanitize_text_field(Arr::get($settings,'filters.hide_posts_by_id', ''))
                 ),
                 'popup_settings'         => array(
-                    'autoplay'            => isset($settings['popup_settings']['autoplay']) ? $settings['popup_settings']['autoplay'] : 'true',
-                    'display_sidebar'     => isset($settings['popup_settings']['display_sidebar']) ? $settings['popup_settings']['display_sidebar'] : 'true',
-                    'user_name'           => isset($settings['popup_settings']['user_name']) ? $settings['popup_settings']['user_name'] : 'true',
-                    'avatar_image'        => isset($settings['popup_settings']['avatar_image']) ? $settings['popup_settings']['avatar_image'] : 'true',
-                    'author_name'         => isset($settings['popup_settings']['author_name']) ? $settings['popup_settings']['author_name'] : 'true',
-                    'twitter_logo'        => isset($settings['popup_settings']['twitter_logo']) ? $settings['popup_settings']['twitter_logo'] : 'true',
-                    'tweet_text'          => isset($settings['popup_settings']['tweet_text']) ? $settings['popup_settings']['tweet_text'] : 'true',
-                    'display_date'        => isset($settings['popup_settings']['display_date']) ? $settings['popup_settings']['display_date'] : 'true',
-                    'show_reply_action'   => isset($settings['popup_settings']['show_reply_action']) ? $settings['popup_settings']['show_reply_action'] : 'true',
-                    'show_retweet_action' => isset($settings['popup_settings']['show_retweet_action']) ? $settings['popup_settings']['show_retweet_action'] : 'true',
-                    'show_like_action'    => isset($settings['popup_settings']['show_like_action']) ? $settings['popup_settings']['show_like_action'] : 'true',
-                )
+                    'autoplay'            => Arr::get($settings,'popup_settings.autoplay', 'true'),
+                    'display_sidebar'     => Arr::get($settings,'popup_settings.display_sidebar', 'true'),
+                    'user_name'           => Arr::get($settings,'popup_settings.user_name', 'true'),
+                    'avatar_image'        => Arr::get($settings,'popup_settings.avatar_image', 'true'),
+                    'author_name'         => Arr::get($settings,'popup_settings.author_name', 'true'),
+                    'twitter_logo'        => Arr::get($settings,'popup_settings.twitter_logo', 'true'),
+                    'tweet_text'          => Arr::get($settings,'popup_settings.tweet_text', 'true'),
+                    'display_date'        => Arr::get($settings,'popup_settings.display_date', 'true'),
+                    'show_reply_action'   => Arr::get($settings,'popup_settings.show_reply_action', 'true'),
+                    'show_retweet_action' => Arr::get($settings,'popup_settings.show_retweet_action', 'true'),
+                    'show_like_action'    => Arr::get($settings,'popup_settings.show_like_action', 'true'),
+                    'display_next_prev_arrows'  => Arr::get($settings,'popup_settings.display_next_prev_arrows', 'true'),
+                ),
             ),
-            'dynamic'       => isset($response['feed']) ? $response['feed'] : $response,
-            'header'        => isset($response['header']) ? $response['header'] : []
+            'dynamic'       => Arr::get($response,'feed', $response),
+            'header'        => Arr::get($response,'header', [])
         );
     }
 
@@ -114,102 +143,140 @@ class Config
      */
     public static function formatYoutubeConfig($settings, $response)
     {
+        $play_mode = defined('WPSOCIALREVIEWS_PRO') ? 'gallery' : 'inline';
+        $gdpr_settings = (new GlobalSettings())->getGlobalSettings('advance_settings');
+        if (Arr::get($gdpr_settings, 'has_gdpr', 'false') === 'true') {
+            $play_mode = 'youtube';
+        }
+
+        $header_layout = Arr::get($settings, 'header_settings.header_layout', 'classic');
+        if (!in_array($header_layout, array('classic', 'minimal'), true)) {
+            $header_layout = 'classic';
+        }
+
         return array(
             'feed_settings' => array(
                 'platform'                  => 'youtube',
-                'template'                  => isset($settings['template']) ? $settings['template'] : 'template1',
-                'layout_type'               => isset($settings['layout_type']) ? $settings['layout_type'] : 'grid',
-                'column_number'             => isset($settings['column_number']) ? $settings['column_number'] : '4',
-                'column_gaps'               => isset($settings['column_gaps']) ? $settings['column_gaps'] : 'default',
+                'created_from_onboarding' => Arr::get($settings,'created_from_onboarding', false),
+                'template'                  => Arr::get($settings, 'template', 'template1'),
+                'layout_type'               => Arr::get($settings, 'layout_type', 'grid'),
+                'column_number'             => Arr::get($settings, 'column_number', '4'),
+                'responsive_column_number'  => array(
+                    'desktop'  => Arr::get($settings, 'responsive_column_number.desktop', Arr::get($settings,'column_number', '4')),
+                    'tablet'   => Arr::get($settings, 'responsive_column_number.tablet','6'),
+                    'mobile'   => Arr::get($settings, 'responsive_column_number.mobile', '12')
+                ),
+                'column_gaps'               => Arr::get($settings, 'column_gaps', 'default'),
+                'enable_style'              => 'true',
                 'source_settings'           => array(
-                    'feed_type'   => isset($settings['source_settings']['feed_type']) ? $settings['source_settings']['feed_type'] : 'channel_feed',
-                    'channel_id'  => isset($settings['source_settings']['channel_id']) ? $settings['source_settings']['channel_id'] : '',
-                    'playlist_id' => isset($settings['source_settings']['playlist_id']) ? $settings['source_settings']['playlist_id'] : '',
-                    'user_name'   => isset($settings['source_settings']['user_name']) ? $settings['source_settings']['user_name'] : '',
-                    'feed_count'  => isset($settings['source_settings']['feed_count']) ? intval($settings['source_settings']['feed_count']) : 50,
-                    'search_term' => isset($settings['source_settings']['search_term']) ? $settings['source_settings']['search_term'] : '',
-                    'video_id'    => isset($settings['source_settings']['video_id']) ? $settings['source_settings']['video_id'] : '',
-                    'event_type'  => isset($settings['source_settings']['event_type']) ? $settings['source_settings']['event_type'] : 'completed',
+                    'feed_type'   => Arr::get($settings, 'source_settings.feed_type', 'channel_feed'),
+                    'channel_id'  => sanitize_text_field(Arr::get($settings, 'source_settings.channel_id', '')),
+                    'playlist_id' => sanitize_text_field(Arr::get($settings, 'source_settings.playlist_id', '')),
+                    'user_name'   => sanitize_text_field(Arr::get($settings, 'source_settings.user_name', '')),
+                    'feed_count'  => (int) Arr::get($settings, 'source_settings.feed_count', 50),
+                    'search_term' => sanitize_text_field(Arr::get($settings, 'source_settings.search_term', '')),
+                    'video_id'    => sanitize_text_field(Arr::get($settings, 'source_settings.video_id', '')),
+                    'event_type'  => Arr::get($settings, 'source_settings.event_type', 'completed'),
                 ),
                 'video_settings'            => array(
-                    'display_play_icon'        => isset($settings['video_settings']['display_play_icon']) ? $settings['video_settings']['display_play_icon'] : 'true',
-                    'display_duration'         => isset($settings['video_settings']['display_duration']) ? $settings['video_settings']['display_duration'] : 'true',
-                    'display_title'            => isset($settings['video_settings']['display_title']) ? $settings['video_settings']['display_title'] : 'true',
-                    'trim_title_words'         => isset($settings['video_settings']['trim_title_words']) ? intval($settings['video_settings']['trim_title_words']) : 8,
-                    'display_date'             => isset($settings['video_settings']['display_date']) ? $settings['video_settings']['display_date'] : 'true',
-                    'display_description'      => isset($settings['video_settings']['display_description']) ? $settings['video_settings']['display_description'] : 'true',
-                    'display_views_counter'    => isset($settings['video_settings']['display_views_counter']) ? $settings['video_settings']['display_views_counter'] : 'true',
-                    'display_likes_counter'    => isset($settings['video_settings']['display_likes_counter']) ? $settings['video_settings']['display_likes_counter'] : 'false',
-                    'display_comments_counter' => isset($settings['video_settings']['display_comments_counter']) ? $settings['video_settings']['display_comments_counter'] : 'false',
-                    'play_mode'                => isset($settings['video_settings']['play_mode']) ? $settings['video_settings']['play_mode'] : 'inline',
-                    'display_channel_name'     => isset($settings['video_settings']['display_channel_name']) ? $settings['video_settings']['display_channel_name'] : 'false',
+                    'resolution'              => Arr::get($settings,'video_settings.resolution', 'full'),
+                    'display_play_icon'        => Arr::get($settings,'video_settings.display_play_icon', 'true'),
+                    'display_duration'         => Arr::get($settings,'video_settings.display_duration', 'true'),
+                    'display_title'            => Arr::get($settings,'video_settings.display_title', 'true'),
+                    'trim_title_words'         => (int) Arr::get($settings,'video_settings.trim_title_words', 8),
+                    'display_date'             => Arr::get($settings,'video_settings.display_date', 'true'),
+                    'display_description'      => Arr::get($settings,'video_settings.display_description', 'true'),
+                    'display_views_counter'    => Arr::get($settings,'video_settings.display_views_counter', 'true'),
+                    'display_likes_counter'    => Arr::get($settings,'video_settings.display_likes_counter', 'false'),
+                    'display_comments_counter' => Arr::get($settings,'video_settings.display_comments_counter', 'false'),
+                    'play_mode'                => Arr::get($settings,'video_settings.play_mode', $play_mode),
+                    'display_channel_name'     => Arr::get($settings,'video_settings.display_channel_name', 'false'),
+                    'image_size'               => Arr::get($settings, 'video_settings.image_size', 'high'),
+                    // Fluent Player integration, see Youtube\FluentPlayerEmbed.
+                    'use_fluent_player'        => Arr::get($settings, 'video_settings.use_fluent_player', 'false'),
+                    'fluent_player_media'      => (int) Arr::get($settings, 'video_settings.fluent_player_media', 0),
+                    'fluent_player_layers_at_end' => Arr::get($settings, 'video_settings.fluent_player_layers_at_end', 'false')
                 ),
-                'carousel_settings'         => array(
-                    'autoplay'         => isset($settings['carousel_settings']['autoplay']) ? $settings['carousel_settings']['autoplay'] : 'true',
-                    'autoplay_speed'   => isset($settings['carousel_settings']['autoplay_speed']) ? intval($settings['carousel_settings']['autoplay_speed']) : 3000,
-                    'rows'             => isset($settings['carousel_settings']['rows']) ? intval($settings['carousel_settings']['rows']) : 1,
-                    'slides_to_show'   => isset($settings['carousel_settings']['slides_to_show']) ? intval($settings['carousel_settings']['slides_to_show']) : 3,
-                    'slides_to_scroll' => isset($settings['carousel_settings']['slides_to_scroll']) ? intval($settings['carousel_settings']['slides_to_scroll']) : 3,
-                    'navigation'       => isset($settings['carousel_settings']['navigation']) ? $settings['carousel_settings']['navigation'] : 'dot',
-                    'vertical'         => isset($settings['carousel_settings']['vertical']) ? $settings['carousel_settings']['vertical'] : 'false',
+                'carousel_settings' => array(
+                    'autoplay'         => Arr::get($settings,'carousel_settings.autoplay', 'true'),
+                    'autoplay_speed'   => (int) Arr::get($settings,'carousel_settings.autoplay_speed', 3000),
+                    'slides_to_show'   => (int) Arr::get($settings,'carousel_settings.slides_to_show', 3),
+                    'responsive_slides_to_show'  => array(
+	                    'desktop'  => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_show.desktop', Arr::get($settings, 'carousel_settings.slides_to_show', 3)),
+	                    'tablet'   => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_show.tablet',2),
+	                    'mobile'   => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_show.mobile', 1)
+                    ),
+                    'slides_to_scroll' => (int) Arr::get($settings,'carousel_settings.slides_to_scroll', 3),
+                    'responsive_slides_to_scroll' => array(
+	                    'desktop'  => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_scroll.desktop', Arr::get($settings, 'carousel_settings.slides_to_scroll', 3)),
+	                    'tablet'   => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_scroll.tablet',2),
+	                    'mobile'   => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_scroll.mobile', 1)
+                    ),
+                    'navigation'       => Arr::get($settings,'carousel_settings.navigation', 'dot'),
                 ),
                 'header_settings'           => array(
-                    'display_header'             => isset($settings['header_settings']['display_header']) ? $settings['header_settings']['display_header'] : 'true',
-                    'display_name'               => isset($settings['header_settings']['display_name']) ? $settings['header_settings']['display_name'] : 'true',
-                    'display_description'        => isset($settings['header_settings']['display_description']) ? $settings['header_settings']['display_description'] : 'false',
-                    'display_videos_counter'     => isset($settings['header_settings']['display_videos_counter']) ? $settings['header_settings']['display_videos_counter'] : 'true',
-                    'display_subscriber_counter' => isset($settings['header_settings']['display_subscriber_counter']) ? $settings['header_settings']['display_subscriber_counter'] : 'true',
-                    'display_views_counter'      => isset($settings['header_settings']['display_views_counter']) ? $settings['header_settings']['display_views_counter'] : 'true',
-                    'display_logo'               => isset($settings['header_settings']['display_logo']) ? $settings['header_settings']['display_logo'] : 'true',
-                    'display_banner'             => isset($settings['header_settings']['display_banner']) ? $settings['header_settings']['display_banner'] : 'true',
-                    // 'display_subscribe_button' => isset($settings['header_settings']['display_subscribe_button']) ? $settings['header_settings']['display_subscribe_button'] : 'true',
+                    'display_header'             => Arr::get($settings,'header_settings.display_header', 'true'),
+                    'header_layout'              => $header_layout,
+                    'display_name'               => Arr::get($settings,'header_settings.display_name', 'true'),
+                    'display_description'        => Arr::get($settings,'header_settings.display_description', 'false'),
+                    'display_videos_counter'     => Arr::get($settings,'header_settings.display_videos_counter', 'true'),
+                    'display_subscriber_counter' => Arr::get($settings,'header_settings.display_subscriber_counter', 'true'),
+                    'display_views_counter'      => Arr::get($settings,'header_settings.display_views_counter', 'true'),
+                    'display_logo'               => Arr::get($settings,'header_settings.display_logo', 'true'),
+                    'display_banner'             => Arr::get($settings,'header_settings.display_banner', 'true'),
+                    'custom_banner'              => Arr::get($settings,'header_settings.custom_banner', ''),
                 ),
                 'subscribe_button_settings' => array(
-                    'display_subscribe_button'  => isset($settings['subscribe_button_settings']['display_subscribe_button']) ? $settings['subscribe_button_settings']['display_subscribe_button'] : 'true',
-                    'subscribe_button_text'     => isset($settings['subscribe_button_settings']['subscribe_button_text']) ? $settings['subscribe_button_settings']['subscribe_button_text'] : __('SUBSCRIBE',
-                        'wp-social-reviews'),
-                    'subscribe_button_position' => isset($settings['subscribe_button_settings']['subscribe_button_position']) ? $settings['subscribe_button_settings']['subscribe_button_position'] : 'header',
+                    'display_subscribe_button'  => Arr::get($settings,'subscribe_button_settings.display_subscribe_button', 'true'),
+                    'subscribe_button_text'     => sanitize_text_field(Arr::get($settings,'subscribe_button_settings.subscribe_button_text', __('SUBSCRIBE', 'wp-social-reviews'))),
+                    'subscribe_button_position' => Arr::get($settings,'subscribe_button_settings.subscribe_button_position', 'header'),
                 ),
                 'popup_settings'            => array(
-                    'display_title'               => isset($settings['popup_settings']['display_title']) ? $settings['popup_settings']['display_title'] : 'true',
-                    'display_channel_name'        => isset($settings['popup_settings']['display_channel_name']) ? $settings['popup_settings']['display_channel_name'] : 'true',
-                    'display_channel_logo'        => isset($settings['popup_settings']['display_channel_logo']) ? $settings['popup_settings']['display_channel_logo'] : 'true',
-                    'display_subscribers_counter' => isset($settings['popup_settings']['display_subscribers_counter']) ? $settings['popup_settings']['display_subscribers_counter'] : 'true',
-                    'display_subscribe_button'    => isset($settings['popup_settings']['display_subscribe_button']) ? $settings['popup_settings']['display_subscribe_button'] : 'true',
-                    'display_views_counter'       => isset($settings['popup_settings']['display_views_counter']) ? $settings['popup_settings']['display_views_counter'] : 'true',
-                    'display_likes_counter'       => isset($settings['popup_settings']['display_likes_counter']) ? $settings['popup_settings']['display_likes_counter'] : 'true',
-                    'display_dislikes_counter'    => isset($settings['popup_settings']['display_dislikes_counter']) ? $settings['popup_settings']['display_dislikes_counter'] : 'true',
-                    //'display_likes_ratio'       => isset($settings['popup_settings']['display_likes_ratio']) ? $settings['popup_settings']['display_likes_ratio'] : 'true',
-                    //'display_share'             => isset($settings['popup_settings']['display_share']) ? $settings['popup_settings']['display_share'] : 'true',
-                    'display_date'                => isset($settings['popup_settings']['display_date']) ? $settings['popup_settings']['display_date'] : 'true',
-                    'display_description'         => isset($settings['popup_settings']['display_description']) ? $settings['popup_settings']['display_description'] : 'true',
-                    //'display_description_more'  => isset($settings['popup_settings']['display_description_more']) ? $settings['popup_settings']['display_description_more'] : 'true',
-                    'display_comments'            => isset($settings['popup_settings']['display_comments']) ? $settings['popup_settings']['display_comments'] : 'true',
-                    'autoplay'                    => isset($settings['popup_settings']['autoplay']) ? $settings['popup_settings']['autoplay'] : 'true',
-                    'video_loop'                  => isset($settings['popup_settings']['video_loop']) ? $settings['popup_settings']['video_loop'] : 'false',
+                    'display_title'               => Arr::get($settings,'popup_settings.display_title', 'true'),
+                    'display_channel_name'        => Arr::get($settings,'popup_settings.display_channel_name', 'true'),
+                    'display_channel_logo'        => Arr::get($settings,'popup_settings.display_channel_logo', 'true'),
+                    'display_subscribers_counter' => Arr::get($settings,'popup_settings.display_subscribers_counter', 'true'),
+                    'display_subscribe_button'    => Arr::get($settings,'popup_settings.display_subscribe_button', 'true'),
+                    'display_views_counter'       => Arr::get($settings,'popup_settings.display_views_counter', 'true'),
+                    'display_likes_counter'       => Arr::get($settings,'popup_settings.display_likes_counter', 'true'),
+                    'display_dislikes_counter'    => Arr::get($settings,'popup_settings.display_dislikes_counter', 'true'),
+                    'display_date'                => Arr::get($settings,'popup_settings.display_date', 'true'),
+                    'display_description'         => Arr::get($settings,'popup_settings.display_description', 'true'),
+                    'display_comments'            => Arr::get($settings,'popup_settings.display_comments', 'true'),
+                    'autoplay'                    => Arr::get($settings,'popup_settings.autoplay', 'true'),
+                    'video_loop'                  => Arr::get($settings,'popup_settings.video_loop', 'false'),
                 ),
                 'filters'                   => array(
-                    'total_posts'      => isset($settings['filters']['total_posts']) ? intval($settings['filters']['total_posts']) : 50,
-                    'post_order'       => isset($settings['filters']['post_order']) ? $settings['filters']['post_order'] : 'ascending',
-                    'includes_inputs'  => isset($settings['filters']['includes_inputs']) ? $settings['filters']['includes_inputs'] : '',
-                    'excludes_inputs'  => isset($settings['filters']['excludes_inputs']) ? $settings['filters']['excludes_inputs'] : '',
-                    'hide_posts_by_id' => isset($settings['filters']['hide_posts_by_id']) ? $settings['filters']['hide_posts_by_id'] : ''
+                    'total_posts'      => (int) Arr::get($settings,'filters.total_posts', 50),
+                    'total_posts_number'  => array(
+                        'desktop'  => (int) Arr::get($settings, 'filters.total_posts_number.desktop', Arr::get($settings,'filters.total_posts', 50)),
+                        'mobile'   => (int) Arr::get($settings, 'filters.total_posts_number.mobile', Arr::get($settings,'filters.total_posts', 50))
+                    ),
+                    'post_order'       => Arr::get($settings,'filters.post_order', 'ascending'),
+                    'includes_inputs'  => sanitize_text_field(Arr::get($settings,'filters.includes_inputs', '')),
+                    'excludes_inputs'  => sanitize_text_field(Arr::get($settings,'filters.excludes_inputs', '')),
+                    'hide_posts_by_id' => sanitize_text_field(Arr::get($settings,'filters.hide_posts_by_id', ''))
                 ),
                 'pagination_settings'       => array(
-                    'pagination_type' => isset($settings['pagination_settings']['pagination_type']) ? $settings['pagination_settings']['pagination_type'] : 'none',
-                    'paginate'        => (isset($settings['pagination_settings']['paginate']) && !empty($settings['pagination_settings']['paginate'])) ? $settings['pagination_settings']['paginate'] : 6,
+                    'pagination_type'       => Arr::get($settings,'pagination_settings.pagination_type', 'none'),
+                    'load_more_button_text' => sanitize_text_field(Arr::get($settings, 'pagination_settings.load_more_button_text', __('Load More', 'wp-social-reviews'))),
+                    'paginate'              => (int) Arr::get($settings,'pagination_settings.paginate', 6),
+                    'paginate_number'       => array(
+                        'desktop' => (int) Arr::get($settings, 'pagination_settings.paginate_number.desktop', Arr::get($settings, 'pagination_settings.paginate', 6)),
+                        'mobile'  => (int) Arr::get($settings, 'pagination_settings.paginate_number.mobile', 6)
+                    ),
                 ),
             ),
 
             'dynamic' => $response,
 
             'feed_info' => array(
-                'feed_type'  => isset($settings['source_settings']['feed_type']) ? $settings['source_settings']['feed_type'] : '',
-                'event_type' => isset($settings['source_settings']['event_type']) ? $settings['source_settings']['event_type'] : '',
+                'feed_type'  => Arr::get($settings,'source_settings.feed_type', ''),
+                'event_type' => Arr::get($settings,'source_settings.event_type', ''),
             ),
         );
     }
-
+    
     /**
      * Formatted All Instagram Configs
      *
@@ -224,85 +291,282 @@ class Config
         $accounts    = InstagramHelper::getUserAccounts($settings);
         $displayMode = Arr::get($settings, 'post_settings.display_mode', 'instagram');
         if (!defined('WPSOCIALREVIEWS_PRO')) {
-            $displayMode = (isset($settings['post_settings']['display_mode']) && $settings['post_settings']['display_mode'] === 'none') ? 'none' : 'instagram';
+            $displayMode = ($displayMode === 'popup') ? 'instagram' : $displayMode;
+        }
+
+        $header_layout = Arr::get($settings, 'header_settings.header_layout', 'classic');
+        if (!in_array($header_layout, array('classic', 'minimal', 'inline'), true)) {
+            $header_layout = 'classic';
+        }
+
+        return array(
+            'feed_settings' => array (
+                'platform'      => 'instagram',
+                'created_from_onboarding' => Arr::get($settings,'created_from_onboarding', false),
+                'template'      => Arr::get($settings,'template', 'template1'),
+                'layout_type'   => Arr::get($settings,'layout_type', 'grid'),
+                'column_number' => Arr::get($settings,'column_number', '4'),
+                'responsive_column_number'  => array(
+                    'desktop'  => Arr::get($settings, 'responsive_column_number.desktop', Arr::get($settings,'column_number', '4')),
+                    'tablet'   => Arr::get($settings, 'responsive_column_number.tablet','4'),
+                    'mobile'   => Arr::get($settings, 'responsive_column_number.mobile', '12')
+                ),
+                'column_gaps'   => Arr::get($settings,'column_gaps', 'default'),
+                'color_scheme'  => InstagramHelper::sanitizeColorScheme(Arr::get($settings,'color_scheme', 'light')),
+                'enable_style'  => 'true',
+
+                'source_settings' => array(
+                    'feed_type'    => Arr::get($settings,'source_settings.feed_type', 'user_account_feed'),
+                    'account_ids'  => $accounts['account_ids'],
+                    'hash_tags'    => sanitize_text_field(Arr::get($settings,'source_settings.hash_tags', '')),
+                    'hashtag_type' => Arr::get($settings,'source_settings.hashtag_type', 'top_media'),
+                ),
+
+                'carousel_settings' => array(
+                    'autoplay'         => Arr::get($settings,'carousel_settings.autoplay', 'true'),
+                    'autoplay_speed'   => (int) Arr::get($settings,'carousel_settings.autoplay_speed', 3000),
+                    'slides_to_show'   => (int) Arr::get($settings,'carousel_settings.slides_to_show', 3),
+                    'spaceBetween'     => (int) Arr::get($settings,'carousel_settings.spaceBetween', 20),
+                    'responsive_slides_to_show'  => array(
+	                    'desktop'  => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_show.desktop', Arr::get($settings, 'carousel_settings.slides_to_show', 3)),
+	                    'tablet'   => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_show.tablet',2),
+	                    'mobile'   => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_show.mobile', 1)
+                    ),
+                    'slides_to_scroll' => (int) Arr::get($settings,'carousel_settings.slides_to_scroll', 3),
+                    'responsive_slides_to_scroll' => array(
+	                    'desktop'  => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_scroll.desktop', Arr::get($settings, 'carousel_settings.slides_to_scroll', 3)),
+	                    'tablet'   => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_scroll.tablet',2),
+	                    'mobile'   => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_scroll.mobile', 1)
+                    ),
+                    'navigation'       => Arr::get($settings,'carousel_settings.navigation', 'dot')
+                ),
+
+                'header_settings' => array(
+                    'display_header'            => Arr::get($settings,'header_settings.display_header', 'true'),
+                    'header_layout'             => $header_layout,
+                    'account_to_show'           => $accounts['connected_account_id'],
+                    'display_name'              => Arr::get($settings,'header_settings.display_name', 'true'),
+                    'display_username'          => Arr::get($settings,'header_settings.display_username', 'true'),
+                    'display_avatar'            => Arr::get($settings,'header_settings.display_avatar', 'true'),
+                    'display_description'       => Arr::get($settings,'header_settings.display_description', 'true'),
+                    'display_posts_counter'     => Arr::get($settings,'header_settings.display_posts_counter', 'true'),
+                    'display_followers_counter' => Arr::get($settings,'header_settings.display_followers_counter', 'true'),
+                    'custom_profile_bio_text'   => sanitize_text_field(Arr::get($settings,'header_settings.custom_profile_bio_text', '')),
+                    'custom_profile_photo'      => Arr::get($settings,'header_settings.custom_profile_photo', ''),
+                ),
+
+                'post_settings' => array (
+                    'resolution'               => Arr::get($settings,'post_settings.resolution', 'full'),
+                    'aspect_ratio'             => Arr::get($settings,'post_settings.aspect_ratio', 'frame45'),
+                    'display_mode'             => $displayMode,
+                    'display_likes_counter'    => Arr::get($settings,'post_settings.display_likes_counter', 'true'),
+                    'display_comments_counter' => Arr::get($settings,'post_settings.display_comments_counter', 'true'),
+                    'display_caption'          => Arr::get($settings,'post_settings.display_caption', 'true'),
+                    'trim_caption_words'       => (int) Arr::get($settings,'post_settings.trim_caption_words', 15),
+                    'display_date'             => Arr::get($settings,'post_settings.display_date', 'true') === 'false' ? 'false' : 'true',
+                ),
+
+                'popup_settings' => array (
+                    'display_sidebar'       => Arr::get($settings,'popup_settings.display_sidebar', 'true'),
+                    'display_profile_photo' => Arr::get($settings,'popup_settings.display_profile_photo', 'true'),
+                    'display_username'      => Arr::get($settings,'popup_settings.display_username', 'true'),
+                    'display_caption'       => Arr::get($settings,'popup_settings.display_caption', 'true'),
+                    'display_date'          => Arr::get($settings,'popup_settings.display_date', 'true'),
+                    'display_comments'      => Arr::get($settings,'popup_settings.display_comments', 'true'),
+                    'display_cta_btn'       => Arr::get($settings,'popup_settings.display_cta_btn', 'true'),
+                    'display_next_prev_arrows'  => Arr::get($settings,'popup_settings.display_next_prev_arrows', 'true'),
+                ),
+
+                'follow_button_settings' => array (
+                    'display_follow_button'  => Arr::get($settings,'follow_button_settings.display_follow_button', 'true'),
+                    'follow_button_text'     => sanitize_text_field(Arr::get($settings,'follow_button_settings.follow_button_text', __('Follow on Instagram', 'wp-social-reviews'))),
+                    'follow_button_position' => Arr::get($settings,'follow_button_settings.follow_button_position', 'header'),
+                ),
+
+                'filters' => array (
+                    'total_posts'      => (int) Arr::get($settings,'filters.total_posts', 50),
+                    'total_posts_number'  => array(
+                        'desktop'  => (int) Arr::get($settings, 'filters.total_posts_number.desktop', Arr::get($settings,'filters.total_posts', 50)),
+                        'mobile'   => (int) Arr::get($settings, 'filters.total_posts_number.mobile', Arr::get($settings,'filters.total_posts', 50))
+                    ),
+                    'post_order'       => Arr::get($settings,'filters.post_order', 'ascending'),
+                    'post_type'        => Arr::get($settings,'filters.post_type', 'all'),
+                    'includes_inputs'  => sanitize_text_field(Arr::get($settings,'filters.includes_inputs', '')),
+                    'excludes_inputs'  => sanitize_text_field(Arr::get($settings,'filters.excludes_inputs', '')),
+                    'hide_posts_by_id' => sanitize_text_field(Arr::get($settings,'filters.hide_posts_by_id', ''))
+                ),
+
+                'pagination_settings' => array (
+                    'pagination_type'       => Arr::get($settings,'pagination_settings.pagination_type', 'none'),
+                    'load_more_button_text' => sanitize_text_field(Arr::get($settings, 'pagination_settings.load_more_button_text', __('Load More', 'wp-social-reviews'))),
+                    'paginate'              => (int) Arr::get($settings,'pagination_settings.paginate', 6),
+                    'paginate_number'       => array(
+                        'desktop' => (int) Arr::get($settings, 'pagination_settings.paginate_number.desktop', Arr::get($settings, 'pagination_settings.paginate', 6)),
+                        'mobile'  => (int) Arr::get($settings, 'pagination_settings.paginate_number.mobile', 6)
+                    ),
+                ),
+
+                'shoppable_settings' => array(
+                    'enable_shoppable'      => Arr::get($settings,'shoppable_settings.enable_shoppable', 'false'),
+                    'include_shoppable_by_hashtags'      => Arr::get($settings,'shoppable_settings.include_shoppable_by_hashtags', 'false'),
+                    'display_shoppable_icon'    => Arr::get($settings,'shoppable_settings.display_shoppable_icon', 'false'),
+                    'shoppable_feeds'           => Arr::get($settings,'shoppable_settings.shoppable_feeds', []),
+                )
+            ),
+            'dynamic'       => $response
+        );
+    }
+
+    public static function formatFacebookConfig($settings, $response)
+    {
+        $accounts    = FacebookHelper::getConncetedSourceList();
+        $selectedAccounts = Arr::get($settings, 'source_settings.selected_accounts', []);
+
+        $firstKey = '';
+        if(!empty($accounts) && empty($selectedAccounts)) {
+            $accountsKeys = array_keys($accounts);
+            $firstKey = ''.$accountsKeys[0];
+            $selectedAccounts = Arr::get($settings, 'source_settings.account_ids', [0 => $firstKey]);
+        }
+
+        $header_layout = Arr::get($settings, 'header_settings.header_layout', 'classic');
+        if (!in_array($header_layout, array('classic', 'minimal'), true)) {
+            $header_layout = 'classic';
         }
 
         return array(
             'feed_settings' => array(
-                'platform'      => 'instagram',
-                'template'      => isset($settings['template']) ? $settings['template'] : 'template1',
-                'layout_type'   => isset($settings['layout_type']) ? $settings['layout_type'] : 'grid',
-                'column_number' => isset($settings['column_number']) ? $settings['column_number'] : '4',
-                'column_gaps'   => isset($settings['column_gaps']) ? $settings['column_gaps'] : 'default',
-
-                'source_settings' => array(
-                    'feed_type'    => isset($settings['source_settings']['feed_type']) ? $settings['source_settings']['feed_type'] : 'user_account_feed',
-                    'account_ids'  => $accounts['account_ids'],//$newAccounts,
-                    'hash_tags'    => isset($settings['source_settings']['hash_tags']) ? $settings['source_settings']['hash_tags'] : '',
-                    'hashtag_type' => isset($settings['source_settings']['hashtag_type']) ? $settings['source_settings']['hashtag_type'] : 'top_media',
+                'platform'                  => 'facebook_feed',
+                'created_from_onboarding' => Arr::get($settings,'created_from_onboarding', false),
+                'template'                  => Arr::get($settings, 'template', 'template1'),
+                'layout_type'               => Arr::get($settings, 'layout_type', 'grid'),
+                'column_number'             => Arr::get($settings, 'column_number', '4'),
+                'responsive_column_number'  => array(
+                    'desktop'  => Arr::get($settings, 'responsive_column_number.desktop', Arr::get($settings,'column_number', '4')),
+                    'tablet'   => Arr::get($settings, 'responsive_column_number.tablet','6'),
+                    'mobile'   => Arr::get($settings, 'responsive_column_number.mobile', '12')
                 ),
-
-                'carousel_settings' => array(
-                    'autoplay'         => isset($settings['carousel_settings']['autoplay']) ? $settings['carousel_settings']['autoplay'] : 'true',
-                    'autoplay_speed'   => isset($settings['carousel_settings']['autoplay_speed']) ? intval($settings['carousel_settings']['autoplay_speed']) : 3000,
-                    'slides_to_show'   => isset($settings['carousel_settings']['slides_to_show']) ? intval($settings['carousel_settings']['slides_to_show']) : 3,
-                    'slides_to_scroll' => isset($settings['carousel_settings']['slides_to_scroll']) ? intval($settings['carousel_settings']['slides_to_scroll']) : 3,
-                    'navigation'       => isset($settings['carousel_settings']['navigation']) ? $settings['carousel_settings']['navigation'] : 'dot'
+                'column_gaps'               => Arr::get($settings, 'column_gaps', 'default'),
+                'enable_style'              => 'true',
+                'source_settings'  => array(
+                    'feed_type'         => Arr::get($settings, 'source_settings.feed_type', 'timeline_feed'),
+                    'selected_accounts' => $selectedAccounts,
+                    'single_album_id'  => sanitize_text_field(Arr::get($settings, 'source_settings.single_album_id', '')),
+                    'video_playlist_id'  => sanitize_text_field(Arr::get($settings, 'source_settings.video_playlist_id', '')),
+                    'feed_count'        => (int) Arr::get($settings, 'source_settings.feed_count', 50),
                 ),
-
-                'header_settings' => array(
-                    'display_header'            => isset($settings['header_settings']['display_header']) ? $settings['header_settings']['display_header'] : 'true',
-                    'account_to_show'           => $accounts['connected_account_id'],
-                    'display_name'              => isset($settings['header_settings']['display_name']) ? $settings['header_settings']['display_name'] : 'true',
-                    'display_username'          => isset($settings['header_settings']['display_username']) ? $settings['header_settings']['display_username'] : 'true',
-                    'display_avatar'            => isset($settings['header_settings']['display_avatar']) ? $settings['header_settings']['display_avatar'] : 'true',
-                    'display_description'       => isset($settings['header_settings']['display_description']) ? $settings['header_settings']['display_description'] : 'true',
-                    'display_posts_counter'     => isset($settings['header_settings']['display_posts_counter']) ? $settings['header_settings']['display_posts_counter'] : 'true',
-                    'display_followers_counter' => isset($settings['header_settings']['display_followers_counter']) ? $settings['header_settings']['display_followers_counter'] : 'true',
-                    'custom_profile_bio_text'   => isset($settings['header_settings']['custom_profile_bio_text']) ? $settings['header_settings']['custom_profile_bio_text'] : '',
-                    'custom_profile_photo'      => isset($settings['header_settings']['custom_profile_photo']) ? $settings['header_settings']['custom_profile_photo'] : '',
+                'filters'  => array(
+                    'total_posts'      => (int) Arr::get($settings,'filters.total_posts', 50),
+                    'total_posts_number'  => array(
+                        'desktop'  => (int) Arr::get($settings, 'filters.total_posts_number.desktop', Arr::get($settings,'filters.total_posts', 50)),
+                        'mobile'   => (int) Arr::get($settings, 'filters.total_posts_number.mobile', Arr::get($settings,'filters.total_posts', 50))
+                    ),
+                    'post_order'       => Arr::get($settings,'filters.post_order', 'ascending'),
+                    'display_posts'       => Arr::get($settings,'filters.display_posts', 'all'),
+                    'includes_inputs'  => sanitize_text_field(Arr::get($settings,'filters.includes_inputs', '')),
+                    'excludes_inputs'  => sanitize_text_field(Arr::get($settings,'filters.excludes_inputs', '')),
+                    'hide_posts_by_id' => sanitize_text_field(Arr::get($settings,'filters.hide_posts_by_id', '')),
+                    'show_posts_by_id' => sanitize_text_field(Arr::get($settings,'filters.show_posts_by_id', '')),
+                    'hide_shared_posts' => Arr::get($settings,'filters.hide_shared_posts', 'false'),
+                    'date_range'       => Arr::get($settings,'filters.date_range', false),
+                    'date_range_type'  => Arr::get($settings,'filters.date_range_type', 'specific_date'),
+                    'date_range_start_specific' => Arr::get($settings,'filters.date_range_start_specific', ''),
+                    'date_range_end_specific'   => Arr::get($settings,'filters.date_range_end_specific', ''),
+                    'date_range_start_relative' => Arr::get($settings,'filters.date_range_start_relative', ''),
+                    'date_range_end_relative'   => Arr::get($settings,'filters.date_range_end_relative', ''),
                 ),
-
                 'post_settings' => array(
-                    'display_mode'             => $displayMode,
-                    'display_likes_counter'    => isset($settings['post_settings']['display_likes_counter']) ? $settings['post_settings']['display_likes_counter'] : 'true',
-                    'display_comments_counter' => isset($settings['post_settings']['display_comments_counter']) ? $settings['post_settings']['display_comments_counter'] : 'true',
-                    'display_caption'          => isset($settings['post_settings']['display_caption']) ? $settings['post_settings']['display_caption'] : 'true',
-                    'trim_caption_words'       => isset($settings['post_settings']['trim_caption_words']) ? intval($settings['post_settings']['trim_caption_words']) : 0,
+                    'resolution'              => Arr::get($settings,'post_settings.resolution', 'full'),
+                    'display_mode'            => Arr::get($settings,'post_settings.display_mode', 'facebook'),
+                    'display_author_photo'    => Arr::get($settings,'post_settings.display_author_photo', 'true'),
+					'display_event_photo'     => Arr::get($settings,'post_settings.display_event_photo', 'true'),
+                    'display_author_name'     => Arr::get($settings,'post_settings.display_author_name', 'true'),
+                    'display_wp_date_format'  => Arr::get($settings,'post_settings.display_wp_date_format', 'false'),
+                    'display_date'            => Arr::get($settings,'post_settings.display_date', 'true'),
+					'display_event_name'      => Arr::get($settings,'post_settings.display_event_name', 'true'),
+					'display_event_location'  => Arr::get($settings,'post_settings.display_event_location', 'true'),
+					'display_event_interest'  => Arr::get($settings,'post_settings.display_event_interest', 'true'),
+                    'display_description'     => Arr::get($settings,'post_settings.display_description', 'true'),
+                    'display_likes_count'     => Arr::get($settings,'post_settings.display_likes_count', 'true'),
+                    'display_comments_count'  => Arr::get($settings,'post_settings.display_comments_count', 'true'),
+                    'display_media'           => Arr::get($settings,'post_settings.display_media', 'true'),
+                    'display_play_icon'       => Arr::get($settings,'post_settings.display_play_icon', 'true'),
+                    'display_duration'        => Arr::get($settings,'post_settings.display_duration', 'true'),
+                    'display_platform_icon'   => Arr::get($settings,'post_settings.display_platform_icon', 'true'),
+                    'equal_height'            => Arr::get($settings,'post_settings.equal_height', 'true'),
+                    'content_length'       => (int) Arr::get($settings,'post_settings.content_length', 15),
                 ),
-
-                'popup_settings' => array(
-                    'display_sidebar'       => isset($settings['popup_settings']['display_sidebar']) ? $settings['popup_settings']['display_sidebar'] : 'true',
-                    'display_profile_photo' => isset($settings['popup_settings']['display_profile_photo']) ? $settings['popup_settings']['display_profile_photo'] : 'true',
-                    'display_username'      => isset($settings['popup_settings']['display_username']) ? $settings['popup_settings']['display_username'] : 'true',
-                    'display_caption'       => isset($settings['popup_settings']['display_caption']) ? $settings['popup_settings']['display_caption'] : 'true',
-                    'display_date'          => isset($settings['popup_settings']['display_date']) ? $settings['popup_settings']['display_date'] : 'true',
-                    'display_comments'      => isset($settings['popup_settings']['display_comments']) ? $settings['popup_settings']['display_comments'] : 'true',
-                    'display_cta_btn'       => isset($settings['popup_settings']['display_cta_btn']) ? $settings['popup_settings']['display_cta_btn'] : 'true',
+                'header_settings' => array(
+                    'display_header'             => Arr::get($settings,'header_settings.display_header', 'true'),
+                    'header_layout'              => $header_layout,
+                    'account_to_show'            => Arr::get($settings,'header_settings.account_to_show', $firstKey),
+                    'display_cover_photo'        => Arr::get($settings,'header_settings.display_cover_photo', 'true'),
+                    'display_profile_photo'      => Arr::get($settings,'header_settings.display_profile_photo', 'true'),
+                    'display_page_name'          => Arr::get($settings,'header_settings.display_page_name', 'true'),
+                    'display_description'        => Arr::get($settings,'header_settings.display_description', 'true'),
+                    'display_likes_counter'      => Arr::get($settings,'header_settings.display_likes_counter', 'true'),
+                    'display_followers_count'    => Arr::get($settings,'header_settings.display_followers_count', 'true'),
                 ),
-
-                'follow_button_settings' => array(
-                    'display_follow_button'  => isset($settings['follow_button_settings']['display_follow_button']) ? $settings['follow_button_settings']['display_follow_button'] : 'true',
-                    'follow_button_text'     => isset($settings['follow_button_settings']['follow_button_text']) ? $settings['follow_button_settings']['follow_button_text'] : __('Follow on Instagram',
-                        'wp-social-reviews'),
-                    'follow_button_position' => isset($settings['follow_button_settings']['follow_button_position']) ? $settings['follow_button_settings']['follow_button_position'] : 'header',
+                'carousel_settings' => array(
+                    'autoplay'         => Arr::get($settings,'carousel_settings.autoplay', 'true'),
+                    'autoplay_speed'   => (int) Arr::get($settings,'carousel_settings.autoplay_speed', 3000),
+                    'slides_to_show'   => (int) Arr::get($settings,'carousel_settings.slides_to_show', 3),
+                    'spaceBetween'     => (int) Arr::get($settings,'carousel_settings.spaceBetween', 20),
+                    'responsive_slides_to_show'  => array(
+	                    'desktop'  => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_show.desktop', Arr::get($settings, 'carousel_settings.slides_to_show', 3)),
+	                    'tablet'   => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_show.tablet',2),
+	                    'mobile'   => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_show.mobile', 1)
+                    ),
+                    'slides_to_scroll' => (int) Arr::get($settings,'carousel_settings.slides_to_scroll', 3),
+                    'responsive_slides_to_scroll' => array(
+	                    'desktop'  => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_scroll.desktop', Arr::get($settings, 'carousel_settings.slides_to_scroll', 3)),
+	                    'tablet'   => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_scroll.tablet',2),
+	                    'mobile'   => (int)Arr::get($settings, 'carousel_settings.responsive_slides_to_scroll.mobile', 1)
+                    ),
+                    'navigation'       => Arr::get($settings,'carousel_settings.navigation', 'dot'),
                 ),
-
-                'filters' => array(
-                    'total_posts'      => isset($settings['filters']['total_posts']) ? intval($settings['filters']['total_posts']) : 50,
-                    'post_order'       => isset($settings['filters']['post_order']) ? $settings['filters']['post_order'] : 'ascending',
-                    'post_type'        => isset($settings['filters']['post_type']) ? $settings['filters']['post_type'] : 'all',
-                    'includes_inputs'  => isset($settings['filters']['includes_inputs']) ? $settings['filters']['includes_inputs'] : '',
-                    'excludes_inputs'  => isset($settings['filters']['excludes_inputs']) ? $settings['filters']['excludes_inputs'] : '',
-                    'hide_posts_by_id' => isset($settings['filters']['hide_posts_by_id']) ? $settings['filters']['hide_posts_by_id'] : ''
+                'popup_settings'     => array(
+                    'display_sidebar'       => Arr::get($settings,'popup_settings.display_sidebar', 'true'),
+                    'display_profile_photo' => Arr::get($settings,'popup_settings.display_profile_photo', 'true'),
+                    'display_username'      => Arr::get($settings,'popup_settings.display_username', 'true'),
+                    'display_caption'       => Arr::get($settings,'popup_settings.display_caption', 'true'),
+                    'display_date'          => Arr::get($settings,'popup_settings.display_date', 'true'),
+                    'display_comments'      => Arr::get($settings,'popup_settings.display_comments', 'true'),
+                    'display_comments_user_picture'      => Arr::get($settings,'popup_settings.display_comments_user_picture', 'true'),
+                    'display_likes_count'     => Arr::get($settings,'popup_settings.display_likes_count', 'true'),
+                    'display_cta_btn'       => Arr::get($settings,'popup_settings.display_cta_btn', 'true'),
+                    'display_next_prev_arrows'  => Arr::get($settings,'popup_settings.display_next_prev_arrows', 'true'),
                 ),
-
+                'like_button_settings' => array(
+                    'display_like_button'       => Arr::get($settings,'like_button_settings.display_like_button', 'true'),
+                    'like_button_text'          => sanitize_text_field(Arr::get($settings,'like_button_settings.like_button_text', __('Like Page', 'wp-social-reviews'))),
+                    'like_button_position'      => Arr::get($settings,'like_button_settings.like_button_position', 'header'),
+                ),
+                'share_button_settings' => array(
+                    'display_share_button'      => Arr::get($settings,'share_button_settings.display_share_button', 'true'),
+                    'share_button_text'         => sanitize_text_field(Arr::get($settings,'share_button_settings.share_button_text', __('Share', 'wp-social-reviews'))),
+                    'share_button_position'     => Arr::get($settings,'share_button_settings.share_button_position', 'header'),
+                ),
                 'pagination_settings' => array(
-                    'pagination_type' => isset($settings['pagination_settings']['pagination_type']) ? $settings['pagination_settings']['pagination_type'] : 'none',
-                    'paginate'        => (isset($settings['pagination_settings']['paginate']) && !empty($settings['pagination_settings']['paginate'])) ? $settings['pagination_settings']['paginate'] : 6,
+                    'pagination_type' => Arr::get($settings,'pagination_settings.pagination_type', 'none'),
+                    'load_more_button_text' => sanitize_text_field(Arr::get($settings, 'pagination_settings.load_more_button_text', __('Load More', 'wp-social-reviews'))),
+                    'paginate'        => (int) Arr::get($settings,'pagination_settings.paginate', 6),
+                    'paginate_number' => array(
+                        'desktop' => (int) Arr::get($settings, 'pagination_settings.paginate_number.desktop', Arr::get($settings, 'pagination_settings.paginate', 6)),
+                        'mobile'  => (int) Arr::get($settings, 'pagination_settings.paginate_number.mobile', 6)
+                    ),
                 ),
             ),
-            'dynamic'       => $response
+        );
+    }
+
+    public static function formatSocialWallConfig($settings, $response)
+    {
+        return array(
+            'social_wall_settings' => array(
+                'platform'                  => 'social_wall',
+                'social_wall_list'          => Arr::get($settings, 'social_wall_list', []),
+            ),
         );
     }
 }
